@@ -1,0 +1,66 @@
+import type { Part } from '../engine';
+import { bounds, polygonArea } from '../engine/geometry';
+import type { Point } from '../engine/types';
+
+export type View = 'front' | 'back' | 'left' | 'right';
+
+export interface Outline {
+  id: string;
+  part: Part;
+  path: string;
+}
+
+/**
+ * Flat drawing of a coop from one side: every part's outline, farthest first, ready for SVG.
+ * Parts pushed along the viewing direction keep their true profile; the rest draw as boxes.
+ */
+export function elevation(parts: readonly Part[], view: View) {
+  const frontal = view === 'front' || view === 'back';
+  const [across, away] = frontal ? [0, 1] : [1, 0];
+  const nearIsLow = view === 'front' || view === 'left';
+  const mirror = view === 'back' || view === 'left' ? -1 : 1;
+
+  const facingAxis = frontal ? 'y' : 'x';
+  /** Sloped parts run the whole depth of the coop, so they are placed by their middle. */
+  const near = (p: Part) => {
+    const b = bounds(p.shape);
+    const [lo, hi] = [b.min[away]!, b.max[away]!];
+    const box = b.max.reduce((v, m, i) => v * (m - b.min[i]!), 1);
+    const volume = polygonArea(p.shape.profile) * (p.shape.to - p.shape.from);
+    const sloped = p.shape.axis !== facingAxis && volume < box * 0.99;
+    const edge = nearIsLow ? lo : hi;
+    return (nearIsLow ? -1 : 1) * (sloped ? (lo + hi) / 2 : edge);
+  };
+  const draw = (points: readonly Point[]) =>
+    `M${points.map(([a, z]) => `${(a * mirror).toFixed(2)} ${(-z).toFixed(2)}`).join('L')}Z`;
+
+  const outlines: Outline[] = [...parts]
+    .sort((a, b) => near(a) - near(b))
+    .map((part) => {
+      const { shape } = part;
+      const b = bounds(shape);
+      const facing = shape.axis === facingAxis;
+      const outer: readonly Point[] = facing
+        ? shape.profile
+        : [
+            [b.min[across]!, b.min[2]],
+            [b.max[across]!, b.min[2]],
+            [b.max[across]!, b.max[2]],
+            [b.min[across]!, b.max[2]],
+          ];
+      const holes = facing ? (shape.holes ?? []) : [];
+      return { id: part.id, part, path: [outer, ...holes].map(draw).join('') };
+    });
+
+  const all = parts.map((p) => bounds(p.shape));
+  const lo = Math.min(...all.map((b) => b.min[across]!));
+  const hi = Math.max(...all.map((b) => b.max[across]!));
+  const top = Math.max(...all.map((b) => b.max[2]));
+  const bottom = Math.min(...all.map((b) => b.min[2]));
+  const pad = 4;
+  const left = mirror === 1 ? lo : -hi;
+  const viewBox = [left - pad, -top - pad, hi - lo + 2 * pad, top - bottom + 2 * pad]
+    .map((n) => n.toFixed(1))
+    .join(' ');
+  return { outlines, viewBox };
+}

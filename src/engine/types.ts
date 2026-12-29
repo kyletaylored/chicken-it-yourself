@@ -1,0 +1,79 @@
+import type { Design, ModelId } from './design';
+
+/** All dimensions are inches. X runs along the front, Y front to back, Z up from the top of the pavers. */
+export type Axis = 'x' | 'y' | 'z';
+export type Point = readonly [number, number];
+
+/**
+ * Every part is a flat profile pushed along one axis. The profile's two coordinates are the
+ * remaining axes in x, y, z order: (y, z) for an x prism, (x, z) for y, (x, y) for z.
+ */
+export interface Prism {
+  axis: Axis;
+  from: number;
+  to: number;
+  profile: readonly Point[];
+  holes?: readonly (readonly Point[])[];
+}
+
+export type LumberMaterial = 'SPF-2x4' | 'SPF-2x6' | 'PT-2x4' | 'PT-4x4' | 'PINE-1x4';
+export type CutMaterial = LumberMaterial | 'T111-19/32';
+export type Material =
+  | CutMaterial
+  | 'PLY-23/32'
+  | 'CDX-15/32'
+  | 'HC'
+  | 'METAL'
+  | 'SHINGLE'
+  | 'PVC'
+  | 'VINYL'
+  | 'WINDOW'
+  | 'PAVER';
+
+export type Layer = 'frame' | 'siding' | 'roof' | 'mesh' | 'floor' | 'fixture';
+
+/** How a part is obtained, which decides how it is counted. */
+export type Source =
+  /** Cut to length from a board or a full-width siding sheet. */
+  | { kind: 'cut'; length: number }
+  /** Cut from a shared blank; parts with the same blank id produce one cut. */
+  | { kind: 'blank'; id: string; name: string; length: number }
+  /** The piece removed from another part. Costs nothing. */
+  | { kind: 'cut-out'; from: string }
+  /** Bought by area or count; see takeoff/items.ts. */
+  | { kind: 'item' };
+
+export interface Part {
+  id: string;
+  /** Cut-list name shared by identical parts. */
+  name: string;
+  assembly: string;
+  material: Material;
+  source: Source;
+  shape: Prism;
+  layer: Layer;
+  /** False for thin or lapped goods (mesh, roofing panels, vinyl) that may touch other parts. */
+  solid: boolean;
+  note?: string;
+}
+
+/** Quantities the item rules need that are not visible in the parts themselves. */
+export interface CoopFacts {
+  model: ModelId;
+  coopFloorSqFt: number;
+  /** Coop plus any attached or built-in run. */
+  footprintSqFt: number;
+  /** Run the flock can always reach; 0 without a run or with a detached one. */
+  runSqFt: number;
+  roofLengthIn: number;
+  roofWidthIn: number;
+  sidingSqFt: number;
+  roostInches: number;
+  hardwareClothFt: number;
+}
+
+export interface Layout {
+  design: Design;
+  parts: Part[];
+  facts: CoopFacts;
+}

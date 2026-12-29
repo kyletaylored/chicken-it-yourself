@@ -1,0 +1,40 @@
+import { z } from 'zod';
+
+export const MODEL_IDS = ['bantam', 'cottage', 'breezeway', 'homestead'] as const;
+export const ROOFS = ['metal', 'shingle', 'pvc'] as const;
+export const FLOORS = ['bare', 'vinyl'] as const;
+export const WINDOW_TYPES = ['slider', 'shutter'] as const;
+export const WINDOW_SIZES = ['12x18', '18x23'] as const;
+export const RUN_LENGTHS = [96, 144, 192] as const;
+export const COLORS = [
+  'barn-red',
+  'white',
+  'sage',
+  'slate-blue',
+  'charcoal',
+  'natural-cedar',
+] as const;
+
+export type ModelId = (typeof MODEL_IDS)[number];
+
+export const runSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('none') }),
+  z.strictObject({ kind: z.enum(['attached', 'detached']), length: z.literal(RUN_LENGTHS) }),
+]);
+
+export const designSchema = z.strictObject({
+  v: z.literal(1),
+  model: z.enum(MODEL_IDS),
+  roof: z.enum(ROOFS),
+  floor: z.enum(FLOORS),
+  windows: z.strictObject({
+    type: z.enum(WINDOW_TYPES),
+    size: z.enum(WINDOW_SIZES),
+    count: z.int().min(0),
+  }),
+  nestBanks: z.int().min(1),
+  run: runSchema,
+  color: z.enum(COLORS),
+});
+
+export type Design = z.infer<typeof designSchema>;

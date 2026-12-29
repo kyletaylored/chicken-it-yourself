@@ -1,0 +1,52 @@
+---
+import { site } from '../site.config';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!site.indexable && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 7 8 2l7 5v8H1z' fill='%23a63a2b'/><path d='M6 15v-5h4v5z' fill='%23fbf7ef'/></svg>"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #fbf7ef;
+    color: #2b2320;
+    font:
+      1.0625rem/1.6 system-ui,
+      sans-serif;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: Rockwell, 'Roboto Slab', 'Bookman Old Style', Georgia, serif;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+</style>

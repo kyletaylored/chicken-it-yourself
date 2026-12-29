@@ -1,0 +1,65 @@
+import { MODELS } from '../catalog/models';
+import { designSchema, MODEL_IDS, type Design, type ModelId } from '../design';
+
+/** PRD section 12.4. Keep old links working: a change in meaning needs a new `v` and a converter. */
+export function toParams(design: Design): URLSearchParams {
+  const { windows, run } = design;
+  return new URLSearchParams({
+    v: String(design.v),
+    m: design.model,
+    r: design.roof,
+    f: design.floor,
+    w: `${windows.type}-${windows.size}-${windows.count}`,
+    n: String(design.nestBanks),
+    run: run.kind === 'none' ? 'none' : `${run.kind}-${run.length}`,
+    c: design.color,
+  });
+}
+
+export interface ParsedDesign {
+  design: Design;
+  /** Parameters that were present but unusable and fell back to the model's default. */
+  replaced: string[];
+}
+
+const WHOLE = /^\d{1,3}$/;
+
+/** Page addresses are untrusted: anything unusable falls back to the model's default. */
+export function fromParams(params: URLSearchParams): ParsedDesign {
+  const replaced: string[] = [];
+  const m = params.get('m');
+  const known = MODEL_IDS.includes(m as ModelId);
+  if (m !== null && !known) replaced.push('m');
+  const model = MODELS[known ? (m as ModelId) : 'cottage'];
+
+  const version = params.get('v');
+  if (version !== null && version !== '1') return { design: model.defaults, replaced: ['v'] };
+
+  let design: Design = model.defaults;
+  const apply = (key: string, parse: (raw: string) => unknown) => {
+    const raw = params.get(key);
+    if (raw === null) return;
+    const result = designSchema.safeParse({ ...design, ...(parse(raw) as object) });
+    const fits =
+      result.success &&
+      result.data.windows.count <= model.maxWindows &&
+      result.data.nestBanks <= model.maxNestBanks;
+    if (fits) design = result.data;
+    else replaced.push(key);
+  };
+
+  apply('r', (roof) => ({ roof }));
+  apply('f', (floor) => ({ floor }));
+  apply('w', (raw) => {
+    const [type, size, count = '', ...rest] = raw.split('-');
+    return { windows: { type, size, count: rest.length || !WHOLE.test(count) ? null : +count } };
+  });
+  apply('n', (raw) => ({ nestBanks: WHOLE.test(raw) ? +raw : null }));
+  apply('run', (raw) => {
+    if (raw === 'none') return { run: { kind: 'none' } };
+    const [kind, length = '', ...rest] = raw.split('-');
+    return { run: { kind, length: rest.length || !WHOLE.test(length) ? null : +length } };
+  });
+  apply('c', (color) => ({ color }));
+  return { design, replaced };
+}

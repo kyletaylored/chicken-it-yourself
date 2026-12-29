@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | Draft 1, ready for owner review |
-| Date | 2026-12-28 |
+| Status | In development. M0 and M1 built; see section 14 |
+| Date | 2026-12-28, updated 2026-12-29 |
 | Audience | The site owner, and the coding agent building the site |
 | Companion | [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md): expected cut lists, shopping lists and totals |
 
@@ -59,20 +59,19 @@ DIY builders get the full plan for free, with no email required. The build offer
 | Topic | Decision | Reason |
 |---|---|---|
 | Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
+| "Vinyl" roof | Corrugated PVC panels | Confirmed by the owner |
 | Roof shape | Single slope, 3:12, on every model | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. |
-| "Vinyl" roof | Corrugated PVC panels | This is the common retail product that matches the description. |
 | Launch models | Four on the shared kit, a fifth (mobile) next | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
-| Labor price | Not shown. The button says "Request a build quote" | The repository and all site code are public, so any fee formula would be too. |
+| Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
+| Service area | Within 30 miles of Denton, Texas | Owner's answer |
+| Quote requests | Sent to the owner's email through a form service (M6) | Owner's answer. The address lives in the form service's settings, never in the site or repository, where it would attract spam |
 
-### 4.2 Needed from the owner
+### 4.2 Still needed from the owner
 
 None of these block development. Build with the default and keep each value in `site.config.ts`.
 
 | # | Question | Default until answered |
 |---|---|---|
-| Q1 | Where should quote requests go? | Form disabled; the page shows a "copy my design" button |
-| Q2 | What area do you serve? | "Tell us your ZIP code and we'll confirm" |
-| Q3 | Do you want to publish a starting build price per model? | No price shown |
 | Q4 | Which store do you actually buy from? | Generic item names, seed prices from section 9 |
 | Q5 | Are the model names right? | Bantam, Cottage, Breezeway, Homestead, Rover |
 | Q6 | Which of your past builds can we photograph for the site? | 3D renders only |
@@ -160,10 +159,11 @@ An 18x23 window needs an 18-1/2 in opening, so it does not fit the narrow bays. 
 | Deck | 2 rims at `W`; `W/24 + 1` joists at `D - 3`; 23/32 plywood on top; all framing pressure treated |
 | Raised base | 4x4 legs inside the rim (4 for 4x4, 6 for 4x8), 4 braces at 24 in, one paver per leg |
 | Skid base | 3 4x4 skids at `W`, 9 pavers |
-| Front or back wall | 2 plates at `W`; `W/24 + 1` studs at height minus 3 |
+| Front or back wall | 2 plates at `W`; `W/24 + 1` studs at height minus 3. The back wall is framed 7/8 taller than `lo` |
+| Rafter seats | A 3-1/2 x 7/8 birdsmouth at each wall. Without the taller back wall, rafters would touch the back plate along one edge only |
 | Side wall | Fits between front and back. Bottom plate `D - 7`; top plate `(D - 7) / cos` |
 | Side stud | Near face at `y`: length = `hi - 0.25y - 1.5 - 1.5/cos`. `y` is 3.5, then each multiple of 24 less 0.75, then `D - 5` |
-| Opening | 2 blocks at bay width, plus trim |
+| Opening | 2 blocks at bay width. Windows add 2 trim boards at 21-3/4, top and bottom; the window flange covers the sides |
 | Rafters | `W/24 + 1`, two ties each. 2x4 at 59-15/16 for 4 ft depth, 2x6 at 120 for 8 ft depth. Two extra fly rafters when sheathed |
 | Roof width | `W + 12` |
 | Run panel | 2 rails at 48, 2 uprights at height minus 3, 1 mid rail at 45, all pressure treated |
@@ -352,12 +352,12 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
-| Bantam | $1,116 | $1,227 |
-| Cottage | $1,132 | $1,245 |
-| Cottage + attached 8x8 run | $1,579 | $1,737 |
+| Bantam | $1,110 | $1,221 |
+| Cottage | $1,126 | $1,238 |
+| Cottage + attached 8x8 run | $1,573 | $1,731 |
 | Breezeway | $1,752 | $1,928 |
-| Homestead | $1,874 | $2,061 |
-| Homestead + attached 8x16 run | $2,508 | $2,759 |
+| Homestead | $1,868 | $2,054 |
+| Homestead + attached 8x16 run | $2,502 | $2,753 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
 - Show what each choice costs next to it. Examples from the reference: vinyl floor on Cottage is +$78, and a PVC roof instead of metal is -$117.
@@ -522,6 +522,8 @@ docs/
 
 ### 12.3 Core types
 
+The code in `src/engine/types.ts` and `src/engine/design.ts` is the authority. In outline:
+
 ```ts
 type ModelId = 'bantam' | 'cottage' | 'breezeway' | 'homestead';
 
@@ -542,10 +544,9 @@ interface Part {
   assembly: string;      // deck, wall-front, roof, run-panel-3 ...
   step: string;
   material: string;      // material family, e.g. SPF-2x4
-  shape: Box | Prism;    // Prism covers sloped cuts and siding
-  cutLength?: number;    // inches; absent for area and count items
-  position: [number, number, number];
-  rotation: [number, number, number];
+  shape: Prism;          // a flat profile pushed along x, y or z, already in place
+  source: Source;        // cut to length, shared blank, cut-out, or bought by area or count
+  solid: boolean;        // false for thin goods that may touch other parts
   layer: 'frame' | 'siding' | 'roof' | 'mesh' | 'floor' | 'fixture';
 }
 
@@ -616,8 +617,8 @@ Each milestone is one or more pull requests and ends with something the owner ca
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live |
-| M1 | Engine for Cottage without a run | Golden tests pass |
+| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live. **Built; goes live when `main` exists and Pages is turned on** |
+| M1 | Engine for Cottage without a run | Golden tests pass. **Done** |
 | M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass |

@@ -1,0 +1,64 @@
+---
+import type { Layout, Part } from '../engine';
+import { elevation, type View } from './elevation';
+
+interface Props {
+  layout: Layout;
+  view: View;
+  label: string;
+}
+const { layout, view, label } = Astro.props;
+const { outlines, viewBox } = elevation(layout.parts, view);
+
+const TRIM = new Set(['Corner trim', 'Opening trim', 'Fascia']);
+const kind = ({ part }: { part: Part }) => {
+  if (TRIM.has(part.name)) return 'trim';
+  if (part.material === 'WINDOW') return 'glass';
+  if (part.name === 'Paver') return 'paver';
+  if (part.layer === 'siding') return 'siding';
+  if (part.layer === 'roof') return 'roof';
+  if (part.layer === 'mesh') return 'mesh';
+  return 'wood';
+};
+---
+
+<svg {viewBox} role="img" aria-label={label}>
+  {outlines.map((o) => (
+    <path d={o.path} class={kind(o)} fill-rule="evenodd" />
+  ))}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  path {
+    stroke: #2b2320;
+    stroke-width: 0.35;
+    stroke-linejoin: round;
+  }
+  .siding {
+    fill: #a63a2b;
+  }
+  .trim {
+    fill: #fbf7ef;
+  }
+  .glass {
+    fill: #bcd9e2;
+  }
+  .roof {
+    fill: #7d878c;
+  }
+  .wood {
+    fill: #d8b382;
+  }
+  .paver {
+    fill: #a9a59d;
+  }
+  .mesh {
+    fill: #8a9296;
+    fill-opacity: 0.35;
+  }
+</style>

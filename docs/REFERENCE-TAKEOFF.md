@@ -3,6 +3,7 @@
 Companion to [PRD.md](PRD.md). These are the expected engine outputs for the default configuration of each launch model, and the source for the golden tests in PRD section 13.
 
 - Calculated from the rules in PRD sections 6 to 8, using the seed prices in PRD section 9. **No unit has been built from these tables yet.** Treat them as a consistent paper design to test against, then correct both the rules and these tables after the first physical build.
+- **Revised 2026-12-29** after modeling the Cottage in 3D. Back wall studs on Bantam, Cottage and Homestead are 7/8" longer, so the rafters sit on a full seat at the back instead of one edge. Window trim is now two 21-3/4" boards per window, top and bottom: side boards ran into the corner trim, and the window flange covers the sides. The other models have not been modeled yet, so expect more corrections in M4.
 - Lengths are finished cut lengths, long point to long point, rounded down to 1/16". "Qty" is per coop.
 - Default configuration: metal roof, vinyl floor, 18x23 sliding windows (2 on Cottage and Homestead, 1 on Bantam and Breezeway), no add-on run.
 - Dollar figures are the materials subtotal only: before contingency, sales tax, delivery and labor.
@@ -13,13 +14,13 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 
 | Configuration | Metal | Shingle | PVC | Metal, bare floor | Lumber, trim and siding pieces | HC feet |
 |---|---:|---:|---:|---:|---:|---:|
-| Bantam | 1115.86 | 1109.80 | 998.66 | 1067.86 | 99 | 43.9 |
-| Cottage | 1131.74 | 1125.68 | 1014.54 | 1053.74 | 96 | 4.0 |
-| Cottage + attached 8x8 run | 1579.24 | 1573.18 | 1462.04 | 1501.24 | 140 | 78.7 |
-| Cottage + detached 8x8 run | 1601.84 | 1595.78 | 1484.64 | 1523.84 | 144 | 84.0 |
-| Breezeway | 1752.45 | 1944.80 | 1689.45 | 1674.45 | 140 | 77.9 |
-| Homestead | 1873.59 | 1878.47 | 1660.99 | 1735.59 | 101 | 4.7 |
-| Homestead + attached 8x16 run | 2508.29 | 2513.17 | 2295.69 | 2370.29 | 161 | 116.7 |
+| Bantam | 1109.86 | 1103.80 | 992.66 | 1061.86 | 97 | 43.9 |
+| Cottage | 1125.74 | 1119.68 | 1008.54 | 1047.74 | 92 | 4.0 |
+| Cottage + attached 8x8 run | 1573.24 | 1567.18 | 1456.04 | 1495.24 | 136 | 78.7 |
+| Cottage + detached 8x8 run | 1595.84 | 1589.78 | 1478.64 | 1517.84 | 140 | 84.0 |
+| Breezeway | 1752.45 | 1944.80 | 1689.45 | 1674.45 | 138 | 77.9 |
+| Homestead | 1867.59 | 1872.47 | 1654.99 | 1729.59 | 97 | 4.7 |
+| Homestead + attached 8x16 run | 2502.29 | 2507.17 | 2289.69 | 2364.29 | 157 | 116.7 |
 
 Cheapest valid Cottage (PVC roof, no windows, bare floor): $798.14 alone, $1245.64 with the attached 8x8 run.
 
@@ -32,7 +33,7 @@ Cheapest valid Cottage (PVC roof, no windows, bare floor): $798.14 alone, $1245.
 | `SPF-2x6x10` |  |  |  |  | 7 | 7 | 7 |
 | `PT-2x4x8` | 17 | 6 | 35 | 39 | 43 | 7 | 54 |
 | `PT-4x4x8` | 2 | 2 | 2 | 2 | 2 | 3 | 3 |
-| `PINE-1x4x8` | 9 | 10 | 10 | 10 | 8 | 15 | 15 |
+| `PINE-1x4x8` | 8 | 9 | 9 | 9 | 8 | 14 | 14 |
 | `T111-19/32` | 2 | 3 | 3 | 3 | 5 | 8 | 8 |
 | `PLY-23/32` | 0.5 | 1 | 1 | 1 | 1 | 2 | 2 |
 | `CDX-15/32` | 3 | 3 | 3 | 3 | 1 | 5 | 5 |
@@ -81,7 +82,7 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Front plate | `SPF-2x4` | 48" | 2 |  |
 | Front stud | `SPF-2x4` | 49-1/2" | 3 |  |
 | Back plate | `SPF-2x4` | 48" | 2 |  |
-| Back stud | `SPF-2x4` | 37-1/2" | 3 |  |
+| Back stud | `SPF-2x4` | 38-3/8" | 3 |  |
 | Side bottom plate | `SPF-2x4` | 41" | 2 |  |
 | Side top plate | `SPF-2x4` | 42-1/4" | 2 | 14° ends |
 | Side stud 1 | `SPF-2x4` | 48-9/16" | 2 | 14° top |
@@ -89,7 +90,7 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Side stud 3 | `SPF-2x4` | 38-11/16" | 2 | 14° top |
 | Front siding | `T111-19/32` | 53-15/16" | 1 |  |
 | Back siding | `T111-19/32` | 41-15/16" | 1 |  |
-| Side (both from 1 sheet) siding | `T111-19/32` | 96" | 1 | one diagonal cut |
+| Side siding pair | `T111-19/32` | 96" | 1 | one diagonal cut |
 | Access door block | `SPF-2x4` | 21-3/4" | 2 |  |
 | Access door batten | `SPF-2x4` | 20-1/4" | 2 | cleats on cut-out siding |
 | Window block | `SPF-2x4` | 21-3/4" | 2 |  |
@@ -97,7 +98,7 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Ramp cleat | `PINE-1x4` | 12" | 5 | ramp board from nest-box plywood |
 | Corner trim | `PINE-1x4` | 53-15/16" | 4 |  |
 | Corner trim | `PINE-1x4` | 41-15/16" | 4 |  |
-| Opening trim | `PINE-1x4` | 22-1/2" | 4 |  |
+| Opening trim | `PINE-1x4` | 21-3/4" | 2 |  |
 | Roost | `SPF-2x4` | 41" | 1 |  |
 | Nest lip | `PINE-1x4` | 21-3/4" | 1 |  |
 | Nest block | `SPF-2x4` | 21-3/4" | 2 |  |
@@ -117,7 +118,7 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Gate stile | `PT-2x4` | 66" | 2 |  |
 | Gate rail | `PT-2x4` | 19" | 3 |  |
 
-Offcut share by stock: `PT-2x4` 7%, `PT-4x4` 33%, `SPF-2x4` 10%, `T111-19/32` 0%, `PINE-1x4` 11%.
+Offcut share by stock: `PT-2x4` 7%, `PT-4x4` 33%, `SPF-2x4` 10%, `T111-19/32` 0%, `PINE-1x4` 5%.
 
 ## 5. Cottage cut list
 
@@ -130,7 +131,7 @@ Offcut share by stock: `PT-2x4` 7%, `PT-4x4` 33%, `SPF-2x4` 10%, `T111-19/32` 0%
 | Front plate | `SPF-2x4` | 96" | 2 |  |
 | Front stud | `SPF-2x4` | 49-1/2" | 5 |  |
 | Back plate | `SPF-2x4` | 96" | 2 |  |
-| Back stud | `SPF-2x4` | 37-1/2" | 5 |  |
+| Back stud | `SPF-2x4` | 38-3/8" | 5 |  |
 | Side bottom plate | `SPF-2x4` | 41" | 2 |  |
 | Side top plate | `SPF-2x4` | 42-1/4" | 2 | 14° ends |
 | Side stud 1 | `SPF-2x4` | 48-9/16" | 2 | 14° top |
@@ -138,7 +139,7 @@ Offcut share by stock: `PT-2x4` 7%, `PT-4x4` 33%, `SPF-2x4` 10%, `T111-19/32` 0%
 | Side stud 3 | `SPF-2x4` | 38-11/16" | 2 | 14° top |
 | Front siding | `T111-19/32` | 53-15/16" | 2 |  |
 | Back siding | `T111-19/32` | 41-15/16" | 2 |  |
-| Side (both from 1 sheet) siding | `T111-19/32` | 96" | 1 | one diagonal cut 53-15/16 → 41-15/16 |
+| Side siding pair | `T111-19/32` | 96" | 1 | one diagonal cut 53-15/16 → 41-15/16 |
 | Access door block | `SPF-2x4` | 22-1/2" | 4 |  |
 | Access door batten | `SPF-2x4` | 21" | 4 | cleats on cut-out siding |
 | Window block | `SPF-2x4` | 21-3/4" | 4 |  |
@@ -146,7 +147,7 @@ Offcut share by stock: `PT-2x4` 7%, `PT-4x4` 33%, `SPF-2x4` 10%, `T111-19/32` 0%
 | Ramp cleat | `PINE-1x4` | 12" | 5 | ramp board from nest-box plywood |
 | Corner trim | `PINE-1x4` | 53-15/16" | 4 |  |
 | Corner trim | `PINE-1x4` | 41-15/16" | 4 |  |
-| Opening trim | `PINE-1x4` | 22-1/2" | 8 |  |
+| Opening trim | `PINE-1x4` | 21-3/4" | 4 |  |
 | Roost | `SPF-2x4` | 89" | 1 | broad face up |
 | Nest lip | `PINE-1x4` | 22-1/2" | 1 |  |
 | Nest block | `SPF-2x4` | 22-1/2" | 2 |  |
@@ -154,7 +155,7 @@ Offcut share by stock: `PT-2x4` 7%, `PT-4x4` 33%, `SPF-2x4` 10%, `T111-19/32` 0%
 | Fly rafter | `SPF-2x4` | 59-15/16" | 2 |  |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
 
-Offcut share by stock: `PT-2x4` 11%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 0%, `PINE-1x4` 10%.
+Offcut share by stock: `PT-2x4` 11%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 0%, `PINE-1x4` 11%.
 
 ## 6. Breezeway cut list
 
@@ -193,7 +194,7 @@ Offcut share by stock: `PT-2x4` 11%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 0%,
 | Coop front siding | `T111-19/32` | 64-13/16" | 1 |  |
 | Coop back siding | `T111-19/32` | 40-13/16" | 1 |  |
 | Coop end/partition A siding | `T111-19/32` | 64-13/16" | 2 | tapers 12" |
-| Coop end/partition B (both from 1 sheet) siding | `T111-19/32` | 93-3/4" | 1 | one diagonal cut |
+| Coop end/partition B siding pair | `T111-19/32` | 93-3/4" | 1 | one diagonal cut |
 | Access door block | `SPF-2x4` | 22-1/2" | 4 |  |
 | Access door batten | `SPF-2x4` | 21" | 4 | cleats on cut-out siding |
 | Window block | `SPF-2x4` | 21-3/4" | 2 |  |
@@ -201,7 +202,7 @@ Offcut share by stock: `PT-2x4` 11%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 0%,
 | Ramp cleat | `PINE-1x4` | 12" | 5 | ramp board from nest-box plywood |
 | Gate stile | `PT-2x4` | 72" | 2 |  |
 | Gate rail | `PT-2x4` | 29" | 3 |  |
-| Opening trim | `PINE-1x4` | 22-1/2" | 4 |  |
+| Opening trim | `PINE-1x4` | 21-3/4" | 2 |  |
 | Corner trim | `PINE-1x4` | 64-13/16" | 2 |  |
 | Corner trim | `PINE-1x4` | 40-13/16" | 2 |  |
 | Roost | `SPF-2x4` | 89" | 1 |  |
@@ -212,7 +213,7 @@ Offcut share by stock: `PT-2x4` 11%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 0%,
 | Purlin | `SPF-2x4` | 60" | 6 |  |
 | Fascia | `PINE-1x4` | 78" | 4 |  |
 
-Offcut share by stock: `PT-2x4` 13%, `SPF-2x4` 7%, `PT-4x4` 0%, `T111-19/32` 31%, `PINE-1x4` 9%, `SPF-2x6` 0%.
+Offcut share by stock: `PT-2x4` 13%, `SPF-2x4` 7%, `PT-4x4` 0%, `T111-19/32` 31%, `PINE-1x4` 15%, `SPF-2x6` 0%.
 
 ## 7. Homestead cut list
 
@@ -224,7 +225,7 @@ Offcut share by stock: `PT-2x4` 13%, `SPF-2x4` 7%, `PT-4x4` 0%, `T111-19/32` 31%
 | Front plate | `SPF-2x4` | 96" | 2 |  |
 | Front stud | `SPF-2x4` | 91-1/2" | 4 |  |
 | Back plate | `SPF-2x4` | 96" | 2 |  |
-| Back stud | `SPF-2x4` | 67-1/2" | 5 |  |
+| Back stud | `SPF-2x4` | 68-3/8" | 5 |  |
 | Side bottom plate | `SPF-2x4` | 89" | 2 |  |
 | Side top plate | `SPF-2x4` | 91-11/16" | 2 | 14° ends |
 | Side stud 1 | `SPF-2x4` | 90-9/16" | 2 | 14° top |
@@ -246,7 +247,7 @@ Offcut share by stock: `PT-2x4` 13%, `SPF-2x4` 7%, `PT-4x4` 0%, `T111-19/32` 31%
 | Pop door block | `SPF-2x4` | 18-1/4" | 2 |  |
 | Corner trim | `PINE-1x4` | 96" | 4 |  |
 | Corner trim | `PINE-1x4` | 72" | 4 |  |
-| Opening trim | `PINE-1x4` | 22-1/2" | 8 |  |
+| Opening trim | `PINE-1x4` | 21-3/4" | 4 |  |
 | Door trim | `PINE-1x4` | 76" | 2 |  |
 | Door trim | `PINE-1x4` | 40" | 1 |  |
 | Roost | `SPF-2x4` | 89" | 2 |  |
@@ -256,7 +257,7 @@ Offcut share by stock: `PT-2x4` 13%, `SPF-2x4` 7%, `PT-4x4` 0%, `T111-19/32` 31%
 | Fly rafter | `SPF-2x6` | 120" | 2 |  |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
 
-Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 9%, `SPF-2x6` 0%, `PINE-1x4` 9%.
+Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 9%, `SPF-2x6` 0%, `PINE-1x4` 10%.
 
 ## 8. Add-on 8x8 run, attached to the Cottage's 4 ft side
 
