@@ -66,3 +66,11 @@
   gap: 0.5rem 0.75rem;
   align-items: center;
 }
+.sizes text {
+  fill: #2b2320;
+  stroke: #fbf7ef;
+  stroke-width: 0.35em;
+  paint-order: stroke;
+  font-weight: 700;
+  text-anchor: middle;
+}

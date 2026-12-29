@@ -1,11 +1,12 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { estimate, MODELS, takeoff } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
+import SizedDrawing, { arrange } from '../SizedDrawing';
 import { elevation } from '../elevation';
 import CopyLink from '../CopyLink';
 import Messages from '../Messages';
 import {
-  COLOR_NAMES,
+  describeColor,
   describeRoof,
   describeRun,
   describeWindows,
@@ -25,6 +26,8 @@ import { SAFETY, toolsFor } from './tools';
 import '../controls.css';
 import './plan.css';
 
+const SIDES = ['front', 'left', 'back', 'right'] as const;
+
 /** `children` is the warning that goes under the title. */
 export default function Plan({ children }: { children?: ReactNode }) {
   const { design, notice, ready } = useDesign();
@@ -41,6 +44,9 @@ export default function Plan({ children }: { children?: ReactNode }) {
   const columns = (['front', side] as const)
     .map((view) => `${elevation(plan.layout.parts, view).viewBox.split(' ')[2]}fr`)
     .join(' ');
+  const sideColumns = (['front', 'left'] as const)
+    .map((view) => `${arrange(plan.layout, view).area.width}fr`)
+    .join(' ');
   const facts = [
     ['Flock', flockText(plan)],
     ['Size', `${sizeText(design)}. ${feetAndInches(plan.overallHeightIn)} tall`],
@@ -49,7 +55,7 @@ export default function Plan({ children }: { children?: ReactNode }) {
     ['Floor', FLOOR_NAMES[design.floor]],
     ['Windows', describeWindows(design.windows)],
     ['Nest boxes', String(design.nestBanks * 2)],
-    ['Color', COLOR_NAMES[design.color]],
+    ['Color', describeColor(design.color)],
     ['Materials', `About ${roughly(estimate(plan.subtotal, options.taxRate))}, a rough estimate`],
     ['To cut', cutSummary(plan)],
   ];
@@ -92,6 +98,31 @@ export default function Plan({ children }: { children?: ReactNode }) {
         </dl>
       </section>
       <Messages plan={plan} />
+
+      <section aria-labelledby="sizes" className="sizes-section">
+        <h2 id="sizes">Sizes</h2>
+        <p>
+          Widths and depths are to the outside of the framing, and the size above each drawing is
+          the roof. Heights are from level ground, to the top of the floor and the top of the roof.
+        </p>
+        <div className="sides" style={{ gridTemplateColumns: sideColumns }}>
+          {SIDES.map((view) => {
+            const title = view[0]!.toUpperCase() + view.slice(1);
+            return (
+              <figure key={view}>
+                <figcaption>{title}</figcaption>
+                <div>
+                  <SizedDrawing
+                    layout={plan.layout}
+                    view={view}
+                    label={`${title} of the ${name}, with sizes`}
+                  />
+                </div>
+              </figure>
+            );
+          })}
+        </div>
+      </section>
 
       <ShoppingList plan={plan} settings={settings} saved={saved} onChange={update} />
       <CutList {...plan} />

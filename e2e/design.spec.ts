@@ -125,3 +125,21 @@ test('explains a link it cannot use', async ({ page }) => {
   await page.goto('design/?r=thatch');
   await expect(page.locator('.notice')).toContainText("Part of this link didn't work");
 });
+
+test('paints the coop in colors someone picks, as one step to undo', async ({ page }) => {
+  await openDesign(page);
+  await page.getByRole('radio', { name: 'Pick your own' }).check();
+  const own = page.getByRole('group', { name: 'Your own colors' });
+  await expect(own.getByLabel('Siding')).toHaveValue('#a63a2b');
+  await changesPicture(page, async () => {
+    await own.getByLabel('Siding').fill('#111111');
+    await own.getByLabel('Siding').fill('#4c6b73');
+  });
+  await own.getByLabel('Doors').fill('#dfbd8b');
+  await expect(page).toHaveURL(/c=4c6b73-fbf7ef-dfbd8b$/);
+  await page.reload();
+  await expect(own.getByLabel('Doors')).toHaveValue('#dfbd8b');
+  await page.goBack();
+  await expect(page).toHaveURL(/c=barn-red$/);
+  await expect(page.getByRole('radio', { name: 'Barn red' })).toBeChecked();
+});

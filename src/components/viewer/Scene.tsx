@@ -14,6 +14,7 @@ import type { Design, Layout, ModelId, Part } from '../../engine';
 import type { Vec3 } from '../../engine/geometry';
 import { colorsFor, finishOf, INK, type Finish } from '../appearance';
 import { explodeOffset, framing, VIEWS, type ViewId } from './arrange';
+import Sizes from './Sizes';
 import { solidGeometry } from './solids';
 
 export interface CameraHandle {
@@ -23,6 +24,7 @@ export interface CameraHandle {
 }
 
 interface Props {
+  layout: Layout;
   model: ModelId;
   parts: readonly Part[];
   runInside: Layout['facts']['runInside'];
@@ -31,6 +33,7 @@ interface Props {
   color: Design['color'];
   view: ViewId;
   exploded: number;
+  sizes: boolean;
   person: boolean;
   hens: boolean;
   camera: Ref<CameraHandle>;
@@ -67,6 +70,7 @@ export default function Scene(props: Props) {
       <Camera {...props} />
       <group rotation-x={-Math.PI / 2}>
         <Coop {...props} />
+        {props.sizes && <Sizes layout={props.layout} />}
         {props.person && <Person position={[-34, -30, 0]} />}
         {props.hens &&
           FLOCK.map(({ color, turn, yard, run }) => (
@@ -127,11 +131,13 @@ function Sun({ model, parts }: Props) {
   );
 }
 
-function Camera({ model, parts, exploded, view, camera }: Props) {
+function Camera({ model, parts, exploded, view, sizes, camera }: Props) {
   const controls = useRef<CameraControls>(null);
   const lens = useThree((s) => s.camera) as PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / s.size.height);
-  const latest = framing(model, parts, exploded);
+  const fit = framing(model, parts, exploded);
+  // Stand back a little so the size lines fit too.
+  const latest = { center: fit.center, radius: fit.radius * (sizes ? 1.18 : 1) };
   // Same numbers, same object: a new color must not move the camera.
   const reach = useMemo(() => latest, [latest.radius, ...latest.center]);
 
@@ -262,15 +268,16 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
 
 /** Repeating lines for siding grooves, roof ribs and shingle rows. */
 function useTextures(): Partial<Record<Finish, CanvasTexture>> {
-  const textures = useMemo(
-    () => ({
-      siding: lines({ every: 8, width: 0.05, dark: 0.55, across: false }),
+  const textures = useMemo(() => {
+    const grooves = lines({ every: 8, width: 0.05, dark: 0.55, across: false });
+    return {
+      siding: grooves,
+      doors: grooves,
       metal: lines({ every: 2.67, width: 0.4, dark: 0.82, across: false }),
       pvc: lines({ every: 2.67, width: 0.4, dark: 0.88, across: false }),
       shingle: lines({ every: 5.6, width: 0.1, dark: 0.6, across: true }),
-    }),
-    [],
-  );
+    };
+  }, []);
   useEffect(() => () => Object.values(textures).forEach((t) => t.dispose()), [textures]);
   return textures;
 }

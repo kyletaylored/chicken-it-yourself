@@ -40,6 +40,20 @@ test('layers, views and pulling apart change the picture', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('writes sizes on the coop, and takes them off again', async ({ page }) => {
+  const errors = await openDesign(page);
+  const sizes = page.getByRole('button', { name: 'Sizes' });
+  await changesPicture(page, () => sizes.click());
+  await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `2' 8-5/8"`, /^7' /]);
+  await page.getByRole('button', { name: 'Look closer' }).click();
+  await page.getByLabel('Pull apart').fill('50');
+  await expect(page.locator('.stage .size')).toHaveCount(0);
+  await page.getByLabel('Pull apart').fill('0');
+  await sizes.click();
+  await expect(page.locator('.stage .size')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 for (const query of [
   '?m=bantam',
   '?m=breezeway',

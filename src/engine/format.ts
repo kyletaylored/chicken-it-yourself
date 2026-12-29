@@ -17,3 +17,14 @@ export function formatInches(length: number): string {
   }
   return whole ? `${whole}-${top}/${bottom} in` : `${top}/${bottom} in`;
 }
+
+/** 97.34 -> 8' 1-3/8". For sizes on drawings, to the nearest 1/8. */
+export function formatFeet(length: number): string {
+  const rounded = Math.round(length * 8) / 8;
+  const feet = Math.floor(rounded / 12);
+  const inches = rounded - feet * 12;
+  if (!inches) return `${feet}'`;
+  const text = formatInches(inches).replace(' in', '"');
+  // 5' 1/2" reads like five and a half feet.
+  return `${feet ? `${feet}' ${inches < 1 ? '0-' : ''}` : ''}${text}`;
+}

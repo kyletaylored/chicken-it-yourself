@@ -18,6 +18,11 @@ export const COLORS = [
 
 export type ModelId = (typeof MODEL_IDS)[number];
 
+/** Paint someone chose themselves, as #rrggbb. */
+const paint = z.string().regex(/^#[0-9a-f]{6}$/);
+export const paintSchema = z.strictObject({ siding: paint, trim: paint, doors: paint });
+export type Paint = z.infer<typeof paintSchema>;
+
 export const runSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('none') }),
   z.strictObject({ kind: z.enum(['attached', 'detached']), length: z.literal(RUN_LENGTHS) }),
@@ -36,7 +41,7 @@ export const designSchema = z.strictObject({
   }),
   nestBanks: z.int().min(1),
   run: runSchema,
-  color: z.enum(COLORS),
+  color: z.union([z.enum(COLORS), paintSchema]),
 });
 
 export type Design = z.infer<typeof designSchema>;

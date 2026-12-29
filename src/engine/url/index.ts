@@ -1,9 +1,12 @@
 import { MODELS } from '../catalog/models';
 import { designSchema, MODEL_IDS, type Design, type ModelId } from '../design';
 
+/** Order of someone's own colors in an address, such as c=5b7389-fbf7ef-dfbd8b. */
+const PAINTED = ['siding', 'trim', 'doors'] as const;
+
 /** PRD section 12.4. Keep old links working: a change in meaning needs a new `v` and a converter. */
 export function toParams(design: Design): URLSearchParams {
-  const { windows, run } = design;
+  const { windows, run, color } = design;
   return new URLSearchParams({
     v: String(design.v),
     m: design.model,
@@ -13,7 +16,7 @@ export function toParams(design: Design): URLSearchParams {
     w: `${windows.type}-${windows.size}-${windows.count}`,
     n: String(design.nestBanks),
     run: run.kind === 'none' ? 'none' : `${run.kind}-${run.length}`,
-    c: design.color,
+    c: typeof color === 'string' ? color : PAINTED.map((k) => color[k].slice(1)).join('-'),
   });
 }
 
@@ -64,6 +67,11 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
     const [kind, length = '', ...rest] = raw.split('-');
     return { run: { kind, length: rest.length || !WHOLE.test(length) ? null : +length } };
   });
-  apply('c', (color) => ({ color }));
+  apply('c', (raw) => {
+    const paints = raw.toLowerCase().split('-');
+    const own = paints.length === PAINTED.length && paints.every((p) => /^[0-9a-f]{6}$/.test(p));
+    if (!own) return { color: raw };
+    return { color: Object.fromEntries(PAINTED.map((k, i) => [k, `#${paints[i]}`])) };
+  });
   return { design, replaced };
 }

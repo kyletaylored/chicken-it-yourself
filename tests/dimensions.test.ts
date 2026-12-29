@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+  doorsFacing,
+  linesAround,
+  measure,
+  nestSpan,
+  rowsAlong,
+} from '../src/components/dimensions';
+import { formatFeet, layout, takeoff } from '../src/engine';
+import { MODEL_IDS } from '../src/engine/design';
+import { allRuns, coop, cottage } from './helpers';
+
+const length = ([a, b]: readonly [number, number]) => b - a;
+const lengths = (rows: (readonly [number, number])[][]) => rows.map((row) => row.map(length));
+
+describe('sizes on drawings', () => {
+  it.each([
+    [96, "8'"],
+    [0.5, '1/2"'],
+    [32.625, `2' 8-5/8"`],
+    [60.5, `5' 0-1/2"`],
+    [95.97, "8'"],
+    [97, `8' 1"`],
+  ])('writes %s in as %s', (inches, text) => expect(formatFeet(inches)).toBe(text));
+
+  it.each([
+    ['bantam', [[48, 48], [97.34375]], [[48]]],
+    ['cottage', [[96]], [[48]]],
+    ['breezeway', [[144]], [[96]]],
+    ['homestead', [[96]], [[96]]],
+  ] as const)('match the footprint of %s', (model, across, deep) => {
+    const m = measure(layout(coop(model)));
+    expect(lengths(rowsAlong(m, 0))).toEqual(across);
+    expect(lengths(rowsAlong(m, 1))).toEqual(deep);
+  });
+
+  it('agree with the overall height, for every model and run', () => {
+    for (const design of [...MODEL_IDS.map((id) => coop(id)), ...allRuns()]) {
+      const built = layout(design);
+      const m = measure(built);
+      expect(m.top).toBeCloseTo(takeoff(design).overallHeightIn, 3);
+      expect(Boolean(m.run)).toBe(design.model === 'bantam' || design.run.kind !== 'none');
+      for (const { from, to } of linesAround(m)) {
+        const apart = from.filter((v, i) => v !== to[i]);
+        expect(apart).toHaveLength(1);
+      }
+    }
+  });
+
+  it('cover doors and nest boxes on the sides they are on', () => {
+    const built = layout(cottage());
+    expect(doorsFacing(built, 'front').map((d) => d.max[0] - d.min[0])).toEqual([48]);
+    for (const side of ['back', 'left', 'right'] as const)
+      expect(doorsFacing(built, side)).toEqual([]);
+    const m = measure(built);
+    expect(nestSpan(built, m, 0)).toBeUndefined();
+    expect(length(nestSpan(built, m, 1)!)).toBeCloseTo(15.1, 1);
+  });
+});

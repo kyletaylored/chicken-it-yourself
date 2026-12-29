@@ -42,6 +42,27 @@
   gap: 1.5rem;
   align-items: end;
 }
+.plan .sides {
+  display: grid;
+  gap: 2rem 1.5rem;
+  align-items: end;
+  margin-top: 1rem;
+}
+.plan .sides figure {
+  margin: 0;
+  break-inside: avoid;
+}
+.plan .sides figcaption {
+  font-weight: 700;
+}
+@media screen and (max-width: 40rem) {
+  .plan .sides {
+    display: block;
+  }
+  .plan .sides figure + figure {
+    margin-top: 2rem;
+  }
+}
 .plan dl {
   margin: 0;
 }
@@ -275,7 +296,7 @@
   .plan h2 + p {
     break-after: avoid;
   }
-  .plan :is(tr, li, figure, .summary),
+  .plan :is(tr, li, figure, .summary, .sizes-section),
   .plan .totals {
     break-inside: avoid;
   }

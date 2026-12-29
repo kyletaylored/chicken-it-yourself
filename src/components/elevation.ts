@@ -71,8 +71,10 @@ export function elevation(parts: readonly Part[], view: View) {
   const bottom = Math.min(...all.map((b) => b.min[2]));
   const pad = 4;
   const left = mirror === 1 ? lo : -hi;
-  const viewBox = [left - pad, -top - pad, hi - lo + 2 * pad, top - bottom + 2 * pad]
+  /** The drawing without its margin, in the drawing's own coordinates (y points down). */
+  const frame = { x: left, y: -top, width: hi - lo, height: top - bottom };
+  const viewBox = [left - pad, -top - pad, frame.width + 2 * pad, frame.height + 2 * pad]
     .map((n) => n.toFixed(1))
     .join(' ');
-  return { outlines, viewBox };
+  return { outlines, viewBox, frame, mirror };
 }

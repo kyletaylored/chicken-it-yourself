@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Layout } from '../engine';
 import { colorsFor, finishOf, INK } from './appearance';
 import { elevation, type View } from './elevation';
@@ -6,15 +7,18 @@ interface Props {
   layout: Layout;
   view: View;
   label: string;
+  /** Replaces the area shown, to make room for what is drawn on top. */
+  viewBox?: string;
+  children?: ReactNode;
 }
 
 /** Flat drawing of a coop. Needs no JavaScript, so it also stands in when 3D is unavailable. */
-export default function CoopDrawing({ layout, view, label }: Props) {
-  const { outlines, viewBox } = elevation(layout.parts, view);
+export default function CoopDrawing({ layout, view, label, viewBox, children }: Props) {
+  const { outlines, viewBox: whole } = elevation(layout.parts, view);
   const colors = colorsFor(layout.design.color);
   return (
     <svg
-      viewBox={viewBox}
+      viewBox={viewBox ?? whole}
       role="img"
       aria-label={label}
       stroke={INK}
@@ -34,6 +38,7 @@ export default function CoopDrawing({ layout, view, label }: Props) {
           />
         );
       })}
+      {children}
     </svg>
   );
 }

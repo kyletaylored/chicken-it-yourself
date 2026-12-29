@@ -10,7 +10,7 @@ import {
   WINDOW_SIZES,
   WINDOW_TYPES,
 } from '../../engine/design';
-import { colorsFor } from '../appearance';
+import { paintFor } from '../appearance';
 import {
   COLOR_NAMES,
   difference,
@@ -78,6 +78,12 @@ interface Props {
   onChange(design: Design): void;
 }
 
+const PAINTS = [
+  { part: 'siding', name: 'Siding' },
+  { part: 'trim', name: 'Trim' },
+  { part: 'doors', name: 'Doors' },
+] as const;
+
 const upTo = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
@@ -111,6 +117,8 @@ export default function Options({ design, prices, onChange }: Props) {
     windows: { ...windows, ...change },
   });
   const shared = { cost, onChange: apply };
+  const own = typeof design.color !== 'string';
+  const paint = paintFor(design.color);
 
   return (
     <>
@@ -242,25 +250,45 @@ export default function Options({ design, prices, onChange }: Props) {
       <Group
         id="color"
         title="Color"
-        value={design.color}
+        value={own ? 'own' : (design.color as string)}
         onChange={apply}
-        choices={COLORS.map((color) => ({
-          value: color,
-          name: (
-            <>
-              <i
-                className="swatch"
-                style={{
-                  background: colorsFor(color).siding,
-                  borderColor: colorsFor(color).trim,
-                }}
-              />
-              {COLOR_NAMES[color]}
-            </>
-          ),
-          change: { color },
-        }))}
+        choices={[
+          ...COLORS.map((color) => ({
+            value: color as string,
+            name: (
+              <>
+                <i
+                  className="swatch"
+                  style={{
+                    background: paintFor(color).siding,
+                    borderColor: paintFor(color).trim,
+                  }}
+                />
+                {COLOR_NAMES[color]}
+              </>
+            ),
+            change: { color },
+          })),
+          { value: 'own', name: 'Pick your own', change: { color: paint } },
+        ]}
       />
+      {own && (
+        <div className="paints" role="group" aria-label="Your own colors">
+          {PAINTS.map(({ part, name }) => (
+            <label key={part}>
+              <input
+                type="color"
+                value={paint[part]}
+                onChange={(e) => apply({ color: { ...paint, [part]: e.target.value } })}
+              />
+              {name}
+            </label>
+          ))}
+          <p className="help">
+            Screens show color differently, so check a paint chip before you buy.
+          </p>
+        </div>
+      )}
       <Savings design={design} cost={cost} onChange={apply} />
     </>
   );

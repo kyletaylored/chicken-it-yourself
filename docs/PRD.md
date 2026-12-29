@@ -212,7 +212,7 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 | Window count | 0 up to the free bays | Per 7.4 |
 | Nest banks (2 boxes each) | 1 up to the free bays | Enough for the maximum flock |
 | Run | Per 7.2 | None |
-| Siding and trim color | 6 presets, appearance only. The outside of the nest boxes matches the siding | Barn red, white trim |
+| Siding and trim color | 6 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding | Barn red, white trim |
 
 ### 7.4 Opening positions
 
@@ -413,18 +413,20 @@ Both lead to the same configurator with choices filled in.
 - **Exploded view** slider that separates the assemblies.
 - Select a part to see its name, material and cut length, and highlight its line in the cut list.
 - A hen model and a 5 ft 8 in person for scale, both optional.
+- **Sizes** button that draws width, depth, height and floor height around the coop. They are measured from the parts, so they can't disagree with the plan.
 - Built from the engine's parts as simple boxes and extruded shapes. No downloaded coop model files.
 - If 3D is unavailable, show a flat drawing made from the same parts and keep everything else working.
 
 ### 10.5 Plan page
 
 1. Summary: image, footprint, height, flock size, estimate and design link.
-2. Shopping list grouped by store aisle, with checkboxes, quantity, unit price and total.
-3. Cut list grouped by material, with part labels. The letter in a label is the material, such as A3 for a 2x4.
-4. Cutting diagrams showing each board and sheet, its cuts and its offcut.
-5. Tools and safety gear.
-6. Build steps with pictures.
-7. Dates, assumptions and disclaimers.
+2. Sizes: all four sides at one scale, with the outside measurements, roof, floor height, doors and how far the nest boxes stick out.
+3. Shopping list grouped by store aisle, with checkboxes, quantity, unit price and total.
+4. Cut list grouped by material, with part labels. The letter in a label is the material, such as A3 for a 2x4.
+5. Cutting diagrams showing each board and sheet, its cuts and its offcut.
+6. Tools and safety gear.
+7. Build steps with pictures.
+8. Dates, assumptions and disclaimers.
 
 Actions: print or save as PDF (using the browser), download the shopping list as CSV, copy link, request a build.
 
@@ -546,7 +548,7 @@ interface Design {
   windows: { type: 'slider' | 'shutter'; size: '12x18' | '18x23'; count: number };
   nestBanks: number;
   run: { kind: 'none' } | { kind: 'attached' | 'detached'; length: 96 | 144 | 192 };
-  color: string;
+  color: string | { siding: string; trim: string; doors: string }; // a preset, or own colors as #rrggbb
 }
 
 interface Part {
@@ -576,6 +578,8 @@ interface Takeoff {
 Readable parameters, for example:
 
 `/design/?v=1&m=cottage&r=metal&s=slant&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red`
+
+Someone's own colors are written siding, trim, doors: `c=5b7389-fbf7ef-dfbd8b`.
 
 Unknown or invalid values fall back to that model's default and show a notice. Old links must keep working: a change in meaning needs a new `v` and a converter.
 
@@ -632,7 +636,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M1 | Engine for Cottage without a run | Golden tests pass. **Done** |
 | M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. The owner chose to do M4 first. The other models share this framing in code (`src/engine/layout/walls.ts`, `base.ts`, `roof.ts`), so a change there reaches all of them** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
-| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors and stained nest boxes |
+| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |

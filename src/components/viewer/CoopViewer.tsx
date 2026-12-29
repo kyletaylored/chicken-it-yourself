@@ -22,7 +22,8 @@ import {
   type Part,
 } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
-import { COLOR_NAMES, SHAPE_NAMES, plural } from '../text';
+import SizedDrawing from '../SizedDrawing';
+import { COLOR_NAMES, plural, SHAPE_NAMES } from '../text';
 import { isVisible, LAYERS, VIEWS, type ViewId } from './arrange';
 import type { CameraHandle } from './Scene';
 import './viewer.css';
@@ -40,7 +41,7 @@ function canDraw3D(): boolean {
 }
 
 const describe = ({ model, roofShape, color, windows, run }: Design) =>
-  `Drawing of the ${MODELS[model].name} in ${COLOR_NAMES[color].toLowerCase()}, with a ${SHAPE_NAMES[roofShape].toLowerCase()} roof, ${plural(windows.count, 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
+  `Drawing of the ${MODELS[model].name} in ${typeof color === 'string' ? COLOR_NAMES[color].toLowerCase() : 'your own colors'}, with a ${SHAPE_NAMES[roofShape].toLowerCase()} roof, ${plural(windows.count, 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
 
 interface Props {
   layout: Layout;
@@ -53,6 +54,7 @@ export default function CoopViewer({ layout: built, children }: Props) {
   const [view, setView] = useState<ViewId>('corner');
   const [hidden, setHidden] = useState<ReadonlySet<Layer>>(new Set());
   const [exploded, setExploded] = useState(0);
+  const [sizes, setSizes] = useState(false);
   const [person, setPerson] = useState(false);
   const [hens, setHens] = useState(true);
   const [chosen, setChosen] = useState<{ key: string; part?: Part }>();
@@ -62,7 +64,10 @@ export default function CoopViewer({ layout: built, children }: Props) {
 
   useEffect(() => setMode(canDraw3D() ? '3d' : 'flat'), []);
 
-  const { parts, design } = built;
+  const { design } = built;
+  // New paint must not rebuild every shape, so the parts stay the same object.
+  const shape = JSON.stringify({ ...design, color: undefined });
+  const parts = useMemo(() => built.parts, [shape]);
   const groups = useMemo(() => partGroups(parts), [parts]);
   const group = groups.find((g) => g.key === chosen?.key);
   const visible = useMemo(
@@ -126,12 +131,9 @@ export default function CoopViewer({ layout: built, children }: Props) {
     act();
   };
 
+  const Drawing = sizes ? SizedDrawing : CoopDrawing;
   const drawing = (
-    <CoopDrawing
-      layout={built}
-      view={view === 'back' ? 'back' : 'front'}
-      label={describe(design)}
-    />
+    <Drawing layout={built} view={view === 'back' ? 'back' : 'front'} label={describe(design)} />
   );
 
   return (
@@ -149,6 +151,7 @@ export default function CoopViewer({ layout: built, children }: Props) {
               <Fallback onError={() => setMode('flat')}>
                 <Suspense fallback={<div className="flat">{drawing}</div>}>
                   <Scene
+                    layout={built}
                     model={design.model}
                     parts={parts}
                     runInside={built.facts.runInside}
@@ -157,6 +160,8 @@ export default function CoopViewer({ layout: built, children }: Props) {
                     color={design.color}
                     view={view}
                     exploded={exploded}
+                    // Pulled apart, the coop is no longer the size the lines say.
+                    sizes={sizes && !exploded}
                     person={person}
                     hens={hens}
                     camera={camera}
@@ -208,6 +213,11 @@ export default function CoopViewer({ layout: built, children }: Props) {
                   {VIEWS[id].name}
                 </button>
               ))}
+          </div>
+          <div className="buttons">
+            <button type="button" aria-pressed={sizes} onClick={() => setSizes(!sizes)}>
+              Sizes
+            </button>
           </div>
           {mode !== 'flat' && (
             <div className="buttons" role="group" aria-label="Move">

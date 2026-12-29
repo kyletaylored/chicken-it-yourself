@@ -1,8 +1,10 @@
 import type { Design, Part } from '../engine';
+import type { Paint } from '../engine/design';
 
 export type Finish =
   | 'siding'
   | 'stained'
+  | 'doors'
   | 'trim'
   | 'glass'
   | 'lumber'
@@ -20,9 +22,12 @@ const PAINTED = new Set(['Corner trim', 'Opening trim', 'Door trim', 'Fascia']);
 /** Plywood boxes hung outside, stained to match the walls. */
 const NESTS = new Set(['Nest bottom', 'Nest back', 'Nest side', 'Nest lid']);
 
+const DOORS = new Set(['Access door', 'Walk-in door']);
+
 export function finishOf({ name, material }: Part): Finish {
   if (PAINTED.has(name)) return 'trim';
   if (NESTS.has(name)) return 'stained';
+  if (DOORS.has(name)) return 'doors';
   switch (material) {
     case 'T111-19/32':
       return 'siding';
@@ -52,7 +57,8 @@ export function finishOf({ name, material }: Part): Finish {
 }
 
 const WHITE = '#fbf7ef';
-const PAINT: Record<Design['color'], { siding: string; trim: string }> = {
+type Preset = Extract<Design['color'], string>;
+const PAINT: Record<Preset, Omit<Paint, 'doors'>> = {
   'barn-red': { siding: '#a63a2b', trim: WHITE },
   white: { siding: '#f1eee6', trim: '#4a4f52' },
   sage: { siding: '#8a9a78', trim: WHITE },
@@ -63,9 +69,13 @@ const PAINT: Record<Design['color'], { siding: string; trim: string }> = {
 
 export const INK = '#2b2320';
 
+/** Doors match the siding unless someone picks their own colors. */
+export const paintFor = (color: Design['color']): Paint =>
+  typeof color === 'string' ? { ...PAINT[color], doors: PAINT[color].siding } : color;
+
 export const colorsFor = (color: Design['color']): Record<Finish, string> => ({
-  ...PAINT[color],
-  stained: PAINT[color].siding,
+  ...paintFor(color),
+  stained: paintFor(color).siding,
   glass: '#bcd9e2',
   lumber: '#dfbd8b',
   treated: '#b5a06c',

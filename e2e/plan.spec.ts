@@ -11,6 +11,9 @@ test('shows the plan for the design in the address', async ({ page }) => {
   const summary = page.getByRole('region', { name: 'Summary' });
   await expect(summary).toContainText('Slanted, corrugated PVC');
   await expect(summary).toContainText('Slate blue');
+  await expect(
+    page.getByRole('region', { name: 'Sizes' }).getByRole('img', { name: 'Front of the Cottage' }),
+  ).toContainText(`2' 8-5/8"`);
   await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Purlin');
   await expect(page.getByRole('link', { name: 'Change the design' })).toHaveAttribute(
     'href',

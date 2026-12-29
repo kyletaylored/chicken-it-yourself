@@ -5,13 +5,15 @@ import { COLORS, MODEL_IDS } from '../src/engine/design';
 import { hardwareCloth } from '../src/engine/takeoff/items';
 import { allDesigns, allRuns, coop, cottage, SEED_PRICES } from './helpers';
 
+const OWN = { siding: '#5b7389', trim: '#fbf7ef', doors: '#dfbd8b' };
+
 describe('page address', () => {
   it('survives a round trip for every design', () => {
     const designs = [
       ...MODEL_IDS.flatMap(allDesigns),
       ...allRuns(),
       ...Object.values(MODELS).flatMap(({ defaults }) =>
-        COLORS.map((color) => ({ ...defaults, color })),
+        [...COLORS, OWN].map((color) => ({ ...defaults, color })),
       ),
     ];
     for (const design of designs) {
@@ -24,6 +26,10 @@ describe('page address', () => {
     expect(toParams(cottage({ run: { kind: 'attached', length: 96 } })).toString()).toBe(
       'v=1&m=cottage&r=metal&s=slant&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red',
     );
+  });
+
+  it('writes chosen colors as siding, trim and doors', () => {
+    expect(toParams(cottage({ color: OWN })).get('c')).toBe('5b7389-fbf7ef-dfbd8b');
   });
 
   it('uses defaults for anything missing', () => {
@@ -47,6 +53,8 @@ describe('page address', () => {
     ['run=attached-97', 'run'],
     ['run=none-96', 'run'],
     ['c=<script>', 'c'],
+    ['c=5b7389-fbf7ef', 'c'],
+    ['c=5b7389-fbf7ef-dfbd8g', 'c'],
   ])('replaces the unusable value in %s', (text, key) => {
     expect(fromParams(new URLSearchParams(text))).toEqual({
       design: MODELS.cottage.defaults,

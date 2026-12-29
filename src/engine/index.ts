@@ -11,7 +11,7 @@ export {
 export { MATERIAL_NAMES } from './catalog/materials';
 export { designSchema, type Design, type ModelId } from './design';
 export { UnsupportedDesignError } from './errors';
-export { formatInches, formatSize } from './format';
+export { formatFeet, formatInches, formatSize } from './format';
 export { layout } from './layout';
 export { partGroups, type PartGroup } from './takeoff/groups';
 export {

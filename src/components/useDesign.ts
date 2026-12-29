@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { fromParams, MODELS, toParams, type Design } from '../engine';
 
 export const STANDARD = MODELS.cottage.defaults;
@@ -17,19 +17,39 @@ function fromAddress(): State {
   return { design, ready: true, ...(replaced.length ? { notice } : {}) };
 }
 
+/** Someone is dragging around in a color picker. */
+const isMixing = (from: Design, to: Design) =>
+  typeof from.color !== 'string' && typeof to.color !== 'string' && from.color !== to.color;
+
 /** The design in the page address. Changes add to the browser's history, so Back undoes them. */
 export function useDesign() {
   const [state, setState] = useState<State>({ design: STANDARD, ready: false });
 
+  const current = useRef(state.design);
+  current.current = state.design;
+  const waiting = useRef(0);
+
   useLayoutEffect(() => {
-    const read = () => setState(fromAddress());
+    const read = () => {
+      window.clearTimeout(waiting.current);
+      setState(fromAddress());
+    };
     read();
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, []);
 
   const setDesign = useCallback((design: Design) => {
-    window.history.pushState(null, '', `?${toParams(design)}`);
+    const address = `?${toParams(design)}`;
+    window.clearTimeout(waiting.current);
+    if (isMixing(current.current, design)) {
+      // Browsers limit how often an address may change, and one drag is one step to undo.
+      const save = () => window.history.replaceState(null, '', address);
+      waiting.current = window.setTimeout(save, 300);
+    } else {
+      window.history.replaceState(null, '', `?${toParams(current.current)}`);
+      window.history.pushState(null, '', address);
+    }
     setState({ design, ready: true });
   }, []);
 

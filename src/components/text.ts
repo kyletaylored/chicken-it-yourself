@@ -45,7 +45,7 @@ export const WINDOW_NAMES: Record<Design['windows']['type'], string> = {
   slider: 'Sliding glass',
   shutter: 'Screen with a shutter',
 };
-export const COLOR_NAMES: Record<Design['color'], string> = {
+export const COLOR_NAMES: Record<Extract<Design['color'], string>, string> = {
   'barn-red': 'Barn red',
   white: 'White',
   sage: 'Sage',
@@ -53,6 +53,11 @@ export const COLOR_NAMES: Record<Design['color'], string> = {
   charcoal: 'Charcoal',
   'natural-cedar': 'Natural cedar',
 };
+export const describeColor = (color: Design['color']) =>
+  typeof color === 'string'
+    ? COLOR_NAMES[color]
+    : `Your own: siding ${color.siding}, trim ${color.trim}, doors ${color.doors}`;
+
 export const windowSize = (size: Design['windows']['size']) => `${size.replace('x', ' x ')} in`;
 
 export function describeWindows({ count, type, size }: Design['windows']): string {
