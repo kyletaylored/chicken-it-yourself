@@ -14,6 +14,7 @@ import {
   formatInches,
   formatSize,
   MATERIAL_NAMES,
+  MODELS,
   partGroups,
   type Design,
   type Layer,
@@ -38,8 +39,8 @@ function canDraw3D(): boolean {
   }
 }
 
-const describe = ({ color, windows }: Design) =>
-  `Drawing of a raised coop in ${COLOR_NAMES[color].toLowerCase()}, with two doors in front and ${plural(windows.count, 'window')}.`;
+const describe = ({ model, color, windows, run }: Design) =>
+  `Drawing of the ${MODELS[model].name} in ${COLOR_NAMES[color].toLowerCase()}, with ${plural(windows.count, 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
 
 interface Props {
   layout: Layout;
@@ -148,7 +149,9 @@ export default function CoopViewer({ layout: built, children }: Props) {
               <Fallback onError={() => setMode('flat')}>
                 <Suspense fallback={<div className="flat">{drawing}</div>}>
                   <Scene
+                    model={design.model}
                     parts={parts}
+                    runInside={built.facts.runInside}
                     visible={visible}
                     selected={selected}
                     color={design.color}

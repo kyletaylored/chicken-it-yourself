@@ -54,11 +54,40 @@ test('the Back button undoes a choice', async ({ page }) => {
   await expect(page.getByRole('radio', { name: /Corrugated metal/ })).toBeChecked();
 });
 
-test('what is not ready stays visible with the reason', async ({ page }) => {
+test('changing coops keeps the choices that still fit', async ({ page }) => {
+  const errors = await openDesign(page);
+  await page.getByRole('radio', { name: 'Sage' }).check();
+  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
+  await page.getByRole('radio', { name: /Attached to the coop/ }).check();
+  for (const name of ['Homestead', 'Breezeway', 'Bantam']) {
+    await changesPicture(page, () => page.getByRole('radio', { name: RegExp(name) }).check());
+    await expect(page.getByRole('radio', { name: 'Sage' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeChecked();
+  }
+  await expect(page.getByRole('radio', { name: /Built in, under the same roof/ })).toBeChecked();
+  await expect(page).toHaveURL(/m=bantam.*run=none/);
+  expect(errors).toEqual([]);
+});
+
+test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
   await openDesign(page);
-  await expect(page.getByRole('radio', { name: /Homestead/ })).toBeDisabled();
-  await expect(page.getByText('Only the Cottage is ready so far.')).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Attached to the coop' })).toBeDisabled();
+  await expect(page.getByRole('group', { name: 'Run length' })).toBeHidden();
+  await changesPicture(page, () =>
+    page.getByRole('radio', { name: /Attached to the coop/ }).check(),
+  );
+  await expect(page.locator('.total')).toHaveText('About $1,740');
+  await expect(page.getByText('Snow can pile up on a wire mesh top.')).toBeVisible();
+  await changesPicture(page, () => page.getByRole('radio', { name: /^12 ft/ }).check());
+  await expect(page).toHaveURL(/run=attached-144/);
+  await page.getByRole('link', { name: 'Get the plan' }).click();
+  await expect(page.getByRole('region', { name: 'Summary' })).toContainText(
+    '8 ft by 12 ft, attached to the coop',
+  );
+  await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Run panel upright');
+});
+
+test('what does not apply stays visible with the reason', async ({ page }) => {
+  await openDesign(page);
   await page.getByRole('radio', { name: /^0/ }).check();
   await expect(page.getByRole('radio', { name: /Sliding glass/ })).toBeDisabled();
   await expect(page.getByText('Add a window to choose its type and size.')).toBeVisible();
@@ -73,8 +102,9 @@ test('checks the flock and suggests savings', async ({ page }) => {
 });
 
 test('explains a link it cannot use', async ({ page }) => {
-  await openDesign(page, '?m=homestead');
-  await expect(page.locator('.notice')).toContainText('Homestead is not available yet.');
+  await openDesign(page, '?m=bantam&run=attached-96');
+  await expect(page.locator('.notice')).toContainText("Part of this link didn't work");
+  await expect(page.getByRole('radio', { name: /Bantam/ })).toBeChecked();
   await page.goto('design/?r=thatch');
   await expect(page.locator('.notice')).toContainText("Part of this link didn't work");
 });

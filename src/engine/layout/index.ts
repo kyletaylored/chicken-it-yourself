@@ -1,20 +1,25 @@
 import { MODELS } from '../catalog/models';
-import type { Design } from '../design';
+import type { Design, ModelId } from '../design';
 import { UnsupportedDesignError } from '../errors';
 import type { Layout } from '../types';
-import { layoutCottage } from './cottage';
+import { layoutBreezeway } from './breezeway';
+import { layoutHomestead } from './homestead';
+import { layoutBantam, layoutCottage } from './raised';
+
+const LAYOUTS: Record<ModelId, (design: Design) => Layout> = {
+  bantam: layoutBantam,
+  cottage: layoutCottage,
+  breezeway: layoutBreezeway,
+  homestead: layoutHomestead,
+};
 
 export function layout(design: Design): Layout {
-  const model = MODELS[design.model];
-  if (design.model !== 'cottage')
-    throw new UnsupportedDesignError(`${model.name} is not available yet.`);
-  if (design.run.kind !== 'none')
-    throw new UnsupportedDesignError('Add-on runs are not available yet.');
-  if (design.windows.count > model.maxWindows)
-    throw new UnsupportedDesignError(`${model.name} has room for ${model.maxWindows} windows.`);
-  if (design.nestBanks > model.maxNestBanks)
-    throw new UnsupportedDesignError(
-      `${model.name} has room for ${model.maxNestBanks} nest banks.`,
-    );
-  return layoutCottage(design);
+  const { name, maxWindows, maxNestBanks, addOnRun } = MODELS[design.model];
+  const refuse = (reason: string) => {
+    throw new UnsupportedDesignError(`${name} ${reason}`);
+  };
+  if (design.run.kind !== 'none' && !addOnRun) refuse('comes with its own run.');
+  if (design.windows.count > maxWindows) refuse(`has room for ${maxWindows} windows.`);
+  if (design.nestBanks > maxNestBanks) refuse(`has room for ${maxNestBanks} nest banks.`);
+  return LAYOUTS[design.model](design);
 }

@@ -4,12 +4,13 @@ import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react
 import {
   CanvasTexture,
   EdgesGeometry,
+  Object3D,
   RepeatWrapping,
   SRGBColorSpace,
   type BufferGeometry,
   type PerspectiveCamera,
 } from 'three';
-import type { Design, Part } from '../../engine';
+import type { Design, Layout, ModelId, Part } from '../../engine';
 import type { Vec3 } from '../../engine/geometry';
 import { colorsFor, finishOf, INK, type Finish } from '../appearance';
 import { explodeOffset, framing, VIEWS, type ViewId } from './arrange';
@@ -22,7 +23,9 @@ export interface CameraHandle {
 }
 
 interface Props {
+  model: ModelId;
   parts: readonly Part[];
+  runInside: Layout['facts']['runInside'];
   visible: ReadonlySet<string>;
   selected: ReadonlySet<string>;
   color: Design['color'];
@@ -35,7 +38,8 @@ interface Props {
 }
 
 const HIGHLIGHT = '#f2a81d';
-const GROUND_Z = -2;
+/** Just under zero, so pavers set flush with the ground still show. */
+const GROUND_Z = -0.3;
 /** A press that moves farther than this many pixels is a drag, not a click. */
 const CLICK_SLOP = 5;
 
@@ -59,33 +63,17 @@ export default function Scene(props: Props) {
     >
       <color attach="background" args={['#e8eee6']} />
       <hemisphereLight args={['#ffffff', '#b9b39f', 1.9]} />
-      <directionalLight
-        position={[180, 320, 240]}
-        intensity={1.9}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-220}
-        shadow-camera-right={220}
-        shadow-camera-top={220}
-        shadow-camera-bottom={-220}
-        shadow-camera-near={10}
-        shadow-camera-far={900}
-        shadow-bias={-0.0008}
-        shadow-normalBias={0.4}
-      />
+      <Sun {...props} />
       <Camera {...props} />
       <group rotation-x={-Math.PI / 2}>
         <Coop {...props} />
-        {props.person && <Person position={[-34, -30, GROUND_Z]} />}
-        {props.hens && (
-          <>
-            <Hen position={[128, -22, GROUND_Z]} turn={2.4} color="#a5562b" />
-            <Hen position={[24, -34, GROUND_Z]} turn={0.5} color="#f3ede0" />
-            <Hen position={[58, -44, GROUND_Z]} turn={3.5} color="#3d3735" />
-          </>
-        )}
-        <mesh position={[48, 24, GROUND_Z]} receiveShadow>
-          <circleGeometry args={[900, 64]} />
+        {props.person && <Person position={[-34, -30, 0]} />}
+        {props.hens &&
+          FLOCK.map(({ color, turn, yard, run }) => (
+            <Hen key={color} position={henSpot(yard, run, props.runInside)} {...{ turn, color }} />
+          ))}
+        <mesh position={[96, 24, GROUND_Z]} receiveShadow>
+          <circleGeometry args={[1200, 64]} />
           <meshLambertMaterial color="#a9bb8c" />
         </mesh>
       </group>
@@ -93,11 +81,57 @@ export default function Scene(props: Props) {
   );
 }
 
-function Camera({ parts, exploded, view, camera }: Props) {
+/** Where each hen stands: loose in the yard, or as a share of the way across the run. */
+const FLOCK = [
+  { color: '#a5562b', turn: 2.4, yard: [124, 6], run: [0.22, 0.3] },
+  { color: '#f3ede0', turn: 0.5, yard: [24, -34], run: [0.55, 0.14] },
+  { color: '#3d3735', turn: 3.5, yard: [58, -44], run: [0.84, 0.36] },
+] as const;
+
+function henSpot(
+  yard: readonly [number, number],
+  run: readonly [number, number],
+  inside: Props['runInside'],
+): Vec3 {
+  if (!inside) return [...yard, 0];
+  const [x0, x1, y0, y1] = inside;
+  return [x0 + run[0] * (x1 - x0), y0 + run[1] * (y1 - y0), 0];
+}
+
+/** Lights the coop from the front right, with shadows wide enough for it pulled apart. */
+function Sun({ model, parts }: Props) {
+  const target = useMemo(() => new Object3D(), []);
+  const { center, radius } = useMemo(() => framing(model, parts, 1), [model, parts]);
+  const reach = Math.ceil(radius * 1.35);
+  return (
+    <group position={toWorld([center[0], center[1], 0])}>
+      <primitive object={target} />
+      <directionalLight
+        // The shadow camera only reads its limits when it is made.
+        key={reach}
+        target={target}
+        position={[180, 320, 240].map((v) => (v * reach) / 220) as [number, number, number]}
+        intensity={1.9}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-reach}
+        shadow-camera-right={reach}
+        shadow-camera-top={reach}
+        shadow-camera-bottom={-reach}
+        shadow-camera-near={10}
+        shadow-camera-far={reach * 4}
+        shadow-bias={-0.0008}
+        shadow-normalBias={0.4}
+      />
+    </group>
+  );
+}
+
+function Camera({ model, parts, exploded, view, camera }: Props) {
   const controls = useRef<CameraControls>(null);
   const lens = useThree((s) => s.camera) as PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / s.size.height);
-  const latest = framing(parts, exploded);
+  const latest = framing(model, parts, exploded);
   // Same numbers, same object: a new color must not move the camera.
   const reach = useMemo(() => latest, [latest.radius, ...latest.center]);
 
@@ -156,7 +190,7 @@ interface Solid {
   edges: BufferGeometry;
 }
 
-function Coop({ parts, visible, selected, color, exploded, onSelect }: Props) {
+function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Props) {
   const solids = useMemo<Solid[]>(
     () =>
       parts.map((part) => {
@@ -193,7 +227,7 @@ function Coop({ parts, visible, selected, color, exploded, onSelect }: Props) {
     const texture = chosen ? undefined : textures[finish];
     const seeThrough = finish === 'mesh' || finish === 'glass';
     return (
-      <group key={part.id} position={explodeOffset(part.assembly, exploded)}>
+      <group key={part.id} position={explodeOffset(model, part.assembly, exploded)}>
         <mesh
           geometry={geometry}
           castShadow={!seeThrough}

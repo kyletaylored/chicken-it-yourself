@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In development. M0 to M3 built, with Cottage framing changes to come; see section 14 |
+| Status | In development. M0 to M4 built, with framing changes to come; see section 14 |
 | Date | 2026-12-28, updated 2026-12-29 |
 | Audience | The site owner, and the coding agent building the site |
 | Companion | [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md): expected cut lists, shopping lists and totals |
@@ -165,8 +165,9 @@ An 18x23 window needs an 18-1/2 in opening, so it does not fit the narrow bays. 
 | Side stud | Near face at `y`: length = `hi - 0.25y - 1.5 - 1.5/cos`. `y` is 3.5, then each multiple of 24 less 0.75, then `D - 5` |
 | Opening | 2 blocks at bay width. Windows add 2 trim boards at 21-3/4, top and bottom; the window flange covers the sides |
 | Rafters | `W/24 + 1`, two ties each. 2x4 at 59-15/16 for 4 ft depth, 2x6 at 120 for 8 ft depth. Two extra fly rafters when sheathed |
-| Roof width | `W + 12` |
-| Run panel | 2 rails at 48, 2 uprights at height minus 3, 1 mid rail at 45, all pressure treated |
+| Roof width | `W + 12`. Sheathing and purlin joints land on rafters, and neighboring rows are staggered |
+| Run panel | 2 rails at 48, 2 uprights at height minus 3, 1 mid rail at 45, all pressure treated. A gate panel's mid rail goes over the gate, and a gate post stands beside it |
+| Panel under a sloping roof | Bottom rail level, top rail at width / cos, 2 uprights cut to the slope |
 
 The space between rafters is left open at both eaves and covered with hardware cloth. That is the permanent ventilation: about 13% of floor area on raised coops and 11% on Homestead.
 
@@ -184,15 +185,16 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 | **Homestead** | 8x8 walk-in coop, optional run | 8x8 plus run | 12 / 16 | Skids | Walk-in shed coop |
 | **Rover** (after launch) | Mobile coop and run on wheels | 4x8 | To be set | Wheels | Chicken tractor |
 
-Overall heights including pavers and roof are roughly 7 ft 9 in for Cottage and Bantam, 8 ft 10 in for Breezeway and 9 ft 5 in for Homestead. The engine calculates and shows this, because many places limit height.
+Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft 10 in for Breezeway and 9 ft 3 in for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
 
 ### 7.2 Runs
 
 - Cottage and Homestead can have no run, an **attached** run or a **detached** run. Bantam and Breezeway include theirs.
 - Runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Cottage, 8x16 for Homestead.
 - **Attached:** the coop's side wall replaces one run panel on Cottage and two on Homestead. On Cottage the run lines up with the back wall and extends 4 ft past the front.
-- Panel count is `(2 x length + 2 x width - shared side) / 48`. One panel carries the gate.
-- The top is covered in hardware cloth. The site must warn that a mesh top can collect heavy snow.
+- Panel count is `(2 x length + 2 x width - shared side) / 48`. The first front panel carries the gate, which hangs in a 36-1/2 in opening between one upright and a gate post, under the panel's mid rail.
+- The end panels cover the ends of the front and back panels, so a run is exactly 8 ft wide. An attached run starts at the outside of the coop's corner trim, and on Cottage the 4 ft of extra side panel butts against the front of that trim.
+- The top is covered in hardware cloth, in 4 ft strips clamped down by a joist on edge at every seam. The site must warn that a mesh top can collect heavy snow.
 - A 24 in hardware cloth apron lies flat around the outside to stop digging.
 - **After launch:** a roofed run using Breezeway's panels.
 
@@ -256,7 +258,7 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 |---|---|
 | Deck plywood | Floor area / 32 |
 | Roof sheathing (shingle; metal on Bantam, Cottage and Homestead) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
-| Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came up one sheet short on Cottage with a PVC roof and two banks. The reference tables for the other models still use areas, so check them in M4 |
+| Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came up one sheet short on Cottage with a PVC roof and two banks, and one sheet over on Homestead |
 | Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing |
 | Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth |
 | Panel closures | 2 per roof on purlins |
@@ -266,10 +268,10 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
 | Vinyl | Floor area x 1.25, rounded up, plus 1 adhesive kit |
 | Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Bantam, Cottage and Homestead, 12 ft on Breezeway). 6 in tall on 4 ft deep models, 8 in on 8 ft deep. Divide the area by 4 ft to get roll feet |
-| Hardware cloth, coop | 0.5 ft per window plus 1 ft for patches |
-| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 32.6 in under an attached Cottage. All in feet |
-| Hardware cloth, built-in run | Bantam: strips of 85, 73 and 85 in, three of 32.6 in under the coop, 12 ft of apron. Breezeway: 94.5 and 70.5 in twice each, 90 and 78 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
-| Hardware cloth rolls | One 24 in x 10 ft roll if 5 ft or less is needed. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
+| Hardware cloth, coop | 0.5 ft per window, or 1 ft per 18x23 screened window, plus 1 ft for patches |
+| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 32.6 in under an attached Cottage or 1 ft under an attached Homestead. All in feet |
+| Hardware cloth, built-in run | Bantam: strips of 85, 74 and 85 in, three of 32.6 in under the coop, 12 ft of apron. Breezeway: 94.5 and 71.4 in twice each, 92 and 80 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
+| Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
 | Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for the Homestead walk-in door and the Breezeway gate |
 | Latches | 2 per door, gate and nest bank; 1 per shutter |
 | Rafter ties | 2 per rafter, not counting fly rafters |
@@ -352,12 +354,12 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
-| Bantam | $1,110 | $1,221 |
+| Bantam | $1,115 | $1,226 |
 | Cottage | $1,126 | $1,238 |
-| Cottage + attached 8x8 run | $1,573 | $1,731 |
-| Breezeway | $1,752 | $1,928 |
-| Homestead | $1,868 | $2,054 |
-| Homestead + attached 8x16 run | $2,502 | $2,753 |
+| Cottage + attached 8x8 run | $1,578 | $1,736 |
+| Breezeway | $1,762 | $1,938 |
+| Homestead | $1,834 | $2,018 |
+| Homestead + attached 8x16 run | $2,474 | $2,721 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
 - Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, PVC roof instead of metal -$129.
@@ -620,9 +622,9 @@ Each milestone is one or more pull requests and ends with something the owner ca
 |---|---|---|
 | M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live. **Done** |
 | M1 | Engine for Cottage without a run | Golden tests pass. **Done** |
-| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. Settle them before M4, because the other models reuse this framing** |
+| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. The owner chose to do M4 first. The other models share this framing in code (`src/engine/layout/walls.ts`, `base.ts`, `roof.ts`), so a change there reaches all of them** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
-| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass |
+| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |

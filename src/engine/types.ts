@@ -1,6 +1,6 @@
 import type { Design, ModelId } from './design';
 
-/** All dimensions are inches. X runs along the front, Y front to back, Z up from the top of the pavers. */
+/** All dimensions are inches. X runs along the front, Y front to back, Z up from the ground. */
 export type Axis = 'x' | 'y' | 'z';
 export type Point = readonly [number, number];
 
@@ -37,15 +37,21 @@ export type Assembly =
   | 'base'
   | 'deck'
   | `wall-${'front' | 'back' | 'left' | 'right'}`
+  | 'partition'
   | 'doors'
-  | `windows-${'front' | 'back'}`
-  | `trim-${'front' | 'back'}`
+  | `windows-${'front' | 'back' | 'left' | 'right'}`
+  | `trim-${'front' | 'back' | 'left' | 'right'}`
   | 'nests'
   | 'pop-door'
   | 'ramp'
   | 'roost'
   | 'roof-frame'
-  | 'roof';
+  | 'roof'
+  /** Pavers under a run. */
+  | 'run'
+  | `run-${'front' | 'back' | 'left' | 'right' | 'top'}`
+  | 'gate'
+  | 'apron';
 
 /** How a part is obtained, which decides how it is counted. */
 export type Source =
@@ -85,6 +91,8 @@ export interface CoopFacts {
   sidingSqFt: number;
   roostInches: number;
   hardwareClothFt: number;
+  /** Inside of the run, if there is one: left, right, front, back. */
+  runInside?: readonly [number, number, number, number];
 }
 
 export interface Layout {

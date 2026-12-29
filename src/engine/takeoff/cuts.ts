@@ -80,6 +80,7 @@ export function cutList(cuts: readonly Cut[]): CutLine[] {
     if (line) {
       line.qty += 1;
       line.partIds.push(...cut.partIds);
+      if (cut.note) line.note ??= cut.note;
     } else lines.set(cut.label, { ...cut, partIds: [...cut.partIds], qty: 1 });
   }
   return [...lines.values()];

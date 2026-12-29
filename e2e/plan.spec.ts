@@ -19,6 +19,13 @@ test('shows the plan for the design in the address', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('fits the biggest plan on a phone', async ({ page }) => {
+  await page.goto('plan/?m=homestead&n=4&w=shutter-18x23-6&run=attached-192');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Homestead: your plan');
+  await expect(page).toHaveTitle(/^Homestead coop plan/);
+  await noOverflow(page);
+});
+
 test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await page.goto('plan/');
   const shopping = page.getByRole('region', { name: 'Shopping list' });

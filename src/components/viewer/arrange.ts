@@ -1,4 +1,4 @@
-import type { Assembly, Layer, Part } from '../../engine';
+import type { Assembly, Layer, ModelId, Part } from '../../engine';
 import { bounds, type Vec3 } from '../../engine/geometry';
 
 export const LAYERS: readonly { id: Exclude<Layer, 'floor' | 'fixture'>; name: string }[] = [
@@ -27,13 +27,19 @@ const INSIDE_HIDES = new Set<Assembly>([
   'trim-front',
   'roof-frame',
   'roof',
+  'run-front',
+  'run-top',
+  'gate',
 ]);
 
 export function isVisible(part: Part, hiddenLayers: ReadonlySet<Layer>, view: ViewId): boolean {
   return !hiddenLayers.has(part.layer) && !(view === 'inside' && INSIDE_HIDES.has(part.assembly));
 }
 
-/** How far each assembly moves, in inches, when fully exploded. Nothing sinks into the ground. */
+/**
+ * How far each assembly moves, in inches, when fully exploded. Nothing sinks into the ground. A
+ * run beside the coop moves over as a whole, then opens up.
+ */
 const EXPLODE: Record<Assembly, Vec3> = {
   base: [0, 0, 0],
   deck: [0, 0, 16],
@@ -46,39 +52,71 @@ const EXPLODE: Record<Assembly, Vec3> = {
   'trim-back': [0, 50, 34],
   nests: [0, 66, 34],
   'wall-left': [-34, 0, 34],
+  'windows-left': [-62, 0, 34],
+  'trim-left': [-50, 0, 34],
   'wall-right': [34, 0, 34],
+  'windows-right': [62, 0, 34],
+  'trim-right': [50, 0, 34],
+  partition: [34, 0, 34],
   'pop-door': [16, 0, 34],
   ramp: [56, 0, 0],
   roost: [0, 0, 34],
   'roof-frame': [0, 0, 62],
   roof: [0, 0, 88],
+  run: [90, 0, 0],
+  apron: [90, 0, 0],
+  'run-left': [70, 0, 0],
+  'run-front': [90, -40, 0],
+  gate: [90, -68, 0],
+  'run-back': [90, 40, 0],
+  'run-right': [126, 0, 0],
+  'run-top': [90, 0, 40],
 };
 
-export const explodeOffset = (assembly: Assembly, amount: number): Vec3 => {
-  const [x, y, z] = EXPLODE[assembly];
+const EXPLODE_BY_MODEL: Partial<Record<ModelId, Partial<Record<Assembly, Vec3>>>> = {
+  // Its apron goes around the coop as well.
+  bantam: { apron: [0, 0, 0] },
+  // Its outer walls stand on the ground, and the coop comes apart inside them.
+  breezeway: {
+    'wall-front': [0, -44, 0],
+    'windows-front': [0, -72, 0],
+    'trim-front': [0, -60, 0],
+    gate: [0, -72, 0],
+    'wall-back': [0, 44, 0],
+    'windows-back': [0, 72, 0],
+    'trim-back': [0, 60, 0],
+    'wall-left': [-44, 0, 0],
+    nests: [-76, 0, 0],
+    'wall-right': [60, 0, 0],
+    doors: [58, 0, 34],
+    'pop-door': [18, 0, 34],
+    ramp: [72, 0, 0],
+    apron: [0, 0, 0],
+  },
+};
+
+export function explodeOffset(model: ModelId, assembly: Assembly, amount: number): Vec3 {
+  const [x, y, z] = EXPLODE_BY_MODEL[model]?.[assembly] ?? EXPLODE[assembly];
   return [x * amount, y * amount, z * amount];
-};
+}
 
-/**
- * Center and radius of the space the camera should fit. Pulled apart, the corners of the box are
- * empty air, so the radius shrinks toward what is really there.
- */
-export function framing(parts: readonly Part[], amount: number): { center: Vec3; radius: number } {
-  const min = [Infinity, Infinity, Infinity];
-  const max = [-Infinity, -Infinity, -Infinity];
-  for (const part of parts) {
-    const b = bounds(part.shape);
-    const offset = explodeOffset(part.assembly, amount);
-    for (const i of [0, 1, 2] as const) {
-      min[i] = Math.min(min[i]!, b.min[i] + offset[i]);
-      max[i] = Math.max(max[i]!, b.max[i] + offset[i]);
-    }
-  }
-  const middle = (i: number) => (min[i]! + max[i]!) / 2;
-  return {
-    center: [middle(0), middle(1), middle(2)],
-    radius:
-      (Math.hypot(max[0]! - min[0]!, max[1]! - min[1]!, max[2]! - min[2]!) / 2) *
-      (1 - 0.25 * amount),
-  };
+/** Middle of everything, and how far from there its farthest corner is. */
+export function framing(
+  model: ModelId,
+  parts: readonly Part[],
+  amount: number,
+): { center: Vec3; radius: number } {
+  const boxes = parts.map((part) => {
+    const { min, max } = bounds(part.shape);
+    const offset = explodeOffset(model, part.assembly, amount);
+    const shift = (v: Vec3) => v.map((n, i) => n + offset[i]!);
+    return { min: shift(min), max: shift(max) };
+  });
+  const center = [0, 1, 2].map(
+    (i) =>
+      (Math.min(...boxes.map((b) => b.min[i]!)) + Math.max(...boxes.map((b) => b.max[i]!))) / 2,
+  ) as unknown as Vec3;
+  const reach = ({ min, max }: (typeof boxes)[number]) =>
+    Math.hypot(...center.map((c, i) => Math.max(c - min[i]!, max[i]! - c)));
+  return { center, radius: Math.max(...boxes.map(reach)) };
 }

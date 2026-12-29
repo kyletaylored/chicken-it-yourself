@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs';
 import type { Prices } from '../src/engine/catalog/prices';
-import { ROOFS, FLOORS, WINDOW_SIZES, WINDOW_TYPES, type Design } from '../src/engine/design';
+import {
+  FLOORS,
+  MODEL_IDS,
+  ROOFS,
+  RUN_LENGTHS,
+  WINDOW_SIZES,
+  WINDOW_TYPES,
+  type Design,
+  type ModelId,
+} from '../src/engine/design';
 import { MODELS } from '../src/engine/catalog/models';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -34,21 +43,36 @@ export function inches(text: string): number {
   return Number(m[1]) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
 }
 
-export const cottage = (changes: Partial<Design> = {}): Design => ({
-  ...MODELS.cottage.defaults,
+export const cottage = (changes: Partial<Design> = {}): Design => coop('cottage', changes);
+
+export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => ({
+  ...MODELS[model].defaults,
   ...changes,
 });
 
-/** Every Cottage without a run that the catalog allows, ignoring color. */
-export function allCottages(): Design[] {
+/** Every design of a model that the catalog allows, ignoring color and add-on runs. */
+export function allDesigns(model: ModelId): Design[] {
   const designs: Design[] = [];
-  const { maxWindows, maxNestBanks } = MODELS.cottage;
+  const { maxWindows, maxNestBanks } = MODELS[model];
   for (const roof of ROOFS)
     for (const floor of FLOORS)
       for (let nestBanks = 1; nestBanks <= maxNestBanks; nestBanks++)
         for (const type of WINDOW_TYPES)
           for (const size of WINDOW_SIZES)
             for (let count = 0; count <= maxWindows; count++)
-              designs.push(cottage({ roof, floor, nestBanks, windows: { type, size, count } }));
+              designs.push(coop(model, { roof, floor, nestBanks, windows: { type, size, count } }));
   return designs;
 }
+export const allCottages = () => allDesigns('cottage');
+
+export const RUNS: Design['run'][] = RUN_LENGTHS.flatMap((length) => [
+  { kind: 'attached' as const, length },
+  { kind: 'detached' as const, length },
+]);
+
+/** Default coops with every add-on run they can have. */
+export const allRuns = (): Design[] =>
+  MODEL_IDS.filter((m) => MODELS[m].addOnRun).flatMap((m) => RUNS.map((run) => coop(m, { run })));
+
+export const label = ({ model, roof, floor, nestBanks, windows, run }: Design) =>
+  `${model} ${roof} ${floor} nests:${nestBanks} ${windows.type} ${windows.size} x${windows.count} ${Object.values(run).join('-')}`;

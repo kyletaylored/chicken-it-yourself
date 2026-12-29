@@ -1,12 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
-import {
-  fromParams,
-  layout,
-  MODELS,
-  toParams,
-  UnsupportedDesignError,
-  type Design,
-} from '../engine';
+import { fromParams, MODELS, toParams, type Design } from '../engine';
 
 export const STANDARD = MODELS.cottage.defaults;
 
@@ -20,16 +13,6 @@ interface State {
 
 function fromAddress(): State {
   const { design, replaced } = fromParams(new URLSearchParams(window.location.search));
-  try {
-    layout(design);
-  } catch (error) {
-    if (!(error instanceof UnsupportedDesignError)) throw error;
-    return {
-      design: STANDARD,
-      notice: `${error.message} Here's the standard Cottage.`,
-      ready: true,
-    };
-  }
   const notice = "Part of this link didn't work, so we used the standard choice instead.";
   return { design, ready: true, ...(replaced.length ? { notice } : {}) };
 }

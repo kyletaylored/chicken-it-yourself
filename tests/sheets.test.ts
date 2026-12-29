@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { costOfChange, SHEET, takeoff } from '../src/engine';
-import { allCottages, cottage, SEED_PRICES } from './helpers';
+import { MODEL_IDS } from '../src/engine/design';
+import { allDesigns, allRuns, cottage, SEED_PRICES } from './helpers';
 
-const plans = allCottages().map((d) => takeoff(d, { prices: SEED_PRICES }));
+const plans = [...MODEL_IDS.flatMap(allDesigns), ...allRuns()].map((d) =>
+  takeoff(d, { prices: SEED_PRICES }),
+);
 
 describe('plywood layout', () => {
   it('places every plywood piece once, on the sheet, clear of the others', () => {
@@ -29,7 +32,8 @@ describe('plywood layout', () => {
   it('buys as many sheets as the layout uses', () => {
     for (const { sheets, items } of plans)
       for (const sku of ['PLY-23/32', 'CDX-15/32'] as const)
-        expect(items.find((i) => i.sku === sku)?.qty).toBe(
+        // Bantam's floor is half a sheet, which the shop can bill as half.
+        expect(Math.ceil(items.find((i) => i.sku === sku)!.qty)).toBe(
           sheets.filter((s) => s.sku === sku).length,
         );
   });

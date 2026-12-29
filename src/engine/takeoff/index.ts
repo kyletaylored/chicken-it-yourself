@@ -29,6 +29,7 @@ export interface Takeoff {
   hardwareClothFt: number;
   /** Materials only, before contingency and tax. */
   subtotal: number;
+  /** Above the ground. */
   overallHeightIn: number;
   flock: FlockSize;
   messages: Message[];
@@ -67,7 +68,6 @@ export function takeoff(design: Design, options: TakeoffOptions = {}): Takeoff {
     };
   });
 
-  const extents = built.parts.map((p) => bounds(p.shape));
   const flock = flockSize(design, built.facts);
   return {
     layout: built,
@@ -78,8 +78,7 @@ export function takeoff(design: Design, options: TakeoffOptions = {}): Takeoff {
     items,
     hardwareClothFt: built.facts.hardwareClothFt,
     subtotal: cents(items.reduce((sum, i) => sum + i.total, 0)),
-    overallHeightIn:
-      Math.max(...extents.map((b) => b.max[2])) - Math.min(...extents.map((b) => b.min[2])),
+    overallHeightIn: Math.max(...built.parts.map((p) => bounds(p.shape).max[2])),
     flock,
     messages: messagesFor(design, built.facts, flock, options.birds),
   };

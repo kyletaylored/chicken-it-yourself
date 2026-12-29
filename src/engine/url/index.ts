@@ -43,7 +43,8 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
     const fits =
       result.success &&
       result.data.windows.count <= model.maxWindows &&
-      result.data.nestBanks <= model.maxNestBanks;
+      result.data.nestBanks <= model.maxNestBanks &&
+      (result.data.run.kind === 'none' || model.addOnRun !== undefined);
     if (fits) design = result.data;
     else replaced.push(key);
   };

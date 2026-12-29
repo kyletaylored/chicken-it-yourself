@@ -40,6 +40,16 @@ test('layers, views and pulling apart change the picture', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+for (const query of ['?m=bantam', '?m=breezeway', '?m=homestead&run=detached-192'])
+  test(`draws ${query} from every side`, async ({ page }) => {
+    const errors = await openDesign(page, query);
+    for (const view of ['Front', 'Back', 'Top', 'Inside'])
+      await changesPicture(page, () =>
+        page.getByRole('button', { name: view, exact: true }).click(),
+      );
+    expect(errors).toEqual([]);
+  });
+
 test('turns from the keyboard', async ({ page }) => {
   await openDesign(page);
   await page.locator('.stage').focus();
@@ -52,7 +62,7 @@ test('works without 3D', async ({ page }) => {
   });
   await page.goto('design/');
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
-  await expect(page.getByRole('img', { name: /Drawing of a raised coop/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
   await page.getByRole('radio', { name: /Corrugated PVC/ }).check();
   await expect(page.locator('.total')).toHaveText('About $1,110');
   await page.getByRole('button', { name: 'Look closer' }).click();

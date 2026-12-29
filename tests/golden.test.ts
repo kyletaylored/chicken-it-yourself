@@ -1,22 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { estimate, takeoff } from '../src/engine';
+import { estimate, MODELS, takeoff } from '../src/engine';
 import type { Design } from '../src/engine';
-import { cottage, inches, referenceTable, SEED_PRICES } from './helpers';
+import { MODEL_IDS } from '../src/engine/design';
+import { coop, inches, referenceTable, SEED_PRICES } from './helpers';
 
-const build = (changes: Partial<Design> = {}) => takeoff(cottage(changes), { prices: SEED_PRICES });
-const quantities = (changes: Partial<Design> = {}) =>
-  Object.fromEntries(build(changes).items.map((i) => [i.sku, i.qty]));
+const build = (design: Design, changes: Partial<Design> = {}) =>
+  takeoff({ ...design, ...changes }, { prices: SEED_PRICES });
+const quantities = (design: Design, changes: Partial<Design> = {}) =>
+  Object.fromEntries(build(design, changes).items.map((i) => [i.sku, i.qty]));
 
-describe('Cottage matches REFERENCE-TAKEOFF.md', () => {
+const CONFIGURATIONS: [string, Design][] = [
+  ...MODEL_IDS.map((id): [string, Design] => [MODELS[id].name, coop(id)]),
+  ['Cottage + attached 8x8 run', coop('cottage', { run: { kind: 'attached', length: 96 } })],
+  ['Cottage + detached 8x8 run', coop('cottage', { run: { kind: 'detached', length: 96 } })],
+  ['Homestead + attached 8x16 run', coop('homestead', { run: { kind: 'attached', length: 192 } })],
+];
+
+it('covers every configuration in REFERENCE-TAKEOFF.md', () => {
+  const [, ...rows] = referenceTable('Totals by configuration');
+  expect(CONFIGURATIONS.map(([name]) => name).sort()).toEqual(rows.map((r) => r[0]).sort());
+});
+
+describe.each(CONFIGURATIONS)('%s matches REFERENCE-TAKEOFF.md', (name, design) => {
   it('totals (section 1)', () => {
-    const row = referenceTable('Totals by configuration').find((r) => r[0] === 'Cottage')!;
-    const metal = build();
+    const row = referenceTable('Totals by configuration').find((r) => r[0] === name)!;
+    const metal = build(design);
     expect([
-      'Cottage',
+      name,
       metal.subtotal.toFixed(2),
-      build({ roof: 'shingle' }).subtotal.toFixed(2),
-      build({ roof: 'pvc' }).subtotal.toFixed(2),
-      build({ floor: 'bare' }).subtotal.toFixed(2),
+      build(design, { roof: 'shingle' }).subtotal.toFixed(2),
+      build(design, { roof: 'pvc' }).subtotal.toFixed(2),
+      build(design, { floor: 'bare' }).subtotal.toFixed(2),
       String(metal.cuts.reduce((n, c) => n + c.qty, 0)),
       metal.hardwareClothFt.toFixed(1),
     ]).toEqual(row);
@@ -24,17 +38,21 @@ describe('Cottage matches REFERENCE-TAKEOFF.md', () => {
 
   it('shopping list (section 2)', () => {
     const [head, ...rows] = referenceTable('Shopping list, all configurations (metal roof)');
-    const column = head!.indexOf('Cottage');
+    const column = head!.indexOf(name);
     const expected = rows.filter((r) => r[column]).map((r) => [r[0], Number(r[column])]);
-    expect(quantities()).toEqual(Object.fromEntries(expected));
+    expect(quantities(design)).toEqual(Object.fromEntries(expected));
   });
+});
+
+describe.each(MODEL_IDS)('%s', (id) => {
+  const { name, defaults } = MODELS[id];
 
   it('roof changes (section 3)', () => {
     const table = referenceTable('Shopping list changes by roof material (relative to metal)');
-    const row = table.find((r) => r[0] === 'Cottage')!;
-    const metal = quantities();
+    const row = table.find((r) => r[0] === name)!;
+    const metal = quantities(defaults);
     for (const [i, roof] of (['shingle', 'pvc'] as const).entries()) {
-      const other = quantities({ roof });
+      const other = quantities(defaults, { roof });
       const changed = [...new Set([...Object.keys(metal), ...Object.keys(other)])]
         .map((sku) => [sku, (other[sku] ?? 0) - (metal[sku] ?? 0)] as const)
         .filter(([, n]) => n !== 0);
@@ -46,28 +64,42 @@ describe('Cottage matches REFERENCE-TAKEOFF.md', () => {
     }
   });
 
-  it('cut list (section 5)', () => {
-    const [, ...rows] = referenceTable('Cottage cut list');
-    const expected = rows.map(([part, material, length, qty]) => ({
-      part,
-      material,
-      length: inches(length!),
-      qty: Number(qty),
-    }));
-    const actual = build().cuts.map((c) => ({
-      part: c.name,
-      material: c.material as string,
-      length: c.length,
-      qty: c.qty,
-    }));
-    const key = (c: { part?: string | undefined; length: number }) => `${c.part} ${c.length}`;
-    const sort = <T extends { part?: string | undefined; length: number }>(list: T[]) =>
-      list.sort((a, b) => key(a).localeCompare(key(b)));
-    expect(sort(actual)).toEqual(sort(expected));
+  it('cut list (sections 4 to 7)', () => {
+    const [, ...rows] = referenceTable(`${name} cut list`);
+    const expected = rows.map(([part, material, length, qty]) =>
+      [part, material, inches(length!), Number(qty)].join(' | '),
+    );
+    const actual = build(defaults).cuts.map((c) =>
+      [c.name, c.material, c.length, c.qty].join(' | '),
+    );
+    expect(actual.sort()).toEqual(expected.sort());
   });
+});
 
-  it('adds contingency, then tax', () => {
-    expect(estimate(1000)).toBe(1100);
-    expect(estimate(1000, 0.0825)).toBe(1190.75);
+it('the attached 8x8 run adds the cuts in section 8', () => {
+  const [, ...rows] = referenceTable("Add-on 8x8 run, attached to the Cottage's 4 ft side");
+  const run = new Set(rows.map((r) => r[0]));
+  const { cuts } = build(coop('cottage', { run: { kind: 'attached', length: 96 } }));
+  expect(
+    cuts
+      .filter((c) => run.has(c.name))
+      .map((c) => [c.name, c.material, c.length, c.qty].join(' | '))
+      .sort(),
+  ).toEqual(rows.map(([n, m, l, q]) => [n, m, inches(l!), Number(q)].join(' | ')).sort());
+});
+
+it('the cheapest Cottage costs what the reference says', () => {
+  const cheap = coop('cottage', {
+    roof: 'pvc',
+    floor: 'bare',
+    windows: { type: 'slider', size: '18x23', count: 0 },
   });
+  const run = { kind: 'attached', length: 96 } as const;
+  const costs = [build(cheap), build(cheap, { run })].map((t) => t.subtotal);
+  expect(costs).toEqual([798.14, 1250.54]);
+});
+
+it('adds contingency, then tax', () => {
+  expect(estimate(1000)).toBe(1100);
+  expect(estimate(1000, 0.0825)).toBe(1190.75);
 });

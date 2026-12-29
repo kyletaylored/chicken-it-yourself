@@ -14,7 +14,7 @@ export type Finish =
   | 'vinyl'
   | 'paver';
 
-const PAINTED = new Set(['Corner trim', 'Opening trim', 'Fascia']);
+const PAINTED = new Set(['Corner trim', 'Opening trim', 'Door trim', 'Fascia']);
 
 export function finishOf({ name, material }: Part): Finish {
   if (PAINTED.has(name)) return 'trim';

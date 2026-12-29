@@ -1,0 +1,232 @@
+import { BACK_DROP, COS, D2X4, LUMBER_T, RISE, SIDING_T, TRIM_EDGE, TRIM_T } from '../constants';
+import { box, prism, rect } from '../geometry';
+import type { Assembly, Point } from '../types';
+import { cut, wall, wallBox, wallSheet, type Bay, type Kit, type Wall } from './kit';
+
+/** Height of a line falling at the roof's slope from `top` at y = 0. */
+export type Slope = (y: number) => number;
+export const slopeFrom =
+  (top: number): Slope =>
+  (y) =>
+    top - RISE * y;
+
+const plateV = LUMBER_T / COS;
+
+interface LongWall {
+  length: number;
+  /** Framed height, plates included. */
+  height: number;
+  floor: number;
+  studs: readonly number[];
+  /** Studs left out for a door, by index. */
+  skip?: number;
+}
+
+/** A front or back wall: two plates and studs between them. */
+export function longWall({ add }: Kit, w: Wall, { length, height, floor, studs, skip }: LongWall) {
+  const front = w.faces === 'front';
+  const [name, tag] = front ? ['Front', 'FRONT'] : ['Back', 'BACK'];
+  const thick = [-D2X4, 0] as const;
+  for (const [i, z] of [0, height - LUMBER_T].entries())
+    add(
+      `${tag}-PLATE-${i ? 'TOP' : 'BOTTOM'}`,
+      `${name} plate`,
+      w.assembly,
+      'SPF-2x4',
+      cut(length),
+      wallBox(w, [0, length], thick, [floor + z, floor + z + LUMBER_T]),
+      'frame',
+    );
+  studs.forEach((u, i) => {
+    if (i === skip) return;
+    add(
+      `${tag}-STUD-${i + 1}`,
+      `${name} stud`,
+      w.assembly,
+      'SPF-2x4',
+      cut(height - 3),
+      wallBox(w, [u, u + LUMBER_T], thick, [floor + LUMBER_T, floor + height - LUMBER_T]),
+      'frame',
+    );
+  });
+}
+
+interface SlopedWall {
+  tag: string;
+  name: string;
+  assembly: Assembly;
+  /** Left face. The wall is 3-1/2 in thick. */
+  x: number;
+  /** Fits between the front and back walls. */
+  y: readonly [number, number];
+  studs: readonly number[];
+  floor: number;
+  slope: Slope;
+}
+
+/** A side wall or partition with a sloping top plate. */
+export function slopedWall({ add }: Kit, spec: SlopedWall) {
+  const { tag, name, assembly, x, y, studs, floor, slope } = spec;
+  const [y0, y1] = y;
+  add(
+    `${tag}-PLATE-BOTTOM`,
+    `${name} bottom plate`,
+    assembly,
+    'SPF-2x4',
+    cut(y1 - y0),
+    box(x, x + D2X4, y0, y1, floor, floor + LUMBER_T),
+    'frame',
+  );
+  add(
+    `${tag}-PLATE-TOP`,
+    `${name} top plate`,
+    assembly,
+    'SPF-2x4',
+    cut((y1 - y0) / COS),
+    prism('x', x, x + D2X4, [
+      [y0, slope(y0) - plateV],
+      [y1, slope(y1) - plateV],
+      [y1, slope(y1)],
+      [y0, slope(y0)],
+    ]),
+    'frame',
+    { note: '14° ends' },
+  );
+  studs.forEach((at, i) => {
+    const top = (p: number) => slope(p) - plateV;
+    add(
+      `${tag}-STUD-${i + 1}`,
+      `${name} stud ${i + 1}`,
+      assembly,
+      'SPF-2x4',
+      cut(top(at) - floor - LUMBER_T),
+      prism('x', x, x + D2X4, [
+        [at, floor + LUMBER_T],
+        [at + LUMBER_T, floor + LUMBER_T],
+        [at + LUMBER_T, top(at + LUMBER_T)],
+        [at, top(at)],
+      ]),
+      'frame',
+      { note: '14° top' },
+    );
+  });
+}
+
+/** Blocks under and over an opening. Heights are measured from the ground. */
+export function blocks(
+  { add }: Kit,
+  w: Wall,
+  tag: string,
+  name: string,
+  bay: Bay,
+  sill: number,
+  head: number,
+) {
+  for (const [i, z] of [sill - LUMBER_T, head].entries())
+    add(
+      `${tag}-BLOCK-${i ? 'HEAD' : 'SILL'}`,
+      name,
+      w.assembly,
+      'SPF-2x4',
+      cut(bay.to - bay.from),
+      wallBox(w, [bay.from, bay.to], [-D2X4, 0], [z, z + LUMBER_T]),
+      'frame',
+    );
+}
+
+/** Full-width siding sheets side by side on a front or back wall. */
+export function longSiding(
+  { add }: Kit,
+  w: Wall,
+  name: string,
+  tag: string,
+  sheets: number,
+  bottom: number,
+  height: number,
+) {
+  for (let i = 0; i < sheets; i++)
+    add(
+      sheets > 1 ? `${tag}-${i + 1}` : tag,
+      name,
+      w.assembly,
+      'T111-19/32',
+      cut(height),
+      wallSheet(
+        w,
+        [0, SIDING_T],
+        rect(i * 48, (i + 1) * 48, bottom, bottom + height),
+        w.holes.filter((h) => h.every(([u]) => u >= i * 48 && u <= (i + 1) * 48)),
+      ),
+      'siding',
+    );
+}
+
+interface CornerTrim {
+  /** Width and depth of the box the siding covers. */
+  W: number;
+  D: number;
+  /** Bottom of the siding at the front. */
+  bottom: number;
+  front: number;
+  back: number;
+  /** Corners that get trim. Default: all four. */
+  sides?: readonly ('L' | 'R')[];
+  /** Heights a nest bank in an end bay needs free on the back wall. */
+  notch?: { L?: readonly [number, number]; R?: readonly [number, number] };
+}
+
+/** One board on each face of each corner. */
+export function cornerTrim({ add }: Kit, spec: CornerTrim) {
+  const { W, D, bottom, sides = ['L', 'R'], notch = {} } = spec;
+  for (const end of ['front', 'back'] as const)
+    for (const side of sides) {
+      const front = end === 'front';
+      const height = front ? spec.front : spec.back;
+      const z = [bottom, bottom + height].map((v) => v - (front ? 0 : BACK_DROP));
+      const [z0, z1] = z as [number, number];
+      const tag = `TRIM-${front ? 'F' : 'B'}${side}`;
+      const out = SIDING_T + TRIM_T;
+      const face = wall(end, front ? 0 : D, `trim-${end}`);
+      const [x0, x1] = side === 'L' ? [-out, D2X4 - out] : [W + out - D2X4, W + out];
+      const cutAway = front ? undefined : notch[side];
+      const board = (id: string, shape: ReturnType<typeof box>, note?: string) =>
+        add(
+          `${tag}-${id}`,
+          'Corner trim',
+          `trim-${end}`,
+          'PINE-1x4',
+          cut(height),
+          shape,
+          'siding',
+          note ? { note } : {},
+        );
+      if (cutAway) {
+        const [n0, n1] = cutAway;
+        // The nest bank starts 1/16 in inside the corner of the framing.
+        const [inner, edge] = side === 'L' ? [0, x1] : [W, x0];
+        const outer = side === 'L' ? x0 : x1;
+        const outline: Point[] = [
+          [outer, z0],
+          [edge, z0],
+          [edge, n0],
+          [inner, n0],
+          [inner, n1],
+          [edge, n1],
+          [edge, z1],
+          [outer, z1],
+        ];
+        board(
+          'FACE',
+          wallSheet(face, [SIDING_T, out], outline),
+          'notched where it meets a nest bank',
+        );
+      } else board('FACE', wallBox(face, [x0, x1], [SIDING_T, out], [z0, z1]));
+      const sx = side === 'L' ? -out : W + SIDING_T;
+      const sy = front ? -SIDING_T : D + SIDING_T - D2X4;
+      board('SIDE', box(sx, sx + TRIM_T, sy, sy + D2X4, z0, z1));
+    }
+}
+
+/** Middle of the clear siding between the corner trim and the next 24 in line. */
+export const endBayCenter = (length: number, end: 'near' | 'far') =>
+  end === 'near' ? (TRIM_EDGE + 24) / 2 : length - (TRIM_EDGE + 24) / 2;

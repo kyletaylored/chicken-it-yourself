@@ -1,4 +1,4 @@
-import { PRICES_CHECKED, type Design, type MessageCode, type Takeoff } from '../engine';
+import { MODELS, PRICES_CHECKED, type Design, type MessageCode, type Takeoff } from '../engine';
 
 export const dollars = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -56,17 +56,33 @@ export function describeWindows({ count, type, size }: Design['windows']): strin
   return `${count}, ${WINDOW_NAMES[type].toLowerCase()}, ${windowSize(size)}`;
 }
 
+export const sizeText = ({ model, run }: Design): string => {
+  const [deep, wide] = MODELS[model].size;
+  const coop = `${deep} ft by ${wide} ft`;
+  return run.kind === 'none' ? coop : `${coop}, plus the run`;
+};
+
+export function describeRun({ model, run }: Design): string {
+  if (!MODELS[model].addOnRun) return 'Built in';
+  if (run.kind === 'none') return 'None';
+  const place = run.kind === 'attached' ? 'attached to the coop' : 'standing on its own';
+  return `8 ft by ${run.length / 12} ft, ${place}`;
+}
+
 export const flockText = ({ flock }: Takeoff) =>
   `${plural(flock.roomy, 'hen')} with room to spare, ${flock.max} at most`;
 
-export function messageText(code: MessageCode, { flock }: Takeoff): string {
+export function messageText(code: MessageCode, plan: Takeoff): string {
+  const { flock } = plan;
   switch (code) {
     case 'flock-over-max':
-      return `That's too many hens. This coop holds ${flock.max} at most.`;
+      return `That's too many hens. This coop holds ${flock.max} at most.${moreRoom(plan)}`;
     case 'flock-tight':
       return `They'll fit, but ${flock.roomy} is more comfortable.`;
     case 'outdoor-space':
-      return 'This coop has no run. Plan on at least 8 sq ft of outdoor space per hen; 10 is better.';
+      return plan.layout.design.run.kind === 'detached'
+        ? 'Your hens will need you to walk them to this run, so the flock size counts only the coop.'
+        : 'This coop has no run. Plan on at least 8 sq ft of outdoor space per hen; 10 is better.';
     case 'pvc-enclosed':
       return "PVC panels are light and can make a closed coop hot. Check the maker's guidance before you buy.";
     case 'mesh-top-snow':
@@ -76,4 +92,11 @@ export function messageText(code: MessageCode, { flock }: Takeoff): string {
     case 'check-local-rules':
       return 'Check zoning, property line and HOA rules before you build.';
   }
+}
+
+/** What would fit a bigger flock. */
+function moreRoom({ flock, layout: { design, facts } }: Takeoff): string {
+  const runDecides = facts.runSqFt > 0 && facts.coopFloorSqFt / 4 > flock.max;
+  if (design.run.kind === 'attached' && runDecides) return ' A longer run would fit more.';
+  return design.model === 'homestead' ? '' : ' The Homestead can hold up to 16.';
 }

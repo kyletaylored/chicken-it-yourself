@@ -1,24 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { messageText } from '../src/components/text';
 import { fromParams, MODELS, takeoff, toParams, type Design } from '../src/engine';
-import { COLORS, RUN_LENGTHS } from '../src/engine/design';
+import { COLORS, MODEL_IDS } from '../src/engine/design';
 import { hardwareCloth } from '../src/engine/takeoff/items';
-import { allCottages, cottage, SEED_PRICES } from './helpers';
+import { allDesigns, allRuns, coop, cottage, SEED_PRICES } from './helpers';
 
 describe('page address', () => {
   it('survives a round trip for every design', () => {
-    const runs: Design['run'][] = [
-      { kind: 'none' },
-      ...RUN_LENGTHS.flatMap((length) => [
-        { kind: 'attached' as const, length },
-        { kind: 'detached' as const, length },
-      ]),
-    ];
     const designs = [
-      ...allCottages(),
-      ...Object.values(MODELS).flatMap(({ defaults }) => [
-        ...runs.map((run) => ({ ...defaults, run })),
-        ...COLORS.map((color) => ({ ...defaults, color })),
-      ]),
+      ...MODEL_IDS.flatMap(allDesigns),
+      ...allRuns(),
+      ...Object.values(MODELS).flatMap(({ defaults }) =>
+        COLORS.map((color) => ({ ...defaults, color })),
+      ),
     ];
     for (const design of designs) {
       const text = toParams(design).toString();
@@ -60,6 +54,13 @@ describe('page address', () => {
     });
   });
 
+  it('drops an add-on run from a coop that has its own', () => {
+    expect(fromParams(new URLSearchParams('m=bantam&run=attached-96'))).toEqual({
+      design: MODELS.bantam.defaults,
+      replaced: ['run'],
+    });
+  });
+
   it('keeps the good values next to a bad one', () => {
     const { design, replaced } = fromParams(new URLSearchParams('r=thatch&f=bare'));
     expect(design).toEqual(cottage({ floor: 'bare' }));
@@ -87,13 +88,49 @@ describe('flock and messages', () => {
   });
 });
 
+describe('flock size with a run', () => {
+  const plan = (design: Design, birds?: number) =>
+    takeoff(design, { prices: SEED_PRICES, ...(birds ? { birds } : {}) });
+  const attached = (length: 96 | 192) => ({ run: { kind: 'attached', length } }) as const;
+
+  it.each([
+    ['bantam', {}, { roomy: 3, max: 4 }],
+    ['cottage', attached(96), { roomy: 6, max: 8 }],
+    ['breezeway', {}, { roomy: 6, max: 8 }],
+    ['homestead', {}, { roomy: 12, max: 16 }],
+    ['homestead', attached(192), { roomy: 12, max: 16 }],
+    ['homestead', attached(96), { roomy: 6, max: 8 }],
+  ] as const)('%s %o holds %o', (model, changes, flock) =>
+    expect(plan(coop(model, changes)).flock).toEqual(flock),
+  );
+
+  it('says what would hold more', () => {
+    const tooMany = (design: Design) => messageText('flock-over-max', plan(design, 20));
+    expect(tooMany(coop('homestead', attached(96)))).toMatch(/A longer run would fit more/);
+    expect(tooMany(coop('bantam'))).toMatch(/Homestead can hold up to 16/);
+    expect(tooMany(coop('homestead'))).toMatch(/holds 16 at most\.$/);
+  });
+
+  it('warns about snow and permits', () => {
+    const codes = (d: Design) => plan(d).messages.map((m) => m.code);
+    expect(codes(coop('homestead', attached(192)))).toEqual([
+      'mesh-top-snow',
+      'permit-footprint',
+      'check-local-rules',
+    ]);
+    expect(codes(coop('cottage', attached(96)))).not.toContain('permit-footprint');
+    expect(codes(coop('breezeway', { roof: 'pvc' }))).toEqual(['check-local-rules']);
+  });
+});
+
 describe('hardware cloth rolls', () => {
   const rolls = (feet: number) =>
     Object.fromEntries([...hardwareCloth(feet, SEED_PRICES)].filter(([, n]) => n > 0));
   it.each([
     [0, {}],
     [5, { 'HC-24x10': 1 }],
-    [5.1, { 'HC-48x25': 1 }],
+    [7, { 'HC-24x10': 2 }],
+    [10.1, { 'HC-48x25': 1 }],
     [43.9, { 'HC-48x50': 1 }],
     [70, { 'HC-48x50': 1, 'HC-48x25': 1 }],
     [77.9, { 'HC-48x100': 1 }],

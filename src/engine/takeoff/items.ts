@@ -52,16 +52,20 @@ export function areaAndCountItems(
   buy('TIE', 2 * count((p) => p.name === 'Rafter'));
 
   const { count: windows, type, size } = design.windows;
-  const doors = count((p) => p.name === 'Access door');
+  const named = (name: string) => count((p) => p.name === name);
+  const [doors, walkIn, gates] = [named('Access door'), named('Walk-in door'), named('Gate post')];
   if (type === 'slider') buy(`WIN-${size}`, windows);
   const shutters = type === 'shutter' ? windows : 0;
-  buy('HINGE-PR', doors + design.nestBanks + shutters);
-  buy('LATCH', 2 * (doors + design.nestBanks) + shutters);
+  // Breezeway's gate is 6 ft tall, so like the walk-in door it hangs on two pairs.
+  const gatePairs = design.model === 'breezeway' ? 2 * gates : gates;
+  buy('HINGE-PR', doors + 2 * walkIn + gatePairs + design.nestBanks + shutters);
+  buy('LATCH', 2 * (doors + walkIn + gates + design.nestBanks) + shutters);
   buy('POPKIT', 1);
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
   buy('SCREW-3', design.model === 'bantam' || design.model === 'cottage' ? 1 : 2);
+  if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);
   buy('CAULK', 2);
   buy('STAIN-GAL', Math.ceil((facts.sidingSqFt * 1.6) / 250));
@@ -71,9 +75,13 @@ export function areaAndCountItems(
 /** Cheapest mix of rolls covering `feet` of 48 in wide mesh. */
 export function hardwareCloth(feet: number, prices: Prices): Quantities {
   if (feet <= 0) return new Map();
-  // Ten feet of the 24 in roll covers the same area as five feet of 48 in.
-  if (feet <= 5) return new Map([['HC-24x10', 1]]);
-  let best: { cost: number; rolls: Quantities } | undefined;
+  // Ten feet of the 24 in roll covers the same area as five feet of 48 in. It suits the narrow
+  // strips and window screens of a coop, but not run panels.
+  const small = Math.ceil(feet / 5);
+  let best: { cost: number; rolls: Quantities } | undefined =
+    feet <= 10
+      ? { cost: small * prices['HC-24x10'], rolls: new Map([['HC-24x10', small]]) }
+      : undefined;
   for (let hundreds = 0; hundreds <= Math.ceil(feet / 100); hundreds++)
     for (let fifties = 0; fifties <= 2; fifties++)
       for (let quarters = 0; quarters <= 2; quarters++) {

@@ -1,14 +1,15 @@
-import type { Design, ModelId } from '../design';
+import type { Design, ModelId, RUN_LENGTHS } from '../design';
 
 export interface ModelInfo {
   id: ModelId;
   name: string;
   summary: string;
-  footprint: string;
+  /** Depth and width of the coop and any built-in run, in feet. */
+  size: readonly [number, number];
   maxWindows: number;
   maxNestBanks: number;
-  /** Models without a layout yet are listed but cannot be taken off. */
-  available: boolean;
+  /** Length of the run to suggest, in inches. Absent if the model comes with its own run. */
+  addOnRun?: (typeof RUN_LENGTHS)[number];
   defaults: Design;
 }
 
@@ -28,40 +29,38 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     id: 'bantam',
     name: 'Bantam',
     summary: 'A raised 4x4 coop with a run below and beside it, all under one roof.',
-    footprint: '4x8 ft',
+    size: [4, 8],
     maxWindows: 2,
     maxNestBanks: 1,
-    available: false,
     defaults: { ...base, model: 'bantam', windows: windows(1), nestBanks: 1 },
   },
   cottage: {
     id: 'cottage',
     name: 'Cottage',
     summary: 'A raised 4x8 coop you tend from outside, with or without a run.',
-    footprint: '4x8 ft plus run',
+    size: [4, 8],
     maxWindows: 4,
     maxNestBanks: 2,
-    available: true,
+    addOnRun: 96,
     defaults: { ...base, model: 'cottage', windows: windows(2), nestBanks: 1 },
   },
   breezeway: {
     id: 'breezeway',
     name: 'Breezeway',
     summary: 'A 4x8 coop inside a covered 8x12 run you can walk into.',
-    footprint: '8x12 ft',
+    size: [8, 12],
     maxWindows: 4,
     maxNestBanks: 2,
-    available: false,
     defaults: { ...base, model: 'breezeway', windows: windows(1), nestBanks: 1 },
   },
   homestead: {
     id: 'homestead',
     name: 'Homestead',
     summary: 'An 8x8 walk-in coop for a bigger flock, with or without a run.',
-    footprint: '8x8 ft plus run',
+    size: [8, 8],
     maxWindows: 6,
     maxNestBanks: 4,
-    available: false,
+    addOnRun: 192,
     defaults: { ...base, model: 'homestead', windows: windows(2), nestBanks: 2 },
   },
 };

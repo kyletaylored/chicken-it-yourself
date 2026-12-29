@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { estimate, MODELS, takeoff } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
 import { elevation } from '../elevation';
@@ -6,6 +6,7 @@ import CopyLink from '../CopyLink';
 import Messages from '../Messages';
 import {
   COLOR_NAMES,
+  describeRun,
   describeWindows,
   feetAndInches,
   flockText,
@@ -13,6 +14,7 @@ import {
   pricesChecked,
   ROOF_NAMES,
   roughly,
+  sizeText,
   today,
 } from '../text';
 import { pageFor, useDesign } from '../useDesign';
@@ -23,19 +25,26 @@ import { SAFETY, toolsFor } from './tools';
 import '../controls.css';
 import './plan.css';
 
-export default function Plan() {
+/** `children` is the warning that goes under the title. */
+export default function Plan({ children }: { children?: ReactNode }) {
   const { design, notice, ready } = useDesign();
   const { settings, update, options, saved } = usePrices();
   const plan = useMemo(() => takeoff(design, options), [design, options]);
-  const { name } = MODELS[design.model];
+  const { name, addOnRun } = MODELS[design.model];
+  useEffect(() => {
+    document.title = document.title.replace(/^\w+/, name);
+  }, [name]);
   const link = pageFor('design', design);
+  // A run hides the coop from the right.
+  const side = addOnRun && design.run.kind === 'none' ? 'right' : 'left';
   // Columns as wide as each drawing, so both are at the same scale.
-  const columns = (['front', 'right'] as const)
+  const columns = (['front', side] as const)
     .map((view) => `${elevation(plan.layout.parts, view).viewBox.split(' ')[2]}fr`)
     .join(' ');
   const facts = [
     ['Flock', flockText(plan)],
-    ['Size', `4 ft by 8 ft, ${feetAndInches(plan.overallHeightIn)} tall`],
+    ['Size', `${sizeText(design)}. ${feetAndInches(plan.overallHeightIn)} tall`],
+    ['Run', describeRun(design)],
     ['Roof', ROOF_NAMES[design.roof]],
     ['Floor', FLOOR_NAMES[design.floor]],
     ['Windows', describeWindows(design.windows)],
@@ -47,6 +56,8 @@ export default function Plan() {
 
   return (
     <div className="plan ui">
+      <h1>The {name}: your plan</h1>
+      {children}
       {notice && (
         <p className="notice" role="status">
           {notice}
@@ -65,7 +76,11 @@ export default function Plan() {
       <section className="summary" aria-label="Summary">
         <div className="drawings" style={{ gridTemplateColumns: columns }}>
           <CoopDrawing layout={plan.layout} view="front" label={`Front of the ${name}`} />
-          <CoopDrawing layout={plan.layout} view="right" label={`Right side of the ${name}`} />
+          <CoopDrawing
+            layout={plan.layout}
+            view={side}
+            label={`${side === 'left' ? 'Left' : 'Right'} side of the ${name}`}
+          />
         </div>
         <dl>
           {facts.map(([term, detail]) => (

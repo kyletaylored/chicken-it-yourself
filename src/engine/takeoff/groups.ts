@@ -23,8 +23,10 @@ export function partGroups(parts: readonly Part[]): PartGroup[] {
     const size = isFlatPiece(part) ? flatSize(part.shape) : undefined;
     const key = `${name}|${material}|${length ?? size?.join('x') ?? ''}`;
     const group = groups.get(key);
-    if (group) group.partIds.push(id);
-    else
+    if (group) {
+      group.partIds.push(id);
+      if (note) group.note ??= note;
+    } else
       groups.set(key, {
         key,
         name,

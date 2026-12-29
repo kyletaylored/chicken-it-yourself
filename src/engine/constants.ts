@@ -8,6 +8,7 @@ export const SIN = 3 / Math.sqrt(153);
 
 export const LUMBER_T = 1.5;
 export const D2X4 = 3.5;
+export const D2X6 = 5.5;
 export const TRIM_T = 0.75;
 export const SIDING_T = 19 / 32;
 export const DECK_PLY_T = 23 / 32;
@@ -23,3 +24,10 @@ export const PAVER_T = 2;
  * edge; raising the back plate gives both walls the same 3-1/2" x 7/8" birdsmouth seat.
  */
 export const BACK_PLATE_LIFT = D2X4 * RISE;
+
+/** Back siding and trim sit slightly low so they clear the underside of the sloping rafters. */
+export const BACK_DROP = 3 / 8;
+/** Siding plus trim: how far the finished corners stand out from the framing. */
+export const OUT = SIDING_T + TRIM_T;
+/** Corner trim covers this much of the front, measured from the corner of the framing. */
+export const TRIM_EDGE = D2X4 - OUT;

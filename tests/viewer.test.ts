@@ -3,13 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { explodeOffset, framing, isVisible } from '../src/components/viewer/arrange';
 import { solidGeometry } from '../src/components/viewer/solids';
 import { formatInches, layout, partGroups, takeoff } from '../src/engine';
+import { MODEL_IDS } from '../src/engine/design';
 import { bounds, polygonArea } from '../src/engine/geometry';
-import { cottage, SEED_PRICES } from './helpers';
+import { coop, cottage, SEED_PRICES } from './helpers';
 
 const full = [
   cottage({ nestBanks: 2, windows: { type: 'slider', size: '18x23', count: 4 } }),
   cottage({ roof: 'pvc', windows: { type: 'shutter', size: '12x18', count: 4 } }),
   cottage({ roof: 'shingle' }),
+  coop('bantam'),
+  coop('breezeway', { nestBanks: 2 }),
+  coop('homestead', { nestBanks: 4, run: { kind: 'attached', length: 144 } }),
 ].map((d) => layout(d).parts);
 
 /** Volume from the triangles. Negative if they face inward, which would render inside out. */
@@ -68,10 +72,28 @@ describe('views', () => {
     expect(seen.length).toBeGreaterThan(0);
   });
 
+  it('Inside opens up every coop and run', () => {
+    for (const d of [
+      coop('homestead', { run: { kind: 'attached', length: 96 } }),
+      coop('bantam'),
+    ]) {
+      const hidden = layout(d).parts.filter((p) => !isVisible(p, new Set(), 'inside'));
+      const names = new Set(hidden.map((p) => p.name));
+      expect(names).toContain('Gate stile');
+      expect(names).toContain('Front stud');
+      expect(names).not.toContain('Side siding');
+    }
+  });
+
   it('pulls apart without sinking anything below the pavers', () => {
-    for (const p of parts)
-      expect(bounds(p.shape).min[2] + explodeOffset(p.assembly, 1)[2]).toBeGreaterThanOrEqual(-2);
-    expect(framing(parts, 1).radius).toBeGreaterThan(framing(parts, 0).radius);
+    for (const model of MODEL_IDS) {
+      const { parts } = layout(coop(model));
+      for (const p of parts) {
+        const low = bounds(p.shape).min[2] + explodeOffset(model, p.assembly, 1)[2];
+        expect(low).toBeGreaterThanOrEqual(-2);
+      }
+      expect(framing(model, parts, 1).radius).toBeGreaterThan(framing(model, parts, 0).radius);
+    }
   });
 });
 

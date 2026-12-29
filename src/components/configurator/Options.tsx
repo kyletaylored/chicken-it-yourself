@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react';
 import { costOfChange, MODELS, type Design, type TakeoffOptions } from '../../engine';
-import { COLORS, FLOORS, ROOFS, WINDOW_SIZES, WINDOW_TYPES } from '../../engine/design';
+import type { ModelInfo } from '../../engine/catalog/models';
+import {
+  COLORS,
+  FLOORS,
+  ROOFS,
+  RUN_LENGTHS,
+  WINDOW_SIZES,
+  WINDOW_TYPES,
+} from '../../engine/design';
 import { colorsFor } from '../appearance';
 import {
   COLOR_NAMES,
@@ -71,8 +79,18 @@ interface Props {
 const upTo = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
+/** Moves to another coop, keeping every choice that still applies. */
+const switchTo = ({ roof, floor, color, windows, run }: Design, to: ModelInfo): Design => ({
+  ...to.defaults,
+  roof,
+  floor,
+  color,
+  windows: { ...windows, count: windows.count && to.defaults.windows.count },
+  run: to.addOnRun ? run : { kind: 'none' },
+});
+
 export default function Options({ design, prices, onChange }: Props) {
-  const { windows } = design;
+  const { windows, run } = design;
   const model = MODELS[design.model];
   const cost = (change: Partial<Design>) => costOfChange(design, change, prices);
   const apply = (change: Partial<Design>) => onChange({ ...design, ...change });
@@ -90,23 +108,46 @@ export default function Options({ design, prices, onChange }: Props) {
         value={design.model}
         choices={Object.values(MODELS).map((m) => ({
           value: m.id,
-          name: `${m.name}, ${m.footprint.replace(' plus run', '')}`,
-          ...(m.available ? { change: m.defaults } : {}),
+          name: `${m.name}, ${m.size.join('x')} ft`,
+          change: switchTo(design, m),
         }))}
-        help="Only the Cottage is ready so far. We're still drawing up the others."
+        help={model.summary}
       />
       <Group
         {...shared}
         id="run"
         title="Run"
-        value={design.run.kind}
-        choices={[
-          { value: 'none', name: 'No run', change: { run: { kind: 'none' } } },
-          { value: 'attached', name: 'Attached to the coop' },
-          { value: 'detached', name: 'Standing on its own' },
-        ]}
-        help="Runs aren't ready yet."
+        value={run.kind}
+        choices={
+          model.addOnRun
+            ? [
+                { value: 'none', name: 'No run', change: { run: { kind: 'none' } } },
+                ...(['attached', 'detached'] as const).map((kind) => ({
+                  value: kind,
+                  name: kind === 'attached' ? 'Attached to the coop' : 'Standing on its own',
+                  change: {
+                    run: { kind, length: run.kind === 'none' ? model.addOnRun! : run.length },
+                  },
+                })),
+              ]
+            : [{ value: 'none', name: 'Built in, under the same roof', change: {} }]
+        }
       />
+      {run.kind !== 'none' && (
+        <Group
+          {...shared}
+          id="run-length"
+          title="Run length"
+          inline
+          value={run.length}
+          choices={RUN_LENGTHS.map((length) => ({
+            value: length,
+            name: `${length / 12} ft`,
+            change: { run: { kind: run.kind, length } },
+          }))}
+          help="Every run is 8 ft wide and 6 ft tall, with a wire mesh top."
+        />
+      )}
       <Group
         {...shared}
         id="roof"
@@ -209,11 +250,14 @@ function Savings({
   cost(change: Partial<Design>): number;
   onChange(change: Partial<Design>): void;
 }) {
-  const { windows } = design;
+  const { windows, run } = design;
   const ideas: { name: string; change: Partial<Design> }[] = [
     ...ROOFS.map((roof) => ({ name: `${ROOF_NAMES[roof]} roof`, change: { roof } })),
     { name: 'Bare plywood floor', change: { floor: 'bare' } },
     { name: 'Two nest boxes', change: { nestBanks: 1 } },
+    ...(run.kind === 'none'
+      ? []
+      : [{ name: 'No run', change: { run: { kind: 'none' as const } } }]),
     ...(windows.count
       ? [
           { name: 'No windows', change: { windows: { ...windows, count: 0 } } },

@@ -1,0 +1,108 @@
+import { LUMBER_T } from '../constants';
+import { box, prism } from '../geometry';
+import type { Assembly, Layer, Material, Part, Point, Prism, Source } from '../types';
+
+export interface Bay {
+  from: number;
+  to: number;
+}
+export const center = (b: Bay) => (b.from + b.to) / 2;
+
+/** Clear spaces between studs, given each stud's near face. */
+export const baysBetween = (studs: readonly number[]): Bay[] =>
+  studs.slice(0, -1).map((at, i) => ({ from: at + LUMBER_T, to: studs[i + 1]! }));
+
+export type Side = 'front' | 'back' | 'left' | 'right';
+
+/**
+ * A wall seen from outside. `u` runs along it (x for front and back, y for the sides), and `v`
+ * points outward from the outer face of its framing, so studs lie at v -3.5 to 0.
+ */
+export interface Wall {
+  faces: Side;
+  /** Where v = 0 is, along the wall's normal. */
+  at: number;
+  assembly: Assembly;
+  /** Id of the siding sheet at `u`, for doors and shutters cut out of it. */
+  sheetAt(u: number): string;
+  /** Openings to cut from the siding, as (u, z) outlines. */
+  holes: Point[][];
+}
+
+export const wall = (
+  faces: Side,
+  at: number,
+  assembly: Assembly,
+  sheetAt: (u: number) => string = () => '',
+): Wall => ({ faces, at, assembly, sheetAt, holes: [] });
+
+const outward = (w: Wall) => (w.faces === 'front' || w.faces === 'left' ? -1 : 1);
+const alongX = (w: Wall) => w.faces === 'front' || w.faces === 'back';
+
+/** The two v positions as world coordinates, lowest first. */
+function across(w: Wall, v0: number, v1: number): [number, number] {
+  const [a, b] = [w.at + outward(w) * v0, w.at + outward(w) * v1];
+  return a < b ? [a, b] : [b, a];
+}
+
+export function wallBox(
+  w: Wall,
+  [u0, u1]: readonly [number, number],
+  [v0, v1]: readonly [number, number],
+  [z0, z1]: readonly [number, number],
+): Prism {
+  const [a, b] = across(w, v0, v1);
+  return alongX(w) ? box(u0, u1, a, b, z0, z1) : box(a, b, u0, u1, z0, z1);
+}
+
+/** A sheet lying on the wall, outlined in (u, z). */
+export function wallSheet(
+  w: Wall,
+  [v0, v1]: readonly [number, number],
+  outline: readonly Point[],
+  holes: readonly (readonly Point[])[] = [],
+): Prism {
+  const [a, b] = across(w, v0, v1);
+  return prism(alongX(w) ? 'y' : 'x', a, b, outline, holes);
+}
+
+/** A shape running along the wall, outlined in (v, z). */
+export const wallRun = (w: Wall, u0: number, u1: number, outline: readonly Point[]): Prism =>
+  prism(
+    alongX(w) ? 'x' : 'y',
+    u0,
+    u1,
+    outline.map(([v, z]) => [w.at + outward(w) * v, z]),
+  );
+
+export const cut = (length: number): Source => ({ kind: 'cut', length });
+export const ITEM: Source = { kind: 'item' };
+
+export type Add = (
+  id: string,
+  name: string,
+  assembly: Assembly,
+  material: Material,
+  source: Source,
+  shape: Prism,
+  layer: Layer,
+  extra?: { solid?: boolean; note?: string },
+) => void;
+
+export interface Kit {
+  parts: Part[];
+  add: Add;
+  /** Full id of a part, such as COT-RAFTER-1. */
+  id(tag: string): string;
+}
+
+export function startKit(prefix: string): Kit {
+  const parts: Part[] = [];
+  const id = (tag: string) => `${prefix}-${tag}`;
+  const add: Add = (tag, name, assembly, material, source, shape, layer, extra = {}) => {
+    const { solid = true, note } = extra;
+    const part = { id: id(tag), name, assembly, material, source, shape, layer, solid };
+    parts.push(note ? { ...part, note } : part);
+  };
+  return { parts, add, id };
+}
