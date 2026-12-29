@@ -42,7 +42,7 @@ export const FLOOR_NAMES: Record<Design['floor'], string> = {
   bare: 'Bare plywood',
 };
 export const WINDOW_NAMES: Record<Design['windows']['type'], string> = {
-  slider: 'Sliding glass',
+  slider: 'Ready-made sliding window',
   shutter: 'Screen with a shutter',
 };
 export const COLOR_NAMES: Record<Extract<Design['color'], string>, string> = {

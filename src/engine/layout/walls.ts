@@ -7,7 +7,6 @@ import {
   LUMBER_T,
   RISE,
   SIDING_T,
-  TRIM_EDGE,
   TRIM_T,
 } from '../constants';
 import { box, prism, rect } from '../geometry';
@@ -75,6 +74,8 @@ export function wallShell(
 }
 
 interface LongWall {
+  /** Default: after the way the wall faces. */
+  name?: string;
   length: number;
   /** Framed height, plates included. */
   height: number;
@@ -85,9 +86,10 @@ interface LongWall {
 }
 
 /** A front or back wall: two plates and studs between them. */
-export function longWall({ add }: Kit, w: Wall, { length, height, floor, studs, skip }: LongWall) {
-  const front = w.faces === 'front';
-  const [name, tag] = front ? ['Front', 'FRONT'] : ['Back', 'BACK'];
+export function longWall({ add }: Kit, w: Wall, spec: LongWall) {
+  const { length, height, floor, studs, skip } = spec;
+  const { name = w.faces === 'front' ? 'Front' : 'Back' } = spec;
+  const tag = name.toUpperCase();
   const thick = [-D2X4, 0] as const;
   for (const [i, z] of [0, height - LUMBER_T].entries())
     add(
@@ -126,11 +128,13 @@ interface SlopedWall {
   slope: Slope;
   /** Underside of a ridge board, which the middle stud then holds up. */
   ridge?: number | undefined;
+  /** A stud that starts on top of a door header, at this height above the ground. */
+  cripple?: { stud: number; from: number } | undefined;
 }
 
 /** A side wall or partition with a sloping top plate, or two that meet at a ridge. */
 export function slopedWall({ add }: Kit, spec: SlopedWall) {
-  const { tag, name, assembly, x, y, studs, floor, slope, ridge } = spec;
+  const { tag, name, assembly, x, y, studs, floor, slope, ridge, cripple } = spec;
   const [y0, y1] = y;
   add(
     `${tag}-PLATE-BOTTOM`,
@@ -173,15 +177,17 @@ export function slopedWall({ add }: Kit, spec: SlopedWall) {
     }
     // Both halves of a gable wall use the same studs, turned around.
     const n = ridge === undefined ? i + 1 : Math.min(i, studs.length - 1 - i) + 1;
+    const short = cripple?.stud === i;
+    const from = short ? cripple.from : floor + LUMBER_T;
     add(
       `${tag}-STUD-${i + 1}`,
-      `${name} stud ${n}`,
+      short ? 'Door cripple' : `${name} stud ${n}`,
       assembly,
       'SPF-2x4',
-      cut(Math.max(top(at), top(at + LUMBER_T)) - floor - LUMBER_T),
+      cut(Math.max(top(at), top(at + LUMBER_T)) - from),
       prism('x', x, x + D2X4, [
-        [at, floor + LUMBER_T],
-        [at + LUMBER_T, floor + LUMBER_T],
+        [at, from],
+        [at + LUMBER_T, from],
         [at + LUMBER_T, top(at + LUMBER_T)],
         [at, top(at)],
       ]),
@@ -302,7 +308,3 @@ export function cornerTrim({ add }: Kit, spec: CornerTrim) {
       board('SIDE', box(sx, sx + TRIM_T, sy, sy + D2X4, z0, z1));
     }
 }
-
-/** Middle of the clear siding between the corner trim and the next 24 in line. */
-export const endBayCenter = (length: number, end: 'near' | 'far') =>
-  end === 'near' ? (TRIM_EDGE + 24) / 2 : length - (TRIM_EDGE + 24) / 2;

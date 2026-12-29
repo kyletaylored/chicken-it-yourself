@@ -7,6 +7,7 @@ export const MATERIAL_NAMES: Record<Material, string> = {
   'PT-2x4': 'Pressure-treated 2x4',
   'PT-4x4': 'Pressure-treated 4x4',
   'PINE-1x4': '1x4 trim board',
+  'PINE-1x2': '1x2 trim board',
   'T111-19/32': 'T1-11 siding, 19/32 in',
   'PLY-23/32': 'Plywood, 23/32 in',
   'CDX-15/32': 'Plywood, 15/32 in',
@@ -15,6 +16,7 @@ export const MATERIAL_NAMES: Record<Material, string> = {
   SHINGLE: 'Asphalt shingles',
   PVC: 'Corrugated PVC',
   VINYL: 'Sheet vinyl',
-  WINDOW: 'Sliding shed window',
+  WINDOW: 'ready-made aluminum shed window',
+  GLASS: 'Window glass',
   PAVER: 'Concrete paver, 12 x 12 in',
 };

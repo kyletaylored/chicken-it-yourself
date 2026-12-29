@@ -49,11 +49,15 @@ describe('sizes on drawings', () => {
 
   it('cover doors and nest boxes on the sides they are on', () => {
     const built = layout(cottage());
-    expect(doorsFacing(built, 'front').map((d) => d.max[0] - d.min[0])).toEqual([48]);
+    expect(doorsFacing(built, 'front').map((d) => d.max[0] - d.min[0])).toEqual([45]);
     for (const side of ['back', 'left', 'right'] as const)
       expect(doorsFacing(built, side)).toEqual([]);
     const m = measure(built);
-    expect(nestSpan(built, m, 0)).toBeUndefined();
-    expect(length(nestSpan(built, m, 1)!)).toBeCloseTo(15.1, 1);
+    expect(length(nestSpan(built, m, 0)!)).toBeCloseTo(15.1, 1);
+    expect(nestSpan(built, m, 1)).toBeUndefined();
+
+    const gable = layout(coop('homestead', { roofShape: 'gable' }));
+    expect(doorsFacing(gable, 'front')).toHaveLength(1);
+    expect(nestSpan(gable, measure(gable), 0)![1]).toBe(0);
   });
 });

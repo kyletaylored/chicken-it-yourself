@@ -10,13 +10,18 @@ export const LUMBER_T = 1.5;
 export const D2X4 = 3.5;
 export const D2X6 = 5.5;
 export const TRIM_T = 0.75;
+/** Width of a 1x2. */
+export const TRIM_1X2 = 1.5;
 export const SIDING_T = 19 / 32;
 export const DECK_PLY_T = 23 / 32;
 export const PLY_T = 15 / 32;
 
+/** Breezeway's coop stands inside its run panels, whose mid rail is level with its floor frame. */
 export const LEG_LENGTH = 31.875;
 export const RAISED_FLOOR = LEG_LENGTH + DECK_PLY_T;
 export const SIDING_LAP = 1.4375;
+/** Elsewhere the siding reaches 1/32 in past the bottom of the floor frame. */
+export const FULL_LAP = 4.25;
 export const PAVER_T = 2;
 
 /**

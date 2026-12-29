@@ -168,13 +168,16 @@ describe.each(solidVariants)('%s', (_, d) => {
     const pieces = parts.filter((p) => p.name === 'Purlin' || p.name === 'Roof sheathing');
     expect(pieces.length).toBeGreaterThan(0);
     const all = pieces.map((p) => bounds(p.shape));
+    // Homestead's gable runs front to back; every other ridge runs side to side.
+    const { min, max } = rafters[0]!;
+    const k = max[0] - min[0] < max[1] - min[1] ? 0 : 1;
     const [left, right] = [
-      Math.min(...all.map((b) => b.min[0])),
-      Math.max(...all.map((b) => b.max[0])),
+      Math.min(...all.map((b) => b.min[k])),
+      Math.max(...all.map((b) => b.max[k])),
     ];
-    for (const x of all.flatMap((b) => [b.min[0], b.max[0]])) {
+    for (const x of all.flatMap((b) => [b.min[k], b.max[k]])) {
       if (x === left || x === right) continue;
-      expect(rafters.some((b) => b.min[0] < x && x < b.max[0])).toBe(true);
+      expect(rafters.some((b) => b.min[k] < x && x < b.max[k])).toBe(true);
     }
   });
 
@@ -190,6 +193,76 @@ describe.each(solidVariants)('%s', (_, d) => {
     const feet = drawn / 48 / 12;
     const counted = takeoff(d, { prices: SEED_PRICES }).hardwareClothFt;
     expect(counted).toBeGreaterThan(feet);
+  });
+});
+
+describe('framing', () => {
+  const inside = (p: readonly number[], b: Bounds) =>
+    p.every((v, i) => b.min[i]! < v && v < b.max[i]!);
+
+  it('puts wood on all four sides of every window, and nothing across it', () => {
+    for (const d of [...fullest, ...withRun].filter((d) => d.windows.type === 'slider')) {
+      const { parts } = layout(d);
+      const wood = parts.filter((p) => p.layer === 'frame').map((p) => bounds(p.shape));
+      const units = parts.filter((p) => p.material === 'WINDOW' && !p.unit);
+      expect(units).toHaveLength(d.windows.count);
+      for (const unit of units) {
+        const { min, max } = bounds(unit.shape);
+        const away = max[0] - min[0] < 1 ? 0 : 1;
+        const along = 1 - away;
+        const middle = min.map((v, i) => (v + max[i]!) / 2);
+        // Two inches in from the siding, which is behind the flange.
+        const depths = [min[away] - 2, max[away] + 2];
+        const at = (u: number, z: number) =>
+          depths.some((v) => {
+            const point = [0, 0, z];
+            point[away] = v;
+            point[along] = u;
+            return wood.some((b) => inside(point, b));
+          });
+        // The flange laps the framing by 5/8 in, less the 1/8 in it is short of the opening.
+        for (const u of [min[along]! + 0.3, max[along]! - 0.3])
+          expect(at(u, middle[2]!), `${unit.id} ${label(d)}`).toBe(true);
+        for (const z of [min[2] + 0.3, max[2] - 0.3])
+          expect(at(middle[along]!, z), `${unit.id} ${label(d)}`).toBe(true);
+        expect(at(middle[along]!, middle[2]!), `${unit.id} ${label(d)}`).toBe(false);
+      }
+    }
+  });
+
+  it('leaves nothing standing between a pair of doors', () => {
+    for (const d of [cottage(), cottage({ roofShape: 'gable' }), coop('breezeway')]) {
+      const { parts } = layout(d);
+      const leaves = parts.filter((p) => p.name === 'Access door').map((p) => bounds(p.shape));
+      const axis = d.model === 'breezeway' ? 1 : 0;
+      const middle = 48;
+      expect(leaves.map((b) => [b.min[axis], b.max[axis]])).toEqual([
+        [25.5, middle],
+        [middle, 70.5],
+      ]);
+      const [z0, z1] = [leaves[0]!.min[2] + 1, leaves[0]!.max[2] - 1];
+      const wall = d.model === 'breezeway' ? 'partition' : 'wall-front';
+      // The partition's top plate slopes, so the box around it reaches lower than it does here.
+      const inTheWay = parts.filter((p) => {
+        if (p.name.endsWith('top plate')) return false;
+        const b = bounds(p.shape);
+        const across = b.min[axis] < middle && b.max[axis] > middle;
+        return (
+          p.assembly === wall && p.layer === 'frame' && across && b.min[2] < z1 && b.max[2] > z0
+        );
+      });
+      expect(inTheWay.map((p) => p.id)).toEqual([]);
+    }
+  });
+
+  it('covers the floor frame with siding', () => {
+    for (const model of ['bantam', 'cottage', 'homestead'] as const) {
+      const { parts } = layout(coop(model));
+      const low = (name: RegExp) =>
+        parts.filter((p) => name.test(p.name)).map((p) => bounds(p.shape).min[2]);
+      const frame = Math.min(...low(/^Deck (rim|joist)$/));
+      for (const z of low(/siding$/)) expect(z, model).toBeLessThanOrEqual(frame);
+    }
   });
 });
 
@@ -249,7 +322,7 @@ describe('sizes', () => {
     const tall = MODEL_IDS.map((id) =>
       feetAndInches(takeoff(coop(id), { prices: SEED_PRICES }).overallHeightIn),
     );
-    expect(tall).toEqual(['7 ft 6 in', '7 ft 6 in', '8 ft 10 in', '9 ft 3 in']);
+    expect(tall).toEqual(['7 ft 6 in', '7 ft 6 in', '8 ft 10 in', '9 ft 0 in']);
   });
 });
 

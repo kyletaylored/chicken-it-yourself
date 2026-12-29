@@ -86,7 +86,7 @@ export type Add = (
   source: Source,
   shape: Prism,
   layer: Layer,
-  extra?: { solid?: boolean; note?: string },
+  extra?: { solid?: boolean; note?: string; unit?: string },
 ) => void;
 
 export interface Kit {
@@ -100,9 +100,38 @@ export function startKit(prefix: string): Kit {
   const parts: Part[] = [];
   const id = (tag: string) => `${prefix}-${tag}`;
   const add: Add = (tag, name, assembly, material, source, shape, layer, extra = {}) => {
-    const { solid = true, note } = extra;
+    const { solid = true, note, unit } = extra;
     const part = { id: id(tag), name, assembly, material, source, shape, layer, solid };
-    parts.push(note ? { ...part, note } : part);
+    parts.push({ ...part, ...(note ? { note } : {}), ...(unit ? { unit: id(unit) } : {}) });
   };
   return { parts, add, id };
+}
+
+const QUARTER_TURN: Record<Side, Side> = {
+  left: 'front',
+  front: 'right',
+  right: 'back',
+  back: 'left',
+};
+
+/** Adds parts to `kit` turned a quarter on a `size` x `size` footprint, so the left wall faces front. */
+export function turned(kit: Kit, size: number): Kit {
+  const turn = ({ axis, from, to, profile, holes = [] }: Prism): Prism => {
+    const each = (f: (p: Point) => Point) => [profile.map(f), holes.map((h) => h.map(f))] as const;
+    switch (axis) {
+      case 'x':
+        return prism('y', from, to, ...each(([y, z]) => [size - y, z]));
+      case 'y':
+        return prism('x', size - to, size - from, ...each((p) => p));
+      case 'z':
+        return prism('z', from, to, ...each(([x, y]) => [size - y, x]));
+    }
+  };
+  const move = (assembly: Assembly) =>
+    assembly.replace(/(?<=-)(front|back|left|right)$/, (s) => QUARTER_TURN[s as Side]) as Assembly;
+  return {
+    ...kit,
+    add: (tag, name, assembly, material, source, shape, layer, extra) =>
+      kit.add(tag, name, move(assembly), material, source, turn(shape), layer, extra),
+  };
 }

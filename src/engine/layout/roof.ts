@@ -61,6 +61,8 @@ interface Plane {
   rafter: { length: number; outline: Point[]; fly: Point[] };
   /** Ends that get a fascia board, as the board's near edge. */
   fascia: readonly number[];
+  /** Boards along a sloping end, between two heights above the rafters' underside. */
+  rake(t0: number, t1: number): { length: number; outline: Point[] }[];
 }
 
 /** Outline of a layer lying on a plane. */
@@ -99,6 +101,15 @@ function slantPlane(D: number, top: number, depth: number): Plane {
     tail: length,
     rafter: { length, outline, fly: [at(0, 0), ...ends] },
     fascia: [-TRIM_T, length],
+    rake: (t0, t1) => {
+      // An 8 ft deep roof takes two boards. With no fly rafter behind them, they join on a purlin.
+      const joint = t1 > depth ? 48.3125 : length / 2;
+      const ends = D === 48 ? [0, length] : [0, joint, length];
+      return ends.slice(1).map((s1, i) => {
+        const s0 = ends[i]!;
+        return { length: s1 - s0, outline: [at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)] };
+      });
+    },
   };
 }
 
@@ -135,6 +146,11 @@ function gablePlane(end: 'front' | 'back', D: number, top: number, depth: number
       fly: [point(half, under(half)), ...ends],
     },
     fascia: [tail],
+    rake: (t0, t1) => {
+      const end = start(t1) + length;
+      const peak = (t: number) => point(0, top + t / COS);
+      return [{ length, outline: [at(end, t0), at(end, t1), peak(t1), peak(t0)] }];
+    },
   };
 }
 
@@ -150,8 +166,8 @@ export function roof(kit: Kit, spec: RoofSpec) {
     : [slantPlane(D, top, depth)];
   const sheathed = roof !== 'pvc' && !open;
   const [left, right] = [-GABLE_OVERHANG, W + GABLE_OVERHANG];
-  const spans = (joints: readonly number[]) =>
-    [left, ...joints].map((x, i) => [x, joints[i] ?? right] as const);
+  const spans = (joints: readonly number[], inset = 0) =>
+    [left + inset, ...joints].map((x, i) => [x, joints[i] ?? right - inset] as const);
 
   for (const { tag, rafter } of planes)
     rafters.forEach((x, i) =>
@@ -166,14 +182,15 @@ export function roof(kit: Kit, spec: RoofSpec) {
         gable ? { note: '14° at the ridge' } : {},
       ),
     );
-  if (gable) ridgeAndTies(kit, spec, sheathed ? [left, right] : [0, W]);
+  if (gable) ridgeAndTies(kit, spec, sheathed ? [left + TRIM_T, right - TRIM_T] : [0, W]);
 
   let t = depth;
   let sheets = 0;
   planes.forEach((plane) => {
     const { tag, rafter, start, length } = plane;
     if (sheathed) {
-      for (const [i, x] of [left, right - LUMBER_T].entries())
+      // The boards on the sloping ends tuck under the edge of the plywood.
+      for (const [i, x] of [left + TRIM_T, right - TRIM_T - LUMBER_T].entries())
         add(
           `FLY-RAFTER-${tag}${'LR'[i]}`,
           'Fly rafter',
@@ -206,7 +223,7 @@ export function roof(kit: Kit, spec: RoofSpec) {
     for (let i = 0; i < rows; i++) {
       const s = start(t) + (i * (length - D2X4)) / (rows - 1);
       const joints = PURLIN_JOINTS[W]!;
-      const pieces = spans(joints[i % joints.length]!);
+      const pieces = spans(joints[i % joints.length]!, TRIM_T);
       pieces.forEach(([x0, x1], k) =>
         add(
           `PURLIN-${tag}${i + 1}${pieces.length > 1 ? `-${k + 1}` : ''}`,
@@ -283,6 +300,24 @@ export function roof(kit: Kit, spec: RoofSpec) {
           slab(plane, s, s + TRIM_T, depth - D2X4, depth),
         ),
         'roof',
+      );
+
+  const rake = sheathed
+    ? ([depth - D2X4, depth] as const)
+    : ([depth - 2, depth + LUMBER_T] as const);
+  for (const { tag, rake: boards } of planes)
+    for (const [i, x] of [left, right - TRIM_T].entries())
+      boards(...rake).forEach(({ length, outline }, k) =>
+        add(
+          `RAKE-${tag}${'LR'[i]}${k + 1}`,
+          'Rake board',
+          'roof',
+          'PINE-1x4',
+          cut(length),
+          prism('x', x, x + TRIM_T, outline),
+          'roof',
+          gable ? { note: '14° at the ridge' } : {},
+        ),
       );
 
   // Eave vents: mesh between the rafters, from the top plate to the roof deck.

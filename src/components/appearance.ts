@@ -6,6 +6,7 @@ export type Finish =
   | 'stained'
   | 'doors'
   | 'trim'
+  | 'window'
   | 'glass'
   | 'lumber'
   | 'treated'
@@ -17,7 +18,14 @@ export type Finish =
   | 'vinyl'
   | 'paver';
 
-const PAINTED = new Set(['Corner trim', 'Opening trim', 'Door trim', 'Fascia']);
+const PAINTED = new Set([
+  'Corner trim',
+  'Window trim',
+  'Door trim',
+  'Nest hinge board',
+  'Fascia',
+  'Rake board',
+]);
 
 /** Plywood boxes hung outside, stained to match the walls. */
 const NESTS = new Set(['Nest bottom', 'Nest back', 'Nest side', 'Nest lid']);
@@ -38,6 +46,8 @@ export function finishOf({ name, material }: Part): Finish {
     case 'CDX-15/32':
       return 'plywood';
     case 'WINDOW':
+      return 'window';
+    case 'GLASS':
       return 'glass';
     case 'METAL':
       return 'metal';
@@ -76,6 +86,7 @@ export const paintFor = (color: Design['color']): Paint =>
 export const colorsFor = (color: Design['color']): Record<Finish, string> => ({
   ...paintFor(color),
   stained: paintFor(color).siding,
+  window: '#f3f4f2',
   glass: '#bcd9e2',
   lumber: '#dfbd8b',
   treated: '#b5a06c',

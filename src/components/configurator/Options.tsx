@@ -222,6 +222,11 @@ export default function Options({ design, prices, onChange }: Props) {
           name: windowSize(size),
           ...(windows.count ? { change: withWindows({ size }) } : {}),
         }))}
+        help={
+          windows.count && windows.type === 'slider'
+            ? 'Buy your windows before you frame. The openings they need vary a little by maker.'
+            : undefined
+        }
       />
       <Group
         {...shared}

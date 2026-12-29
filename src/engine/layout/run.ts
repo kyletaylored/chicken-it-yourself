@@ -191,12 +191,6 @@ export function underMesh(
   add(tag, 'Under-coop mesh', 'base', 'HC', ITEM, shape, 'mesh', { solid: false });
 }
 
-/** A board on the ground that holds the bottom edge of the mesh under a raised coop. */
-export function sill({ add }: Kit, w: Wall, tag: string, u: readonly [number, number]) {
-  const shape = wallBox(w, u, [-LUMBER_T, 0], [0, D2X4]);
-  add(tag, 'Under-coop sill', 'base', 'PT-2x4', cut(u[1] - u[0]), shape, 'frame');
-}
-
 /** A 24 in strip lying on the ground outside a wall, against digging. */
 export function apron({ add }: Kit, w: Wall, tag: string, u: readonly [number, number]) {
   const shape = wallBox(w, u, [0, 24], [0, 0.1]);

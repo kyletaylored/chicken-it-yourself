@@ -94,7 +94,7 @@ export function linesAround(m: Measured): Line[] {
 
 /** How far nest boxes stick out from the coop, when they do so along this direction. */
 export function nestSpan({ parts }: Layout, { coop }: Measured, axis: 0 | 1): Span | undefined {
-  const nests = parts.filter((p) => p.assembly === 'nests');
+  const nests = parts.filter((p) => p.assembly.startsWith('nests-'));
   if (!nests.length) return undefined;
   const { min, max } = together(nests);
   if (min[axis] < coop.min[axis] - 6) return [min[axis], coop.min[axis]];

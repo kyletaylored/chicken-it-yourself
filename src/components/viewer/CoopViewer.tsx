@@ -74,10 +74,11 @@ export default function CoopViewer({ layout: built, children }: Props) {
     () => new Set(parts.filter((p) => isVisible(p, hidden, view)).map((p) => p.id)),
     [parts, hidden, view],
   );
-  const selected = useMemo(
-    () => new Set(group && chosen?.part ? [chosen.part.id] : group?.partIds),
-    [chosen, group],
-  );
+  const selected = useMemo(() => {
+    if (!group || !chosen?.part) return new Set(group?.partIds);
+    const whole = chosen.part.unit ?? chosen.part.id;
+    return new Set(parts.filter((p) => (p.unit ?? p.id) === whole).map((p) => p.id));
+  }, [chosen, group, parts]);
 
   // Bring the chosen part's line into view inside the list, without moving the page.
   useEffect(() => {
@@ -183,11 +184,9 @@ export default function CoopViewer({ layout: built, children }: Props) {
                   {group.length !== undefined && <>, cut to {formatInches(group.length)}</>}
                   {group.size && <>, {formatSize(group.size)}</>}
                   {group.note && <> ({group.note})</>}.{' '}
-                  {group.partIds.length === 1
-                    ? 'The coop has one.'
-                    : `The coop has ${group.partIds.length}.`}
+                  {group.qty === 1 ? 'The coop has one.' : `The coop has ${group.qty}.`}
                 </p>
-                {chosen?.part && group.partIds.length > 1 && (
+                {chosen?.part && group.qty > 1 && (
                   <button type="button" onClick={() => setChosen({ key: group.key })}>
                     Show all
                   </button>
@@ -300,7 +299,7 @@ export default function CoopViewer({ layout: built, children }: Props) {
                 >
                   <span>{g.name}</span>
                   <span>
-                    {g.partIds.length}
+                    {g.qty}
                     {g.length !== undefined && ` at ${formatInches(g.length)}`}
                     {g.size && ` at ${formatSize(g.size)}`}
                   </span>

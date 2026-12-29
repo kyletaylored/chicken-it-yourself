@@ -6,7 +6,7 @@ test('shows a part picked from the list', async ({ page }) => {
   await page.getByRole('button', { name: 'Look closer' }).click();
   await changesPicture(page, () => page.getByRole('button', { name: /^Back stud/ }).click());
   const picked = page.locator('.picked');
-  await expect(picked).toHaveText(/Back stud: 2x4, cut to 38-3\/8 in\. The coop has 5\./);
+  await expect(picked).toHaveText(/Back stud: 2x4, cut to 35-9\/16 in\. The coop has 5\./);
   await picked.getByRole('button', { name: 'Clear' }).click();
   await expect(picked).toBeEmpty();
   expect(errors).toEqual([]);
@@ -44,7 +44,7 @@ test('writes sizes on the coop, and takes them off again', async ({ page }) => {
   const errors = await openDesign(page);
   const sizes = page.getByRole('button', { name: 'Sizes' });
   await changesPicture(page, () => sizes.click());
-  await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `2' 8-5/8"`, /^7' /]);
+  await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `2' 11-3/8"`, /^7' /]);
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByLabel('Pull apart').fill('50');
   await expect(page.locator('.stage .size')).toHaveCount(0);
@@ -83,7 +83,7 @@ test('works without 3D', async ({ page }) => {
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
   await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
   await page.getByRole('radio', { name: /Corrugated PVC/ }).check();
-  await expect(page.locator('.total')).toHaveText('About $1,120');
+  await expect(page.locator('.total')).toHaveText('About $1,180');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter/ }).click();
   await expect(page.locator('.picked')).toContainText('cut to 59-15/16 in');

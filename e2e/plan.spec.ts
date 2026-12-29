@@ -13,7 +13,7 @@ test('shows the plan for the design in the address', async ({ page }) => {
   await expect(summary).toContainText('Slate blue');
   await expect(
     page.getByRole('region', { name: 'Sizes' }).getByRole('img', { name: 'Front of the Cottage' }),
-  ).toContainText(`2' 8-5/8"`);
+  ).toContainText(`2' 11-3/8"`);
   await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Purlin');
   await expect(page.getByRole('link', { name: 'Change the design' })).toHaveAttribute(
     'href',
@@ -34,21 +34,21 @@ test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await page.goto('plan/');
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   const total = shopping.locator('.grand td');
-  await expect(total).toHaveText('$1,244.91');
+  await expect(total).toHaveText('$1,307.94');
   await shopping.getByLabel('Price of 2x4x8 stud').fill('5');
-  await expect(total).toHaveText('$1,260.75');
+  await expect(total).toHaveText('$1,324.44');
   await shopping.getByLabel('Already have: Exterior caulk').check();
-  await expect(total).toHaveText('$1,245.35');
+  await expect(total).toHaveText('$1,309.04');
   await shopping.getByLabel('Sales tax, percent').fill('8.25');
-  await expect(total).toHaveText('$1,348.10');
+  await expect(total).toHaveText('$1,417.04');
 
   await page.reload();
-  await expect(total).toHaveText('$1,348.10');
+  await expect(total).toHaveText('$1,417.04');
   await page.goto('design/');
-  await expect(page.locator('.total')).toHaveText('About $1,350');
+  await expect(page.locator('.total')).toHaveText('About $1,420');
   await page.goto('plan/');
   await page.getByRole('button', { name: 'Reset my prices' }).click();
-  await expect(total).toHaveText('$1,244.91');
+  await expect(total).toHaveText('$1,307.94');
 });
 
 test('emptying a price brings ours back', async ({ page }) => {
@@ -66,7 +66,7 @@ test('downloads the shopping list', async ({ page }) => {
   await page.getByRole('button', { name: /spreadsheet/ }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('coop-shopping-list.csv');
-  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,24,4.40,105.60,');
+  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,25,4.40,110.00,');
 });
 
 test('A4: prints without navigation or cut-off tables', async ({ page }) => {

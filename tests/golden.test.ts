@@ -96,7 +96,7 @@ it('the cheapest Cottage costs what the reference says', () => {
   });
   const run = { kind: 'attached', length: 96 } as const;
   const costs = [build(cheap), build(cheap, { run })].map((t) => t.subtotal);
-  expect(costs).toEqual([804.14, 1256.54]);
+  expect(costs).toEqual([857.04, 1294.74]);
 });
 
 it('adds contingency, then tax', () => {

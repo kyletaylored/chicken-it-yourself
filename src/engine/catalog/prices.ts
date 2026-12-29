@@ -35,6 +35,7 @@ export const PRICE_BOOK = {
   'PT-2x4x8': item('Pressure-treated 2x4x8', 'Lumber', 4.9, 'listing'),
   'PT-4x4x8': item('Pressure-treated 4x4x8', 'Lumber', 11.5),
   'PINE-1x4x8': item('1x4x8 trim board', 'Lumber', 6),
+  'PINE-1x2x8': item('1x2x8 trim board', 'Lumber', 3),
   'T111-19/32': item(
     'T1-11 siding 4x8, 19/32 in, stamped for a 24 in span',
     'Sheet goods',
@@ -54,8 +55,18 @@ export const PRICE_BOOK = {
   'PVC-26x10': item('Corrugated PVC panel, 26 in x 10 ft', 'Roofing', 23),
   'RIDGECAP-10': item('Ridge cap, 10 ft', 'Roofing', 22),
   RIDGECLOSURE: item('Foam closure strips, pack', 'Roofing', 8),
-  'WIN-12x18': item('Sliding shed window, 12x18', 'Doors and windows', 50, 'listing'),
-  'WIN-18x23': item('Sliding shed window, 18x23', 'Doors and windows', 61, 'listing'),
+  'WIN-12x18': item(
+    'Shed window, 12x18, flush mount, with screen',
+    'Doors and windows',
+    50,
+    'listing',
+  ),
+  'WIN-18x23': item(
+    'Shed window, 18x23, flush mount, with screen',
+    'Doors and windows',
+    61,
+    'listing',
+  ),
   'VINYL-SF': item('Sheet vinyl, per sq ft', 'Finish', 1.5, 'listing'),
   'VINYL-ADH': item('Vinyl adhesive and edge sealant', 'Finish', 18),
   'SCREW-3': item('3 in exterior screws, 5 lb box', 'Fasteners', 32),

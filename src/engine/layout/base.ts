@@ -9,33 +9,44 @@ export function paver({ add }: Kit, tag: string, x: number, y: number, assembly:
 }
 
 /** 4x4 legs, one paver each. `xs` and `ys` are the near faces. */
-export function legs(kit: Kit, xs: readonly number[], ys: readonly number[]) {
+export function legs(
+  kit: Kit,
+  xs: readonly number[],
+  ys: readonly number[],
+  length: number = LEG_LENGTH,
+) {
   const sides = ys.length === 2 ? ['F', 'B'] : ['F', 'M', 'B'];
   xs.forEach((x, i) =>
     ys.forEach((y, j) => {
       const tag = `${sides[j]}${i + 1}`;
-      const shape = box(x, x + D2X4, y, y + D2X4, 0, LEG_LENGTH);
-      kit.add(`LEG-${tag}`, 'Leg', 'base', 'PT-4x4', cut(LEG_LENGTH), shape, 'frame');
+      const shape = box(x, x + D2X4, y, y + D2X4, 0, length);
+      kit.add(`LEG-${tag}`, 'Leg', 'base', 'PT-4x4', cut(length), shape, 'frame');
       paver(kit, tag, x + D2X4 / 2, y + D2X4 / 2, 'base');
     }),
   );
 }
 
-/** Four 45° braces from the legs up to the front and back deck rims. */
-export function legBraces({ add }: Kit, W: number, D: number) {
-  const top = LEG_LENGTH - D2X4;
+/** 45° braces from the corner legs up to the deck frame, two on each side of the coop. */
+export function legBraces({ add }: Kit, W: number, D: number, legLength: number) {
+  const top = legLength - D2X4;
   const reach = 24 * Math.SQRT1_2;
   const inner = reach - D2X4 * Math.SQRT2;
-  for (const [j, y] of [0, D - LUMBER_T].entries())
-    for (const right of [false, true]) {
-      const at = (dx: number): number => (right ? W - 1.5 - dx : 1.5 + dx);
+  const sides = [
+    ['F', 'y', 0, W],
+    ['B', 'y', D - LUMBER_T, W],
+    ['L', 'x', 0, D],
+    ['R', 'x', W - LUMBER_T, D],
+  ] as const;
+  for (const [side, axis, from, width] of sides)
+    for (const far of [false, true]) {
+      const at = (d: number): number => (far ? width - 1.5 - d : 1.5 + d);
       add(
-        `BRACE-${'FB'[j]}${right ? 'R' : 'L'}`,
+        `BRACE-${side}${far ? 2 : 1}`,
         'Leg brace',
         'base',
         'PT-2x4',
         cut(24),
-        prism('y', y, y + LUMBER_T, [
+        prism(axis, from, from + LUMBER_T, [
           [at(0), top - reach],
           [at(reach), top],
           [at(inner), top],
@@ -45,6 +56,19 @@ export function legBraces({ add }: Kit, W: number, D: number) {
         { note: '45° both ends' },
       );
     }
+}
+
+/** A frame around the feet of the legs, so they can't spread or lean. `ties` run front to back. */
+export function baseFrame({ add }: Kit, W: number, D: number, ties: readonly number[]) {
+  const z = [0, D2X4] as const;
+  for (const [i, y] of [0, D - LUMBER_T].entries()) {
+    const shape = box(0, W, y, y + LUMBER_T, ...z);
+    add(`BASE-RAIL-${'FB'[i]}`, 'Base rail', 'base', 'PT-2x4', cut(W), shape, 'frame');
+  }
+  ties.forEach((x, i) => {
+    const shape = box(x, x + LUMBER_T, LUMBER_T, D - LUMBER_T, ...z);
+    add(`BASE-TIE-${i + 1}`, 'Base tie', 'base', 'PT-2x4', cut(D - 3), shape, 'frame');
+  });
 }
 
 export interface DeckSpec {

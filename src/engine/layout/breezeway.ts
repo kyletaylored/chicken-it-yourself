@@ -15,11 +15,20 @@ import type { Layout, Point } from '../types';
 import { deck, legs, paver, vinyl } from './base';
 import { baysBetween, cut, startKit, wall, wallBox, wallSheet } from './kit';
 import type { Bay, Kit, Wall } from './kit';
-import { accessDoor, nestBank, popDoor, ramp, roost, windowMeshFt, windows } from './openings';
+import {
+  doubleDoors,
+  endWindow,
+  nestBank,
+  popDoor,
+  ramp,
+  roost,
+  windowMeshFt,
+  windows,
+} from './openings';
 import type { WindowSlot } from './openings';
 import { eaveMeshFt, roof, roofSize } from './roof';
 import { apron, panel, slopedPanel } from './run';
-import { cornerTrim, endBayCenter, longSiding, slopedWall, slopeFrom, wallShell } from './walls';
+import { cornerTrim, longSiding, slopedWall, slopeFrom, wallShell } from './walls';
 
 /**
  * An 8x12 covered run built from panels. A 4x8 coop fills the left third, standing on its own
@@ -48,6 +57,8 @@ const LEFT_BAYS: readonly Bay[] = [
   { from: 49.5, to: 71.25 },
 ];
 const WINDOW_HEAD = { front: 48, back: 34.5 };
+/** As high as the partition's sloping top allows at the back end of the header. */
+const DOOR_HEAD = 40;
 
 export function layoutBreezeway(design: Design): Layout {
   const kit = startKit('BRZ');
@@ -79,17 +90,24 @@ export function layoutBreezeway(design: Design): Layout {
     studs: STUDS_Y,
     floor: FLOOR,
     slope,
+    cripple: { stud: 2, from: FLOOR + DOOR_HEAD + D2X4 },
   });
 
-  for (const b of [1, 2]) accessDoor(kit, partition, `P${b + 1}`, PARTITION[b]!, FLOOR);
+  doubleDoors(kit, partition, { floor: FLOOR, head: DOOR_HEAD });
   const slots = [front, back].flatMap((w): WindowSlot[] =>
-    (['near', 'far'] as const).map((end, i) => ({
-      wall: w,
-      label: `${w === front ? 'F' : 'B'}${i + 1}`,
-      bay: ENDS[end],
-      at: endBayCenter(COOP, end),
-      head: w === front ? WINDOW_HEAD.front : WINDOW_HEAD.back,
-    })),
+    (['near', 'far'] as const).map((end, i) =>
+      endWindow(
+        {
+          wall: w,
+          label: `${w === front ? 'F' : 'B'}${i + 1}`,
+          bay: ENDS[end],
+          head: w === front ? WINDOW_HEAD.front : WINDOW_HEAD.back,
+        },
+        end,
+        COOP,
+        end === 'near',
+      ),
+    ),
   );
   windows(kit, slots, design.windows, FLOOR);
   popDoor(kit, partition, PARTITION[3]!, FLOOR);

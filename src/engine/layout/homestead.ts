@@ -1,23 +1,36 @@
 import type { Design } from '../design';
-import { D2X4, D2X6, DECK_PLY_T, LUMBER_T, OUT, SIDING_T } from '../constants';
+import { D2X4, D2X6, DECK_PLY_T, FULL_LAP, LUMBER_T, OUT, SIDING_T } from '../constants';
 import { box, rect } from '../geometry';
 import type { CoopFacts, Layout, Point } from '../types';
 import { deck, paver, vinyl } from './base';
-import { baysBetween, center, cut, startKit, wall, wallBox, wallSheet } from './kit';
+import { baysBetween, cut, startKit, turned, wall, wallBox, wallSheet } from './kit';
 import type { Kit, Wall } from './kit';
-import { DOOR, nestBank, nestNotch, popDoor, roost, windowMeshFt, windows } from './openings';
+import {
+  DOOR,
+  endWindow,
+  innerWindow,
+  nestBank,
+  nestNotch,
+  popDoor,
+  roost,
+  windowMeshFt,
+  windows,
+} from './openings';
 import type { WindowSlot } from './openings';
 import { eaveMeshFt, roof, roofSize } from './roof';
 import { addOnInside, addOnRun, addOnRunMeshFt, addOnRunSqFt, underMesh, runStart } from './run';
-import { cornerTrim, endBayCenter, longSiding, longWall, slopedWall, wallShell } from './walls';
+import { cornerTrim, longSiding, longWall, slopedWall, wallShell } from './walls';
 
-/** The 8x8 walk-in coop, on skids. */
+/**
+ * The 8x8 walk-in coop, on skids. Under a slanted roof its door is in the tall front wall. With a
+ * gable it is laid out with the ridge side to side, like every other roof, then turned a quarter so
+ * that a peaked end with the doors and a window faces front.
+ */
 const [W, D] = [96, 96] as const;
-const HI = 94.5;
+const HI = 91.75;
 const DECK_TOP = 2 * D2X4;
 const FLOOR = DECK_TOP + DECK_PLY_T;
 const TOP = FLOOR + HI;
-const LAP = 1.5;
 
 const STUDS_X = [0, 23.25, 47.25, 71.25, 94.5] as const;
 const STUDS_Y = [3.5, 23.25, 47.25, 71.25, 91] as const;
@@ -26,26 +39,48 @@ const BAYS_Y = baysBetween(STUDS_Y);
 const WINDOW_HEAD = { front: 72, side: 66 };
 /** B2, B3, B1, B4: PRD section 7.4. */
 const NEST_BAYS = [1, 2, 0, 3] as const;
-const ROOSTS_X = [12, 28] as const;
+
+/** Where the door goes in its wall, and what holds up the header. */
+interface DoorSpot {
+  /** Height of the opening, and so of the jacks. */
+  jack: number;
+  /** Near faces of the jacks, and of a filler beside the last one if there is room for it. */
+  jacks: readonly number[];
+  header: readonly [number, number];
+}
 
 export function layoutHomestead(design: Design): Layout {
   const kit = startKit('HOM');
-  const { add } = kit;
-  const walls = wallShell(design.roofShape, { D, floor: FLOOR, high: HI, lap: LAP });
+  const walls = wallShell(design.roofShape, { D, floor: FLOOR, high: HI, lap: FULL_LAP });
   const { slope, frame, siding, bottom, ridge } = walls;
+  const gable = ridge !== undefined;
+  // Everything but an add-on run is placed as if the ridge ran side to side. `names` says which
+  // way each wall faces in the end.
+  const coop = gable ? turned(kit, W) : kit;
+  const names = gable
+    ? { front: 'Right', back: 'Left', left: 'End', right: 'End' }
+    : { front: 'Front', back: 'Back', left: 'Side', right: 'Side' };
+  const tags = gable
+    ? { front: 'RIGHT', back: 'LEFT', left: 'END-F', right: 'END-B' }
+    : { front: 'FRONT', back: 'BACK', left: 'SIDE-L', right: 'SIDE-R' };
   const half = (u: number) => (u < 48 ? 1 : 2);
-  const front = wall('front', 0, 'wall-front', (u) => `FRONT-SIDING-${half(u)}`);
-  const back = wall('back', D, 'wall-back', (u) => `BACK-SIDING-${half(u)}`);
-  const left = wall('left', 0, 'wall-left', (u) => `SIDE-L-SIDING-${half(u)}`);
-  const right = wall('right', W, 'wall-right', (u) => `SIDE-R-SIDING-${half(u)}`);
+  const [front, back, left, right] = (['front', 'back', 'left', 'right'] as const).map((side) =>
+    wall(
+      side,
+      { front: 0, back: D, left: 0, right: W }[side],
+      `wall-${side}`,
+      (u) => `${tags[side]}-SIDING-${half(u)}`,
+    ),
+  ) as [Wall, Wall, Wall, Wall];
 
   for (const [i, y] of [0, 46.25, D - D2X4].entries()) {
     const shape = box(0, W, y, y + D2X4, 0, D2X4);
-    add(`SKID-${i + 1}`, 'Skid', 'base', 'PT-4x4', cut(W), shape, 'frame');
+    coop.add(`SKID-${i + 1}`, 'Skid', 'base', 'PT-4x4', cut(W), shape, 'frame');
+    // The outer pavers sit a little inward, clear of those under an attached run.
     for (const [k, x] of [6, 48, 90].entries())
-      paver(kit, `${'FMB'[i]}${k + 1}`, x, y + D2X4 / 2, 'base');
+      paver(coop, `${'FMB'[i]}${k + 1}`, x, [3, 48, D - 3][i]!, 'base');
   }
-  deck(kit, {
+  deck(coop, {
     x: [0, W],
     y: [0, D],
     rims: 'x',
@@ -56,55 +91,103 @@ export function layoutHomestead(design: Design): Layout {
       [0, W, 48, D],
     ],
   });
-  if (design.floor === 'vinyl') vinyl(kit, [D2X4, W - D2X4], [D2X4, D - D2X4], FLOOR);
+  if (design.floor === 'vinyl') vinyl(coop, [D2X4, W - D2X4], [D2X4, D - D2X4], FLOOR);
 
-  longWall(kit, front, { length: W, height: frame.front, floor: FLOOR, studs: STUDS_X, skip: 3 });
-  longWall(kit, back, { length: W, height: frame.back, floor: FLOOR, studs: STUDS_X });
-  for (const side of ['L', 'R'] as const)
-    slopedWall(kit, {
-      tag: `SIDE-${side}`,
-      name: 'Side',
-      assembly: side === 'L' ? 'wall-left' : 'wall-right',
-      x: side === 'L' ? 0 : W - D2X4,
+  // A 2x6 header goes on the jacks. In the peaked end it has to stay under the sloping plate.
+  const spot: DoorSpot = gable
+    ? { jack: 72, jacks: [48.75, OPENING[1]], header: [48.75, 91] }
+    : { jack: 74.5, jacks: [48.75, OPENING[1], 93], header: [48.75, 94.5] };
+  const overDoor = FLOOR + LUMBER_T + spot.jack + D2X6;
+  const doorWall = gable ? left : front;
+
+  longWall(coop, front, {
+    name: names.front,
+    length: W,
+    height: frame.front,
+    floor: FLOOR,
+    studs: STUDS_X,
+    ...(gable ? {} : { skip: 3 }),
+  });
+  const backWall = { length: W, height: frame.back, floor: FLOOR, studs: STUDS_X };
+  longWall(coop, back, { name: names.back, ...backWall });
+  for (const w of [left, right])
+    slopedWall(coop, {
+      tag: tags[w.faces],
+      name: names[w.faces],
+      assembly: w.assembly,
+      x: w === left ? 0 : W - D2X4,
       y: [D2X4, D - D2X4],
       studs: STUDS_Y,
       floor: FLOOR,
       slope,
       ridge,
+      cripple: w === doorWall ? { stud: 3, from: overDoor } : undefined,
     });
 
-  walkInDoor(kit, front, frame.front);
-  const side = (w: Wall, bay: number): WindowSlot => ({
-    wall: w,
-    label: `${w === left ? 'L' : 'R'}${bay + 1}`,
-    bay: BAYS_Y[bay]!,
-    at: center(BAYS_Y[bay]!),
-    head: WINDOW_HEAD.side,
-  });
-  const slots: WindowSlot[] = [
-    side(left, 1),
-    side(right, 1),
-    side(left, 2),
-    side(right, 2),
-    ...[0, 1].map((b) => ({
-      wall: front,
-      label: `F${b + 1}`,
-      bay: BAYS_X[b]!,
-      at: b ? center(BAYS_X[b]!) : endBayCenter(W, 'near'),
-      head: WINDOW_HEAD.front,
-    })),
-  ];
-  windows(kit, slots, design.windows, FLOOR);
-  popDoor(kit, right, BAYS_Y[3]!, FLOOR);
-  const nests = NEST_BAYS.slice(0, design.nestBanks);
-  for (const b of nests) nestBank(kit, back, `B${b + 1}`, BAYS_X[b]!, FLOOR);
+  walkInDoor(coop, doorWall, spot);
+  if (!gable) {
+    const above = FLOOR + frame.front - LUMBER_T;
+    coop.add(
+      'WALK-IN-CRIPPLE',
+      'Door cripple',
+      front.assembly,
+      'SPF-2x4',
+      cut(above - overDoor),
+      wallBox(front, [71.25, 71.25 + LUMBER_T], [-D2X4, 0], [overDoor, above]),
+      'frame',
+    );
+  }
 
-  longSiding(kit, front, 'Front siding', 'FRONT-SIDING', 2, bottom.front, siding.front);
-  longSiding(kit, back, 'Back siding', 'BACK-SIDING', 2, bottom.back, siding.back);
+  const inner = (w: Wall, bay: number): WindowSlot => {
+    const sloping = w === left || w === right;
+    return innerWindow({
+      wall: w,
+      label: `${tags[w.faces]}-${bay + 1}`,
+      bay: (sloping ? BAYS_Y : BAYS_X)[bay]!,
+      head: w === front || (gable && w === left) ? WINDOW_HEAD.front : WINDOW_HEAD.side,
+    });
+  };
+  const corner = (end: 'near' | 'far', bay: number) => endWindow({ ...inner(front, bay) }, end, W);
+  // With an attached run, the chicken door moves to the wall that faces it.
+  const popInRun = gable && design.run.kind === 'attached';
+  const slots: WindowSlot[] = gable
+    ? [
+        inner(left, 1),
+        inner(front, 1),
+        inner(right, 1),
+        inner(right, 2),
+        inner(front, 2),
+        corner('far', 3),
+      ]
+    : [
+        inner(left, 1),
+        inner(right, 1),
+        inner(left, 2),
+        inner(right, 2),
+        corner('near', 0),
+        inner(front, 1),
+      ];
+  windows(coop, slots, design.windows, FLOOR);
+  if (!gable) popDoor(coop, right, BAYS_Y[3]!, FLOOR);
+  else if (popInRun) popDoor(coop, front, BAYS_X[0]!, FLOOR);
+  else popDoor(coop, left, BAYS_Y[0]!, FLOOR);
+  const nests = NEST_BAYS.slice(0, design.nestBanks);
+  for (const b of nests) nestBank(coop, back, `${b + 1}`, BAYS_X[b]!, FLOOR);
+
+  for (const w of [front, back])
+    longSiding(
+      coop,
+      w,
+      `${names[w.faces]} siding`,
+      `${tags[w.faces]}-SIDING`,
+      2,
+      w === front ? bottom.front : bottom.back,
+      w === front ? siding.front : siding.back,
+    );
   for (const w of [left, right])
     for (const i of [0, 1]) {
       const [y0, y1] = [i * 48, (i + 1) * 48];
-      const height = (y: number) => slope(y) - FLOOR + LAP;
+      const height = (y: number) => slope(y) - FLOOR + FULL_LAP;
       const [high, low] = [height(y0), height(y1)].sort((a, b) => b - a) as [number, number];
       const outline: Point[] = [
         [y0, bottom.sides],
@@ -112,11 +195,10 @@ export function layoutHomestead(design: Design): Layout {
         [y1, bottom.sides + height(y1)],
         [y0, bottom.sides + height(y0)],
       ];
-      const name = ridge === undefined ? `Side ${i ? 'back' : 'front'} siding` : 'Side siding';
       const holes = w.holes.filter((h) => h.every(([u]) => u >= y0 && u <= y1));
-      add(
+      coop.add(
         w.sheetAt(y0),
-        name,
+        gable ? 'End siding' : `Side ${i ? 'back' : 'front'} siding`,
         w.assembly,
         'T111-19/32',
         cut(high),
@@ -126,7 +208,7 @@ export function layoutHomestead(design: Design): Layout {
       );
     }
   const notch = nestNotch(FLOOR);
-  cornerTrim(kit, {
+  cornerTrim(coop, {
     W,
     D,
     shell: walls,
@@ -136,15 +218,16 @@ export function layoutHomestead(design: Design): Layout {
     },
   });
 
+  // Across the end that is away from the door.
   const roostLength = D - 7;
-  for (const [i, x] of ROOSTS_X.entries())
+  for (const [i, x] of (gable ? [64.5, 80.5] : [12, 28]).entries())
     roost(
-      kit,
+      coop,
       `ROOST-${i + 1}`,
       box(x, x + D2X4, D2X4, D - D2X4, FLOOR + 36, FLOOR + 37.5),
       roostLength,
     );
-  roof(kit, { ...design, W, D, top: TOP, rafters: STUDS_X });
+  roof(coop, { ...design, W, D, top: TOP, rafters: STUDS_X });
 
   const coopSqFt = (W * D) / 144;
   const { run } = design;
@@ -162,7 +245,7 @@ export function layoutHomestead(design: Design): Layout {
       runSqFt = addOnRunSqFt(run);
       // Keeps the flock, and anything that digs, out of the space between the skids.
       const under = wall('right', W, 'base');
-      underMesh(kit, under, 'UNDER-MESH-R', [0, D], [0, bottom.sides]);
+      underMesh(kit, under, 'UNDER-MESH-R', [0, D], [0, bottom.sides + 1.5]);
       meshFt += 1;
     }
   }
@@ -184,12 +267,11 @@ export function layoutHomestead(design: Design): Layout {
   };
 }
 
-const JACK = 74.5;
 const OPENING = [50.25, 86.5] as const;
 const LEAF_FRAME = { width: 35.75, brace: 43.5 };
 
-/** The door fills bays F3 and F4. Its skin is cut out of the right-hand siding sheet. */
-function walkInDoor({ add, id }: Kit, w: Wall, wallHeight: number) {
+/** The door takes up two bays. Its skin is cut out of one siding sheet. */
+function walkInDoor({ add, id }: Kit, w: Wall, { jack, jacks, header }: DoorSpot) {
   const wood = (
     tag: string,
     name: string,
@@ -199,15 +281,17 @@ function walkInDoor({ add, id }: Kit, w: Wall, wallHeight: number) {
     door = false,
   ) => add(tag, name, door ? 'doors' : w.assembly, material, cut(length), shape, 'frame');
   const thick = [-D2X4, 0] as const;
-  // Under a gable's lower eaves the header goes right up against the top plate.
-  const room = wallHeight - 2 * LUMBER_T - D2X6;
-  const jack = room - JACK < LUMBER_T ? room : JACK;
   const base = FLOOR + LUMBER_T;
-  const [x0, x1] = [48.75, 94.5];
 
-  for (const [i, x] of [x0, OPENING[1], x1 - LUMBER_T].entries()) {
+  for (const [i, x] of jacks.entries()) {
     const shape = wallBox(w, [x, x + LUMBER_T], thick, [base, base + jack]);
-    wood(`WALK-IN-JACK-${i + 1}`, 'Door jack and filler', 'SPF-2x4', jack, shape);
+    wood(
+      `WALK-IN-JACK-${i + 1}`,
+      jacks.length > 2 ? 'Door jack and filler' : 'Door jack',
+      'SPF-2x4',
+      jack,
+      shape,
+    );
   }
   const head = base + jack;
   // Two 2x6s, flush with the inside and outside of the studs.
@@ -216,19 +300,9 @@ function walkInDoor({ add, id }: Kit, w: Wall, wallHeight: number) {
       `WALK-IN-HEADER-${i + 1}`,
       'Door header',
       'SPF-2x6',
-      x1 - x0,
-      wallBox(w, [x0, x1], [v, v + LUMBER_T], [head, head + D2X6]),
+      header[1] - header[0],
+      wallBox(w, header, [v, v + LUMBER_T], [head, head + D2X6]),
     );
-  const above = FLOOR + wallHeight - LUMBER_T;
-  if (jack < room)
-    wood(
-      'WALK-IN-CRIPPLE',
-      'Door cripple',
-      'SPF-2x4',
-      room - jack,
-      wallBox(w, [71.25, 71.25 + LUMBER_T], thick, [head + D2X6, above]),
-    );
-
   const lap = DOOR.lap;
   const [u0, u1] = [OPENING[0] - lap, OPENING[1] + lap];
   const [z0, z1] = [base - lap, head + lap];
@@ -283,7 +357,7 @@ function walkInDoor({ add, id }: Kit, w: Wall, wallHeight: number) {
   add(
     'WALK-IN-TRIM-TOP',
     'Door trim',
-    'trim-front',
+    `trim-${w.faces}`,
     'PINE-1x4',
     cut(40),
     wallBox(w, [middle - 20, middle + 20], out, [z1, z1 + D2X4]),

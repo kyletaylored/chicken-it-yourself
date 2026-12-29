@@ -27,7 +27,7 @@ export function solidGeometry(prism: Prism): BufferGeometry {
   geometry.applyMatrix4(PLACE[prism.axis]);
   if (prism.axis === 'y') flipTriangles(geometry);
   geometry.computeVertexNormals();
-  surfaceCoordinates(geometry);
+  surfaceCoordinates(geometry, prism.axis);
   return geometry;
 }
 
@@ -41,15 +41,17 @@ function flipTriangles(geometry: BufferGeometry) {
 }
 
 /** Texture coordinates in inches, so siding grooves and roof ribs line up across parts. */
-function surfaceCoordinates(geometry: BufferGeometry) {
+function surfaceCoordinates(geometry: BufferGeometry, axis: Axis) {
   const position = geometry.getAttribute('position');
   const normal = geometry.getAttribute('normal');
   const uv = new Float32Array(position.count * 2);
   for (let i = 0; i < position.count; i++) {
     const sideways = Math.abs(normal.getX(i)) > 0.7;
     const upward = Math.abs(normal.getZ(i)) > 0.7;
-    uv[2 * i] = sideways ? position.getY(i) : position.getX(i);
-    uv[2 * i + 1] = upward ? position.getY(i) : position.getZ(i);
+    // A roof whose ridge runs front to back has its ribs going the other way.
+    const turned = upward && axis === 'y';
+    uv[2 * i] = sideways || turned ? position.getY(i) : position.getX(i);
+    uv[2 * i + 1] = turned ? position.getX(i) : upward ? position.getY(i) : position.getZ(i);
   }
   geometry.setAttribute('uv', new BufferAttribute(uv, 2));
 }

@@ -39,6 +39,7 @@ const STOCK: Record<CutMaterial, readonly { length: number; sku: Sku }[]> = {
   'PT-2x4': [{ length: 96, sku: 'PT-2x4x8' }],
   'PT-4x4': [{ length: 96, sku: 'PT-4x4x8' }],
   'PINE-1x4': [{ length: 96, sku: 'PINE-1x4x8' }],
+  'PINE-1x2': [{ length: 96, sku: 'PINE-1x2x8' }],
   'T111-19/32': [{ length: 96, sku: 'T111-19/32' }],
 };
 

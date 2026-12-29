@@ -13,6 +13,7 @@ const LETTER: Partial<Record<Material, string>> = {
   METAL: 'J',
   PVC: 'J',
   VINYL: 'K',
+  'PINE-1x2': 'L',
 };
 
 export type Labeler = (material: Material, key: string) => string;
