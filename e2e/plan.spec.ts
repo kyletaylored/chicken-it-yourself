@@ -1,0 +1,80 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { noOverflow, watchErrors } from './helpers';
+
+const CUSTOM = '?v=1&m=cottage&r=pvc&f=bare&w=shutter-18x23-4&n=2&run=none&c=slate-blue';
+
+test('shows the plan for the design in the address', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`plan/${CUSTOM}`);
+  const summary = page.getByRole('region', { name: 'Summary' });
+  await expect(summary).toContainText('Corrugated PVC');
+  await expect(summary).toContainText('Slate blue');
+  await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Purlin');
+  await expect(page.getByRole('link', { name: 'Change the design' })).toHaveAttribute(
+    'href',
+    `/chicken-it-yourself/design/${CUSTOM}`,
+  );
+  await noOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('remembers the builder’s prices, and resets them', async ({ page }) => {
+  await page.goto('plan/');
+  const shopping = page.getByRole('region', { name: 'Shopping list' });
+  const total = shopping.locator('.grand td');
+  await expect(total).toHaveText('$1,238.31');
+  await shopping.getByLabel('Price of 2x4x8 stud').fill('5');
+  await expect(total).toHaveText('$1,254.15');
+  await shopping.getByLabel('Already have: Exterior caulk').check();
+  await expect(total).toHaveText('$1,238.75');
+  await shopping.getByLabel('Sales tax, percent').fill('8.25');
+  await expect(total).toHaveText('$1,340.95');
+
+  await page.reload();
+  await expect(total).toHaveText('$1,340.95');
+  await page.goto('design/');
+  await expect(page.locator('.total')).toHaveText('About $1,340');
+  await page.goto('plan/');
+  await page.getByRole('button', { name: 'Reset my prices' }).click();
+  await expect(total).toHaveText('$1,238.31');
+});
+
+test('emptying a price brings ours back', async ({ page }) => {
+  await page.goto('plan/');
+  const price = page.getByLabel('Price of 2x4x8 stud');
+  await price.fill('9.5');
+  await price.fill('');
+  await price.blur();
+  await expect(price).toHaveValue('4.40');
+});
+
+test('downloads the shopping list', async ({ page }) => {
+  await page.goto('plan/');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: /spreadsheet/ }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('coop-shopping-list.csv');
+  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,24,4.40,105.60,');
+});
+
+test('A4: prints without navigation or cut-off tables', async ({ page }) => {
+  await page.goto(`plan/${CUSTOM}`);
+  await expect(page.getByRole('region', { name: 'Summary' })).toContainText('Slate blue');
+  await page.emulateMedia({ media: 'print' });
+  // Letter paper less the margins, at 96 dots to the inch.
+  await page.setViewportSize({ width: 710, height: 950 });
+  await expect(page.getByRole('link', { name: 'Chicken It Yourself' })).toBeHidden();
+  await expect(page.getByRole('button')).toHaveCount(0);
+  await expect(page.getByText(/This design: http/)).toBeVisible();
+  await expect(page.getByText("Please don't build from this yet.")).toBeVisible();
+  await noOverflow(page);
+  const cutOff = await page
+    .locator('table, .bar-drawing span')
+    .evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+  expect(cutOff).toBe(0);
+  const splits = await page
+    .locator('tbody tr, figure')
+    .evaluateAll((all) => all.filter((e) => getComputedStyle(e).breakInside !== 'avoid').length);
+  expect(splits).toBe(0);
+});

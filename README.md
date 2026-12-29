@@ -5,7 +5,7 @@ A static site for choosing a chicken coop, seeing it in 3D, and getting the shop
 - [Product requirements](docs/PRD.md)
 - [Reference take-off](docs/REFERENCE-TAKEOFF.md): the expected numbers, which the tests read directly
 
-**Status:** M0 (project setup), M1 (engine for the Cottage without a run) and M2 (3D view of it) are built. The designs are unbuilt and have not had a structural review. Don't build from them yet.
+**Status:** M0 to M3 are built: the Cottage without a run can be designed in 3D and printed as a plan, without build steps yet. The designs are unbuilt and have not had a structural review. Don't build from them yet.
 
 ## Develop
 
@@ -25,6 +25,8 @@ npm run e2e     # browser tests; run `npm run build` first
 | `src/engine/`                     | Turns a design into parts, cuts, boards and cost. No browser code |
 | `src/engine/layout/cottage.ts`    | Every part of the Cottage, with its size and position             |
 | `src/engine/catalog/prices.ts`    | The price book. Update prices and `PRICES_CHECKED` together       |
+| `src/components/configurator/`    | The design page: options, cost and flock size                     |
+| `src/components/plan/`            | The printable plan: shopping list, cut list and cutting diagrams  |
 | `src/components/viewer/`          | The 3D view, drawn from the engine's parts                        |
 | `src/site.config.ts`              | Site address, service area and other settings                     |
 | `tests/fixtures/seed-prices.json` | Frozen prices for the tests. Leave alone when prices change       |

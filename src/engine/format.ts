@@ -1,5 +1,9 @@
 import { toSixteenth } from './takeoff/cuts';
 
+/** [24, 37.5] -> "24 x 37-1/2 in" */
+export const formatSize = ([a, b]: readonly [number, number]) =>
+  `${formatInches(a).replace(' in', '')} x ${formatInches(b)}`;
+
 /** 38.375 -> "38-3/8 in". Rounds down to the nearest 1/16, like the cut list. */
 export function formatInches(length: number): string {
   const rounded = toSixteenth(length);

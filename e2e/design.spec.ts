@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+import { canvas, changesPicture, openDesign } from './helpers';
+
+test('the home page leads to the designer', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('link', { name: 'Design yours' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design your coop');
+  await expect(canvas(page)).toBeVisible();
+});
+
+test('A2: changing the roof changes the picture, cost and shopping list', async ({ page }) => {
+  const errors = await openDesign(page);
+  await expect(page.locator('.total')).toHaveText('About $1,240');
+  await changesPicture(page, () => page.getByRole('radio', { name: /Asphalt shingles/ }).check());
+  await changesPicture(page, () => page.getByRole('radio', { name: /Corrugated PVC/ }).check());
+  await expect(page.locator('.total')).toHaveText('About $1,110');
+  await expect(page.getByText(/PVC panels are light/)).toBeVisible();
+  await page.getByRole('link', { name: 'Get the plan' }).click();
+  const shopping = page.getByRole('region', { name: 'Shopping list' });
+  await expect(shopping).toContainText('Corrugated PVC panel');
+  await expect(shopping).not.toContainText('Corrugated metal panel');
+  await expect(shopping).toContainText('$1,109.39');
+  expect(errors).toEqual([]);
+});
+
+test('A3: a copied link opens the same design in a private window', async ({ page, browser }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openDesign(page);
+  await page.getByRole('radio', { name: 'Sage' }).check();
+  await page.getByRole('radio', { name: /4 boxes/ }).check();
+  await page.getByRole('radio', { name: /Bare plywood/ }).check();
+  const total = await page.locator('.total').textContent();
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  await expect(page.getByText('Link copied')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  const elsewhere = await browser.newContext();
+  const fresh = await elsewhere.newPage();
+  await fresh.goto(link);
+  for (const name of ['Sage', /4 boxes/, /Bare plywood/])
+    await expect(fresh.getByRole('radio', { name })).toBeChecked();
+  await expect(fresh.locator('.total')).toHaveText(total!);
+  await elsewhere.close();
+});
+
+test('the Back button undoes a choice', async ({ page }) => {
+  await openDesign(page);
+  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
+  await page.getByRole('radio', { name: /Corrugated PVC/ }).check();
+  await expect(page).toHaveURL(/r=pvc/);
+  await page.goBack();
+  await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeChecked();
+  await page.goBack();
+  await expect(page.getByRole('radio', { name: /Corrugated metal/ })).toBeChecked();
+});
+
+test('what is not ready stays visible with the reason', async ({ page }) => {
+  await openDesign(page);
+  await expect(page.getByRole('radio', { name: /Homestead/ })).toBeDisabled();
+  await expect(page.getByText('Only the Cottage is ready so far.')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Attached to the coop' })).toBeDisabled();
+  await page.getByRole('radio', { name: /^0/ }).check();
+  await expect(page.getByRole('radio', { name: /Sliding glass/ })).toBeDisabled();
+  await expect(page.getByText('Add a window to choose its type and size.')).toBeVisible();
+});
+
+test('checks the flock and suggests savings', async ({ page }) => {
+  await openDesign(page);
+  await page.getByLabel('Hens you want').fill('9');
+  await expect(page.getByText('This coop holds 8 at most.')).toBeVisible();
+  await page.getByRole('button', { name: /Bare plywood floor save \$86/ }).click();
+  await expect(page.getByRole('radio', { name: /Bare plywood/ })).toBeChecked();
+});
+
+test('explains a link it cannot use', async ({ page }) => {
+  await openDesign(page, '?m=homestead');
+  await expect(page.locator('.notice')).toContainText('Homestead is not available yet.');
+  await page.goto('design/?r=thatch');
+  await expect(page.locator('.notice')).toContainText("Part of this link didn't work");
+});

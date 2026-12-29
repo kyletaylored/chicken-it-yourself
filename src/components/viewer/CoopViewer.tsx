@@ -12,39 +12,21 @@ import {
 } from 'react';
 import {
   formatInches,
-  fromParams,
-  layout,
+  formatSize,
   MATERIAL_NAMES,
-  MODELS,
   partGroups,
-  UnsupportedDesignError,
   type Design,
   type Layer,
   type Layout,
   type Part,
 } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
+import { COLOR_NAMES, plural } from '../text';
 import { isVisible, LAYERS, VIEWS, type ViewId } from './arrange';
 import type { CameraHandle } from './Scene';
 import './viewer.css';
 
 const Scene = lazy(() => import('./Scene'));
-
-const STANDARD = MODELS.cottage.defaults;
-
-/** Reads the design from the page address, falling back to the standard Cottage. */
-function fromAddress(): { built: Layout; notice?: string } {
-  const { design, replaced } = fromParams(new URLSearchParams(window.location.search));
-  try {
-    const built = layout(design);
-    return replaced.length
-      ? { built, notice: "Part of this link didn't work, so we used the standard choice instead." }
-      : { built };
-  } catch (error) {
-    if (!(error instanceof UnsupportedDesignError)) throw error;
-    return { built: layout(STANDARD), notice: `${error.message} Here's the standard Cottage.` };
-  }
-}
 
 function canDraw3D(): boolean {
   try {
@@ -57,11 +39,15 @@ function canDraw3D(): boolean {
 }
 
 const describe = ({ color, windows }: Design) =>
-  `Drawing of a raised coop painted ${color.replace('-', ' ')}, with two doors in front and ${windows.count} windows.`;
+  `Drawing of a raised coop in ${COLOR_NAMES[color].toLowerCase()}, with two doors in front and ${plural(windows.count, 'window')}.`;
 
-export default function CoopViewer() {
-  const [built, setBuilt] = useState(() => layout(STANDARD));
-  const [notice, setNotice] = useState<string>();
+interface Props {
+  layout: Layout;
+  /** Shown beside the picture, sharing the space with the tools for looking closer. */
+  children?: ReactNode;
+}
+
+export default function CoopViewer({ layout: built, children }: Props) {
   const [mode, setMode] = useState<'waiting' | '3d' | 'flat'>('waiting');
   const [view, setView] = useState<ViewId>('corner');
   const [hidden, setHidden] = useState<ReadonlySet<Layer>>(new Set());
@@ -69,15 +55,11 @@ export default function CoopViewer() {
   const [person, setPerson] = useState(false);
   const [hens, setHens] = useState(true);
   const [chosen, setChosen] = useState<{ key: string; part?: Part }>();
+  const [looking, setLooking] = useState(false);
   const camera = useRef<CameraHandle>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
-    const address = fromAddress();
-    setBuilt(address.built);
-    setNotice(address.notice);
-    setMode(canDraw3D() ? '3d' : 'flat');
-  }, []);
+  useEffect(() => setMode(canDraw3D() ? '3d' : 'flat'), []);
 
   const { parts, design } = built;
   const groups = useMemo(() => partGroups(parts), [parts]);
@@ -87,7 +69,7 @@ export default function CoopViewer() {
     [parts, hidden, view],
   );
   const selected = useMemo(
-    () => new Set(chosen?.part ? [chosen.part.id] : group?.partIds),
+    () => new Set(group && chosen?.part ? [chosen.part.id] : group?.partIds),
     [chosen, group],
   );
 
@@ -99,7 +81,7 @@ export default function CoopViewer() {
     const line = row.getBoundingClientRect();
     if (line.top < box.top) list.current.scrollTop -= box.top - line.top;
     else if (line.bottom > box.bottom) list.current.scrollTop += line.bottom - box.bottom;
-  }, [chosen]);
+  }, [chosen, looking]);
 
   const select = useCallback(
     (part: Part | null) => {
@@ -152,43 +134,63 @@ export default function CoopViewer() {
   );
 
   return (
-    <div className="viewer">
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
+    <>
       <div className="stage-column">
-        {mode === '3d' ? (
-          <div
-            className="stage"
-            tabIndex={0}
-            role="application"
-            aria-label="3D coop. Use the arrow keys to turn it, plus and minus to zoom."
-            onKeyDown={onKeyDown}
-          >
-            <Fallback onError={() => setMode('flat')}>
-              <Suspense fallback={<div className="flat">{drawing}</div>}>
-                <Scene
-                  parts={parts}
-                  visible={visible}
-                  selected={selected}
-                  color={design.color}
-                  view={view}
-                  exploded={exploded}
-                  person={person}
-                  hens={hens}
-                  camera={camera}
-                  onSelect={select}
-                />
-              </Suspense>
-            </Fallback>
+        <div className="viewer-stage">
+          {mode === '3d' ? (
+            <div
+              className="stage"
+              tabIndex={0}
+              role="application"
+              aria-label="3D coop. Use the arrow keys to turn it, plus and minus to zoom."
+              onKeyDown={onKeyDown}
+            >
+              <Fallback onError={() => setMode('flat')}>
+                <Suspense fallback={<div className="flat">{drawing}</div>}>
+                  <Scene
+                    parts={parts}
+                    visible={visible}
+                    selected={selected}
+                    color={design.color}
+                    view={view}
+                    exploded={exploded}
+                    person={person}
+                    hens={hens}
+                    camera={camera}
+                    onSelect={select}
+                  />
+                </Suspense>
+              </Fallback>
+            </div>
+          ) : (
+            <div className="stage">
+              <div className="flat">{drawing}</div>
+            </div>
+          )}
+          <div className="picked" aria-live="polite">
+            {group && (
+              <>
+                <p>
+                  <strong>{group.name}</strong>: {MATERIAL_NAMES[group.material]}
+                  {group.length !== undefined && <>, cut to {formatInches(group.length)}</>}
+                  {group.size && <>, {formatSize(group.size)}</>}
+                  {group.note && <> ({group.note})</>}.{' '}
+                  {group.partIds.length === 1
+                    ? 'The coop has one.'
+                    : `The coop has ${group.partIds.length}.`}
+                </p>
+                {chosen?.part && group.partIds.length > 1 && (
+                  <button type="button" onClick={() => setChosen({ key: group.key })}>
+                    Show all
+                  </button>
+                )}
+                <button type="button" onClick={() => setChosen(undefined)}>
+                  Clear
+                </button>
+              </>
+            )}
           </div>
-        ) : (
-          <div className="stage">
-            <div className="flat">{drawing}</div>
-          </div>
-        )}
+        </div>
         {mode === 'flat' && (
           <p className="notice" role="status">
             Your browser can't show the 3D view, so here's a drawing. The parts list still works.
@@ -226,80 +228,55 @@ export default function CoopViewer() {
         </div>
       </div>
 
-      <div className="panel">
-        <section className="picked" aria-live="polite">
-          {group ? (
+      <div className="side">
+        <div className="buttons" role="group" aria-label="Panel">
+          <button type="button" aria-pressed={!looking} onClick={() => setLooking(false)}>
+            Options
+          </button>
+          <button type="button" aria-pressed={looking} onClick={() => setLooking(true)}>
+            Look closer
+          </button>
+        </div>
+        <div hidden={looking}>{children}</div>
+        <div className="inspect" hidden={!looking}>
+          <p>
+            {mode === 'flat'
+              ? 'Choose a part from the list to see its size.'
+              : 'Click or tap the coop, or choose from the list, to see what a part is and how long to cut it.'}
+          </p>
+          {mode !== 'flat' && (
             <>
-              <h2>{group.name}</h2>
-              <p>
-                {MATERIAL_NAMES[group.material]}
-                {group.length !== undefined && <>, cut to {formatInches(group.length)}</>}
-                {group.note && <> ({group.note})</>}
-              </p>
-              <p>
-                {group.partIds.length === 1
-                  ? 'The coop has one of these.'
-                  : `The coop has ${group.partIds.length} of these.`}
-                {chosen?.part && group.partIds.length > 1 && (
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={() => setChosen({ key: group.key })}
-                  >
-                    Show them all
-                  </button>
-                )}
-              </p>
-              <button type="button" onClick={() => setChosen(undefined)}>
-                Clear
-              </button>
-            </>
-          ) : (
-            <>
-              <h2>Pick a part</h2>
-              <p>
-                {mode === 'flat'
-                  ? 'Choose one from the list to see its size.'
-                  : 'Click or tap the coop, or choose from the list, to see what a part is and how long to cut it.'}
-              </p>
+              <fieldset>
+                <legend>Show</legend>
+                {LAYERS.map(({ id, name }) => (
+                  <label key={id}>
+                    <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />
+                    {name}
+                  </label>
+                ))}
+                <label>
+                  <input type="checkbox" checked={hens} onChange={() => setHens(!hens)} />
+                  Hens
+                </label>
+                <label>
+                  <input type="checkbox" checked={person} onChange={() => setPerson(!person)} />
+                  Person, 5 ft 8 in
+                </label>
+              </fieldset>
+              <label className="slider">
+                Pull apart
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={exploded * 100}
+                  onChange={(e) => setExploded(Number(e.target.value) / 100)}
+                />
+              </label>
             </>
           )}
-        </section>
 
-        {mode !== 'flat' && (
-          <>
-            <fieldset>
-              <legend>Show</legend>
-              {LAYERS.map(({ id, name }) => (
-                <label key={id}>
-                  <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />
-                  {name}
-                </label>
-              ))}
-              <label>
-                <input type="checkbox" checked={hens} onChange={() => setHens(!hens)} />
-                Hens
-              </label>
-              <label>
-                <input type="checkbox" checked={person} onChange={() => setPerson(!person)} />
-                Person, 5 ft 8 in
-              </label>
-            </fieldset>
-            <label className="slider">
-              Pull apart
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={exploded * 100}
-                onChange={(e) => setExploded(Number(e.target.value) / 100)}
-              />
-            </label>
-          </>
-        )}
-
-        <details open>
-          <summary>All parts</summary>
+          <h2>All parts</h2>
           <ul ref={list}>
             {groups.map((g) => (
               <li key={g.key}>
@@ -312,14 +289,15 @@ export default function CoopViewer() {
                   <span>
                     {g.partIds.length}
                     {g.length !== undefined && ` at ${formatInches(g.length)}`}
+                    {g.size && ` at ${formatSize(g.size)}`}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-        </details>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

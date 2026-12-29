@@ -1,5 +1,6 @@
 import type { Material, Part } from '../types';
 import { toSixteenth } from './cuts';
+import { flatSize, isFlatPiece, type Size } from './sheets';
 
 export interface PartGroup {
   key: string;
@@ -7,6 +8,8 @@ export interface PartGroup {
   material: Material;
   /** Finished cut length; absent for parts not cut to length from a board. */
   length?: number;
+  /** Face size of flat goods such as plywood and roof panels. */
+  size?: Size;
   note?: string;
   partIds: string[];
 }
@@ -14,9 +17,11 @@ export interface PartGroup {
 /** Interchangeable parts, in build order. Unlike the cut list, this covers every part. */
 export function partGroups(parts: readonly Part[]): PartGroup[] {
   const groups = new Map<string, PartGroup>();
-  for (const { id, name, material, source, note } of parts) {
+  for (const part of parts) {
+    const { id, name, material, source, note } = part;
     const length = source.kind === 'cut' ? toSixteenth(source.length) : undefined;
-    const key = `${name}|${material}|${length ?? ''}`;
+    const size = isFlatPiece(part) ? flatSize(part.shape) : undefined;
+    const key = `${name}|${material}|${length ?? size?.join('x') ?? ''}`;
     const group = groups.get(key);
     if (group) group.partIds.push(id);
     else
@@ -25,6 +30,7 @@ export function partGroups(parts: readonly Part[]): PartGroup[] {
         name,
         material,
         ...(length === undefined ? {} : { length }),
+        ...(size ? { size } : {}),
         ...(note ? { note } : {}),
         partIds: [id],
       });

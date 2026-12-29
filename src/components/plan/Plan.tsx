@@ -1,0 +1,134 @@
+import { useMemo } from 'react';
+import { estimate, MODELS, takeoff } from '../../engine';
+import CoopDrawing from '../CoopDrawing';
+import { elevation } from '../elevation';
+import CopyLink from '../CopyLink';
+import Messages from '../Messages';
+import {
+  COLOR_NAMES,
+  describeWindows,
+  feetAndInches,
+  flockText,
+  FLOOR_NAMES,
+  pricesChecked,
+  ROOF_NAMES,
+  roughly,
+  today,
+} from '../text';
+import { pageFor, useDesign } from '../useDesign';
+import { usePrices } from '../usePrices';
+import { CutList, cutSummary, CuttingDiagrams } from './CutList';
+import ShoppingList from './ShoppingList';
+import { SAFETY, toolsFor } from './tools';
+import '../controls.css';
+import './plan.css';
+
+export default function Plan() {
+  const { design, notice, ready } = useDesign();
+  const { settings, update, options, saved } = usePrices();
+  const plan = useMemo(() => takeoff(design, options), [design, options]);
+  const { name } = MODELS[design.model];
+  const link = pageFor('design', design);
+  // Columns as wide as each drawing, so both are at the same scale.
+  const columns = (['front', 'right'] as const)
+    .map((view) => `${elevation(plan.layout.parts, view).viewBox.split(' ')[2]}fr`)
+    .join(' ');
+  const facts = [
+    ['Flock', flockText(plan)],
+    ['Size', `4 ft by 8 ft, ${feetAndInches(plan.overallHeightIn)} tall`],
+    ['Roof', ROOF_NAMES[design.roof]],
+    ['Floor', FLOOR_NAMES[design.floor]],
+    ['Windows', describeWindows(design.windows)],
+    ['Nest boxes', String(design.nestBanks * 2)],
+    ['Color', COLOR_NAMES[design.color]],
+    ['Materials', `About ${roughly(estimate(plan.subtotal, options.taxRate))}, a rough estimate`],
+    ['To cut', cutSummary(plan)],
+  ];
+
+  return (
+    <div className="plan ui">
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
+      <p className="actions no-print">
+        <button type="button" className="button primary" onClick={() => window.print()}>
+          Print or save as PDF
+        </button>
+        <a className="button" href={link}>
+          Change the design
+        </a>
+        <CopyLink path={pageFor('plan', design)} />
+      </p>
+
+      <section className="summary" aria-label="Summary">
+        <div className="drawings" style={{ gridTemplateColumns: columns }}>
+          <CoopDrawing layout={plan.layout} view="front" label={`Front of the ${name}`} />
+          <CoopDrawing layout={plan.layout} view="right" label={`Right side of the ${name}`} />
+        </div>
+        <dl>
+          {facts.map(([term, detail]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <Messages plan={plan} />
+
+      <ShoppingList plan={plan} settings={settings} saved={saved} onChange={update} />
+      <CutList {...plan} />
+      <CuttingDiagrams {...plan} />
+
+      <section aria-labelledby="tools" className="tools">
+        <h2 id="tools">Tools and safety gear</h2>
+        <p>Tools aren't part of the estimate.</p>
+        <ul>
+          {toolsFor(design).map((tool) => (
+            <li key={tool}>{tool}</li>
+          ))}
+        </ul>
+        <h3>Stay safe</h3>
+        <ul>
+          {SAFETY.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="steps">
+        <h2 id="steps">Build steps</h2>
+        <p>We're still writing these.</p>
+      </section>
+
+      <section aria-labelledby="small-print">
+        <h2 id="small-print">Before you rely on this plan</h2>
+        <ul>
+          <li>
+            Nobody has built this coop from this plan yet, and no one qualified in structures has
+            checked it for wind, snow or load.
+          </li>
+          <li>
+            Prices were last reviewed on {pricesChecked}. They vary by store and leave out delivery
+            and tools.
+          </li>
+          <li>
+            Windows, panels and lumber vary by maker. Measure what you bought before you cut the
+            openings.
+          </li>
+          <li>
+            Flock sizes are a guide, based on 4 sq ft of floor per hen at most and 5 for comfort.
+          </li>
+        </ul>
+        {ready && (
+          <p className="print-only">
+            Printed {today()}. This design:{' '}
+            <span className="address">{new URL(link, window.location.href).href}</span>
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

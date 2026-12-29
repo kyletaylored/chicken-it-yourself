@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In development. M0 to M2 built; see section 14 |
+| Status | In development. M0 to M3 built, with Cottage framing changes to come; see section 14 |
 | Date | 2026-12-28, updated 2026-12-29 |
 | Audience | The site owner, and the coding agent building the site |
 | Companion | [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md): expected cut lists, shopping lists and totals |
@@ -255,8 +255,8 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Item | Rule |
 |---|---|
 | Deck plywood | Floor area / 32 |
-| Roof sheathing (shingle; metal on Bantam, Cottage and Homestead) | Roof area x 1.10 / 32, rounded up |
-| Nest bank and ramp plywood | 10.7 sq ft per bank x 1.15 / 32, rounded up. The leftover covers the ramp board |
+| Roof sheathing (shingle; metal on Bantam, Cottage and Homestead) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
+| Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came up one sheet short on Cottage with a PVC roof and two banks. The reference tables for the other models still use areas, so check them in M4 |
 | Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing |
 | Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth |
 | Panel closures | 2 per roof on purlins |
@@ -360,7 +360,7 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 | Homestead + attached 8x16 run | $2,502 | $2,753 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
-- Show what each choice costs next to it. Examples from the reference: vinyl floor on Cottage is +$78, and a PVC roof instead of metal is -$117.
+- Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, PVC roof instead of metal -$129.
 - Offer "ways to save". Cottage with a PVC roof, bare floor and no windows drops to about $798 before contingency.
 - Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
 - Tools are listed separately and are not in the estimate.
@@ -389,8 +389,9 @@ Both lead to the same configurator with choices filled in.
 
 ### 10.3 Configurator
 
-- Desktop: 3D view on the left, options on the right, a bar at the bottom with cost, flock size and "Get the plan".
-- Phone: 3D view on top, options in a scrolling panel below, the same bar fixed at the bottom.
+- Desktop: 3D view on the left, staying in sight while the options on the right scroll, and a bar at the bottom with cost, flock size and "Get the plan".
+- The options share their space with "Look closer": layers, pull-apart and the parts list.
+- Phone: 3D view stays on top, options scroll below, the same bar fixed at the bottom.
 - Options in order: model, run, roof, windows, nest boxes, floor, color.
 - Every change updates the model, cost and messages immediately.
 - An option that is unavailable stays visible, with the reason.
@@ -410,7 +411,7 @@ Both lead to the same configurator with choices filled in.
 
 1. Summary: image, footprint, height, flock size, estimate and design link.
 2. Shopping list grouped by store aisle, with checkboxes, quantity, unit price and total.
-3. Cut list grouped by material, with part labels.
+3. Cut list grouped by material, with part labels. The letter in a label is the material, such as A3 for a 2x4.
 4. Cutting diagrams showing each board and sheet, its cuts and its offcut.
 5. Tools and safety gear.
 6. Build steps with pictures.
@@ -617,10 +618,10 @@ Each milestone is one or more pull requests and ends with something the owner ca
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live. **Built; goes live when Pages is turned on** |
+| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live. **Done** |
 | M1 | Engine for Cottage without a run | Golden tests pass. **Done** |
-| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built; waiting for the owner's look** |
-| M3 | Configurator and plan page for Cottage | A2 to A4 pass |
+| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. Settle them before M4, because the other models reuse this framing** |
+| M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |

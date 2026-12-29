@@ -97,7 +97,9 @@ function Camera({ parts, exploded, view, camera }: Props) {
   const controls = useRef<CameraControls>(null);
   const lens = useThree((s) => s.camera) as PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / s.size.height);
-  const reach = useMemo(() => framing(parts, exploded), [parts, exploded]);
+  const latest = framing(parts, exploded);
+  // Same numbers, same object: a new color must not move the camera.
+  const reach = useMemo(() => latest, [latest.radius, ...latest.center]);
 
   /** Distance at which the whole coop fits, whichever way the window is shaped. */
   const distance = (radius: number) => {

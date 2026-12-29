@@ -1,10 +1,15 @@
 import type { Prices, Sku } from '../catalog/prices';
 import type { Layout, Part } from '../types';
+import type { Sheet } from './sheets';
 
 export type Quantities = Map<Sku, number>;
 
 /** Items bought by area or count rather than cut from boards (PRD section 8.3). */
-export function areaAndCountItems({ design, parts, facts }: Layout, prices: Prices): Quantities {
+export function areaAndCountItems(
+  { design, parts, facts }: Layout,
+  sheets: readonly Sheet[],
+  prices: Prices,
+): Quantities {
   const qty: Quantities = new Map();
   const buy = (sku: Sku, n: number) => {
     if (n > 0) qty.set(sku, (qty.get(sku) ?? 0) + n);
@@ -26,9 +31,9 @@ export function areaAndCountItems({ design, parts, facts }: Layout, prices: Pric
     buy('VINYL-ADH', 1);
   }
 
-  buy('CDX-15/32', Math.ceil((design.nestBanks * 10.7 * 1.15) / 32));
+  // Counted from the layout: going by area came up a sheet short on some designs.
+  buy('CDX-15/32', sheets.filter((s) => s.sku === 'CDX-15/32').length);
   if (sheathed) {
-    buy('CDX-15/32', Math.ceil((roofArea * 1.1) / 32));
     buy('UNDERLAY', 1);
     buy('DRIP-10', Math.ceil((2 * (roofLengthIn + roofWidthIn)) / 120));
   } else buy('RIDGECLOSURE', 2);

@@ -1,0 +1,307 @@
+.plan > section {
+  margin-top: 2.5rem;
+}
+.plan h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+}
+.plan h3 {
+  margin: 1.25rem 0 0.35rem;
+}
+.plan p {
+  max-width: 65ch;
+  margin: 0 0 0.75rem;
+}
+.plan .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  max-width: none;
+}
+.plan button.primary {
+  border-color: #a63a2b;
+  background: #a63a2b;
+  color: #fff;
+  font-weight: 700;
+}
+.plan button.primary:not([aria-pressed]):hover {
+  background: #842c20;
+}
+.plan .print-only {
+  display: none;
+}
+.plan .summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: center;
+  margin: 1.5rem 0;
+}
+.plan .drawings {
+  display: grid;
+  gap: 1.5rem;
+  align-items: end;
+}
+.plan dl {
+  margin: 0;
+}
+.plan dl div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  padding: 0.35rem 0;
+  border-top: 1px solid #ddd2c0;
+}
+.plan dt {
+  font-weight: 700;
+}
+.plan dd {
+  margin: 0;
+}
+
+.plan table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.plan :is(th, td) {
+  padding: 0.35rem 0.6rem 0.35rem 0;
+  border-bottom: 1px solid #ddd2c0;
+  text-align: left;
+  vertical-align: baseline;
+}
+.plan :is(th, td):last-child {
+  padding-right: 0;
+}
+.plan .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.plan thead th {
+  border-bottom: 2px solid #2b2320;
+  vertical-align: bottom;
+}
+.plan .group th {
+  padding-top: 1.1rem;
+  font-size: 1.1rem;
+}
+.plan td small {
+  margin-left: 0.5rem;
+  font-size: 0.9rem;
+}
+.plan .cuts tbody tr:not(.group) th {
+  width: 4rem;
+}
+.shopping .tick {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2rem;
+  vertical-align: middle;
+}
+.shopping td:first-child {
+  width: 4.5rem;
+}
+.shopping .owned td:nth-child(2) {
+  text-decoration: line-through;
+}
+.shopping input[type='number'] {
+  width: 5.5rem;
+  text-align: right;
+}
+.shopping td small {
+  display: inline-block;
+  width: 2.8rem;
+  text-align: left;
+}
+.shopping .totals th {
+  font-weight: 400;
+}
+.shopping .totals tr:first-child > * {
+  border-top: 2px solid #2b2320;
+}
+.shopping .tax {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.shopping .grand :is(th, td) {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.shopping + .actions {
+  margin-top: 1rem;
+}
+
+.plan figure {
+  margin: 0 0 0.9rem;
+}
+.plan figcaption {
+  margin-bottom: 0.2rem;
+}
+.bar-drawing {
+  display: flex;
+  border: 1px solid #2b2320;
+  background: #f2dfc0;
+}
+.bar-drawing.siding {
+  background: #e9c9bd;
+}
+.bar-drawing span {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.3rem 0.2rem;
+  border-left: 1px solid #2b2320;
+  text-align: center;
+  white-space: nowrap;
+}
+.bar-drawing span:first-child {
+  border-left: 0;
+}
+.bar-drawing .offcut {
+  flex-grow: 1;
+  background: repeating-linear-gradient(135deg, #fffdf8 0 6px, #e4d9c8 6px 7px);
+}
+.plan .sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.5rem 2rem;
+  margin-top: 1.5rem;
+}
+.sheet svg {
+  display: block;
+  width: 100%;
+}
+.sheet rect {
+  fill: #f2dfc0;
+  stroke: #2b2320;
+  stroke-width: 0.3;
+}
+.sheet .whole {
+  fill: #fffdf8;
+}
+.sheet text {
+  font-size: 3.8px;
+  font-weight: 700;
+}
+.sheet .size {
+  font-size: 2.8px;
+  font-weight: 400;
+}
+
+@media screen and (max-width: 48rem) {
+  .plan .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Each item becomes two lines: what it is, then how many and how much. */
+  .shopping thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .plan .shopping,
+  .shopping tbody:not(.totals),
+  .shopping .group,
+  .shopping .group th {
+    display: block;
+  }
+  .shopping .totals {
+    display: table;
+    width: 100%;
+  }
+  .plan .cuts small {
+    display: block;
+    margin: 0;
+  }
+  .shopping tbody:not(.totals) tr:not(.group) {
+    display: grid;
+    grid-template-columns: 2.75rem auto 1fr auto;
+    gap: 0 0.5rem;
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #ddd2c0;
+  }
+  .shopping tbody:not(.totals) tr:not(.group) td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .shopping tbody:not(.totals) td:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .shopping tbody:not(.totals) td:nth-child(3) {
+    grid-column: 2;
+  }
+  .shopping tbody:not(.totals) td:nth-child(3)::after {
+    content: ' at';
+  }
+  .shopping tbody:not(.totals) td:nth-child(4) {
+    text-align: left;
+  }
+  .bar-drawing {
+    font-size: 0.8rem;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: none;
+    font-size: 10pt;
+  }
+  .no-print,
+  .plan .no-print {
+    display: none !important;
+  }
+  .plan .print-only {
+    display: block;
+  }
+  .plan .address {
+    overflow-wrap: anywhere;
+  }
+  .plan > section {
+    margin-top: 1.5rem;
+  }
+  .plan .summary {
+    margin-top: 0.5rem;
+  }
+  .plan h2,
+  .plan h3,
+  .plan .group,
+  .plan h2 + p {
+    break-after: avoid;
+  }
+  .plan :is(tr, li, figure, .summary),
+  .plan .totals {
+    break-inside: avoid;
+  }
+  .plan :is(th, td) {
+    padding-block: 0.15rem;
+  }
+  .plan .group th {
+    padding-top: 0.6rem;
+  }
+  .plan .sheets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plan .tools ul {
+    columns: 2;
+  }
+  .shopping .tick {
+    min-height: 0;
+  }
+  .plan .shopping input[type='number'] {
+    width: 4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    appearance: textfield;
+  }
+  .plan .shopping input[type='number']::-webkit-inner-spin-button {
+    display: none;
+  }
+}

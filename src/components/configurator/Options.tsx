@@ -1,0 +1,249 @@
+import type { ReactNode } from 'react';
+import { costOfChange, MODELS, type Design, type TakeoffOptions } from '../../engine';
+import { COLORS, FLOORS, ROOFS, WINDOW_SIZES, WINDOW_TYPES } from '../../engine/design';
+import { colorsFor } from '../appearance';
+import {
+  COLOR_NAMES,
+  difference,
+  FLOOR_NAMES,
+  plural,
+  ROOF_NAMES,
+  WINDOW_NAMES,
+  windowSize,
+} from '../text';
+
+interface Choice<T> {
+  value: T;
+  name: ReactNode;
+  /** Applying this to the design makes the choice. Absent if it cannot be chosen. */
+  change?: Partial<Design>;
+}
+
+interface GroupProps<T> {
+  id: string;
+  title: string;
+  value: T;
+  choices: readonly Choice<T>[];
+  help?: string | undefined;
+  /** Small choices sit side by side instead of one per line. */
+  inline?: boolean;
+  cost?: (change: Partial<Design>) => number;
+  onChange(change: Partial<Design>): void;
+}
+
+function Group<T extends string | number>(props: GroupProps<T>) {
+  const { id, title, value, choices, help, inline, cost, onChange } = props;
+  return (
+    <fieldset className={inline ? 'inline' : ''} aria-describedby={help && `${id}-help`}>
+      <legend>{title}</legend>
+      {choices.map(({ value: v, name, change }) => {
+        const price = change && cost && v !== value ? difference(cost(change)) : '';
+        return (
+          <label key={v}>
+            <input
+              type="radio"
+              name={id}
+              value={v}
+              checked={v === value}
+              disabled={!change}
+              onChange={() => change && onChange(change)}
+            />
+            <span>{name}</span>
+            {price && <span className="price">{price}</span>}
+          </label>
+        );
+      })}
+      {help && (
+        <p id={`${id}-help`} className="help">
+          {help}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+interface Props {
+  design: Design;
+  prices: TakeoffOptions & { taxRate?: number };
+  onChange(design: Design): void;
+}
+
+const upTo = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+export default function Options({ design, prices, onChange }: Props) {
+  const { windows } = design;
+  const model = MODELS[design.model];
+  const cost = (change: Partial<Design>) => costOfChange(design, change, prices);
+  const apply = (change: Partial<Design>) => onChange({ ...design, ...change });
+  const withWindows = (change: Partial<Design['windows']>) => ({
+    windows: { ...windows, ...change },
+  });
+  const shared = { cost, onChange: apply };
+
+  return (
+    <>
+      <Group
+        {...shared}
+        id="model"
+        title="Coop"
+        value={design.model}
+        choices={Object.values(MODELS).map((m) => ({
+          value: m.id,
+          name: `${m.name}, ${m.footprint.replace(' plus run', '')}`,
+          ...(m.available ? { change: m.defaults } : {}),
+        }))}
+        help="Only the Cottage is ready so far. We're still drawing up the others."
+      />
+      <Group
+        {...shared}
+        id="run"
+        title="Run"
+        value={design.run.kind}
+        choices={[
+          { value: 'none', name: 'No run', change: { run: { kind: 'none' } } },
+          { value: 'attached', name: 'Attached to the coop' },
+          { value: 'detached', name: 'Standing on its own' },
+        ]}
+        help="Runs aren't ready yet."
+      />
+      <Group
+        {...shared}
+        id="roof"
+        title="Roof"
+        value={design.roof}
+        choices={ROOFS.map((roof) => ({ value: roof, name: ROOF_NAMES[roof], change: { roof } }))}
+      />
+      <Group
+        {...shared}
+        id="window-count"
+        title="Windows"
+        inline
+        value={windows.count}
+        choices={upTo(0, model.maxWindows).map((count) => ({
+          value: count,
+          name: count,
+          change: withWindows({ count }),
+        }))}
+        help={windows.count ? undefined : 'Add a window to choose its type and size.'}
+      />
+      <Group
+        {...shared}
+        id="window-type"
+        title="Window type"
+        value={windows.type}
+        choices={WINDOW_TYPES.map((type) => ({
+          value: type,
+          name: WINDOW_NAMES[type],
+          ...(windows.count ? { change: withWindows({ type }) } : {}),
+        }))}
+      />
+      <Group
+        {...shared}
+        id="window-size"
+        title="Window size"
+        value={windows.size}
+        choices={WINDOW_SIZES.map((size) => ({
+          value: size,
+          name: windowSize(size),
+          ...(windows.count ? { change: withWindows({ size }) } : {}),
+        }))}
+      />
+      <Group
+        {...shared}
+        id="nests"
+        title="Nest boxes"
+        value={design.nestBanks}
+        choices={upTo(1, model.maxNestBanks).map((nestBanks) => ({
+          value: nestBanks,
+          name: plural(nestBanks * 2, 'box', 'boxes'),
+          change: { nestBanks },
+        }))}
+        help="One box suits up to 4 hens."
+      />
+      <Group
+        {...shared}
+        id="floor"
+        title="Floor"
+        value={design.floor}
+        choices={[...FLOORS].reverse().map((floor) => ({
+          value: floor,
+          name: FLOOR_NAMES[floor],
+          change: { floor },
+        }))}
+        help="Droppings scrape off vinyl more easily than off bare plywood."
+      />
+      <Group
+        id="color"
+        title="Color"
+        value={design.color}
+        onChange={apply}
+        choices={COLORS.map((color) => ({
+          value: color,
+          name: (
+            <>
+              <i
+                className="swatch"
+                style={{
+                  background: colorsFor(color).siding,
+                  borderColor: colorsFor(color).trim,
+                }}
+              />
+              {COLOR_NAMES[color]}
+            </>
+          ),
+          change: { color },
+        }))}
+      />
+      <Savings design={design} cost={cost} onChange={apply} />
+    </>
+  );
+}
+
+function Savings({
+  design,
+  cost,
+  onChange,
+}: {
+  design: Design;
+  cost(change: Partial<Design>): number;
+  onChange(change: Partial<Design>): void;
+}) {
+  const { windows } = design;
+  const ideas: { name: string; change: Partial<Design> }[] = [
+    ...ROOFS.map((roof) => ({ name: `${ROOF_NAMES[roof]} roof`, change: { roof } })),
+    { name: 'Bare plywood floor', change: { floor: 'bare' } },
+    { name: 'Two nest boxes', change: { nestBanks: 1 } },
+    ...(windows.count
+      ? [
+          { name: 'No windows', change: { windows: { ...windows, count: 0 } } },
+          {
+            name: 'Screens with shutters',
+            change: { windows: { ...windows, type: 'shutter' as const } },
+          },
+        ]
+      : []),
+  ];
+  const best = ideas
+    .map((idea) => ({ ...idea, saves: -cost(idea.change) }))
+    .filter((idea) => idea.saves >= 10)
+    .sort((a, b) => b.saves - a.saves);
+  return (
+    <section className="savings">
+      <h2>Ways to save</h2>
+      {best.length ? (
+        <ul>
+          {best.map(({ name, change, saves }) => (
+            <li key={name}>
+              <button type="button" onClick={() => onChange(change)}>
+                <span>{name}</span> <span>save ${Math.round(saves)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>You've picked the cheapest version of this coop.</p>
+      )}
+    </section>
+  );
+}

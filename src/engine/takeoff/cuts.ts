@@ -1,8 +1,11 @@
 import { KERF } from '../constants';
 import type { Sku } from '../catalog/prices';
 import type { CutMaterial, Part } from '../types';
+import type { Labeler } from './labels';
 
 export interface Cut {
+  /** Written on the piece, in the cut list and in the cutting diagrams, such as A3. */
+  label: string;
   name: string;
   material: CutMaterial;
   /** Finished length, rounded down to 1/16 in. */
@@ -42,7 +45,7 @@ const STOCK: Record<CutMaterial, readonly { length: number; sku: Sku }[]> = {
 const EPSILON = 1e-6;
 export const toSixteenth = (inches: number) => Math.floor(inches * 16 + EPSILON) / 16;
 
-export function cutsFrom(parts: readonly Part[]): Cut[] {
+export function cutsFrom(parts: readonly Part[], label: Labeler): Cut[] {
   const cuts: Cut[] = [];
   const blanks = new Map<string, Cut>();
   for (const part of parts) {
@@ -53,10 +56,13 @@ export function cutsFrom(parts: readonly Part[]): Cut[] {
       existing.partIds.push(part.id);
       continue;
     }
+    const name = source.kind === 'blank' ? source.name : part.name;
+    const length = toSixteenth(source.length);
     const cut: Cut = {
-      name: source.kind === 'blank' ? source.name : part.name,
+      label: label(part.material, `${name}|${length}`),
+      name,
       material: part.material as CutMaterial,
-      length: toSixteenth(source.length),
+      length,
       partIds: [part.id],
       ...(part.note ? { note: part.note } : {}),
     };
@@ -70,12 +76,11 @@ export function cutsFrom(parts: readonly Part[]): Cut[] {
 export function cutList(cuts: readonly Cut[]): CutLine[] {
   const lines = new Map<string, CutLine>();
   for (const cut of cuts) {
-    const key = `${cut.name}|${cut.material}|${cut.length}`;
-    const line = lines.get(key);
+    const line = lines.get(cut.label);
     if (line) {
       line.qty += 1;
       line.partIds.push(...cut.partIds);
-    } else lines.set(key, { ...cut, partIds: [...cut.partIds], qty: 1 });
+    } else lines.set(cut.label, { ...cut, partIds: [...cut.partIds], qty: 1 });
   }
   return [...lines.values()];
 }
