@@ -1,0 +1,676 @@
+# CIY (Chicken It Yourself): product requirements
+
+| | |
+|---|---|
+| Status | Draft 1, ready for owner review |
+| Date | 2026-12-28 |
+| Audience | The site owner, and the coding agent building the site |
+| Companion | [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md): expected cut lists, shopping lists and totals |
+
+## 1. Summary
+
+CIY is a free static website where someone picks or configures a chicken coop, sees it in 3D, and gets everything needed to build it: shopping list, cut list, cost estimate and step-by-step instructions. If they would rather not build it, they send the same design to the owner and ask for a quote.
+
+The site is also the owner's production tool. Every design is made from one small set of standard parts, so any coop a customer configures is one the owner already knows how to cut, load and assemble. That is what makes a one-day build plausible.
+
+**The one rule that shapes everything:** a design produces a single list of parts, and the 3D model, cut list, shopping list, price and instructions are all generated from that list. Nothing is maintained by hand in two places.
+
+## 2. Goals and scope
+
+### 2.1 Goals
+
+1. A first-time builder can go from "I have six hens" to a printed plan without needing help.
+2. All launch models share one kit of materials: 35 stock items cover all four models, all three roofs, both window sizes and every run size.
+3. A customer's request reaches the owner with a complete, buildable design attached.
+4. The owner can open any design as a shop packet and prepare for a one-day installation.
+
+### 2.2 Not in scope for launch
+
+- Checkout, deposits, scheduling, accounts or a database. The site has no server.
+- Live retailer pricing. Prices come from a file the owner updates.
+- Free-form drawing. People choose from valid options and cannot create an unbuildable coop.
+- Stamped engineering, permit drawings or a guarantee of code compliance.
+- Electrical, automatic doors, plumbing, insulation and heaters.
+- Gable and A-frame roofs. They do not share the standard wall panels.
+
+### 2.3 How we will know it works
+
+| Measure | Target | How it is measured |
+|---|---|---|
+| Quote requests carrying a valid design link | 100% | Request emails |
+| Material estimate against actual receipts | Within 15% on the first three builds | Owner's receipts |
+| Extra store trips caused by a missing part | 0 by the third build | Owner's build log |
+| On-site time, two people, Bantam or Cottage | 8 hours or less | Owner's build log |
+
+## 3. Who it is for
+
+| User | Wants | Main path |
+|---|---|---|
+| **DIY builder** | A trustworthy plan and an honest cost | Pick a model, adjust it, print the plan |
+| **Build customer** | The right coop without the work | Pick a model, adjust it, request a build |
+| **Owner** | Repeatable builds with no surprises | Open the request link, print the shop packet |
+
+DIY builders get the full plan for free, with no email required. The build offer is visible but never blocks the plan.
+
+## 4. Decisions
+
+### 4.1 Decided in this draft
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
+| Roof shape | Single slope, 3:12, on every model | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. |
+| "Vinyl" roof | Corrugated PVC panels | This is the common retail product that matches the description. |
+| Launch models | Four on the shared kit, a fifth (mobile) next | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
+| Labor price | Not shown. The button says "Request a build quote" | The repository and all site code are public, so any fee formula would be too. |
+
+### 4.2 Needed from the owner
+
+None of these block development. Build with the default and keep each value in `site.config.ts`.
+
+| # | Question | Default until answered |
+|---|---|---|
+| Q1 | Where should quote requests go? | Form disabled; the page shows a "copy my design" button |
+| Q2 | What area do you serve? | "Tell us your ZIP code and we'll confirm" |
+| Q3 | Do you want to publish a starting build price per model? | No price shown |
+| Q4 | Which store do you actually buy from? | Generic item names, seed prices from section 9 |
+| Q5 | Are the model names right? | Bantam, Cottage, Breezeway, Homestead, Rover |
+| Q6 | Which of your past builds can we photograph for the site? | 3D renders only |
+
+## 5. Research behind the design
+
+### 5.1 Space and layout
+
+Sources differ, so the site shows two flock sizes: **roomy** (the recommendation) and **maximum**.
+
+| Item | What sources say | CIY rule |
+|---|---|---|
+| Indoor floor | Oregon State: at least 3 sq ft per bird with outdoor access. Delaware: 2 to 3. Tractor Supply: 3 to 4. | Roomy 5, maximum 4 sq ft per bird |
+| Run | Oregon State, Delaware and Tractor Supply: 8 to 10 sq ft per bird | Roomy 10, maximum 8 sq ft per bird |
+| Roost length | 5 to 12 in per bird across sources; Penn State 8 to 10 | 10 in per bird |
+| Roost height | Oregon State and Utah State 18 in; Maryland 24; Utah State advises under about 36 | 24 in above the coop floor |
+| Nest boxes | One per 4 to 5 hens; Penn State: two for the first four hens. About 12 in per side; Maryland allows 10x10 | One per 4 birds, minimum 2, each 11-1/4 W x 12 D x 12 H |
+| Nest height | Utah State: at least 18 in above the floor | 18 in, always below the roost |
+| Openings | Utah State and Maryland: cover with 1/2 in hardware cloth | 1/2 in, 19 gauge on every opening and run panel |
+| Ventilation | High vents, no draft at bird level. No source gave a clear area ratio | At least 10% of floor area, at the eaves. **This figure is our assumption.** |
+
+Tractor Supply rates its own 4x8 plan at 4 to 6 birds and its 8x8 at 6 to 9. Our roomy figure for a 4x8 is 6. Our 8x8 figure of 12 is higher than theirs, which is one reason the site leads with "roomy" and explains the math.
+
+### 5.2 Materials
+
+- **Shingles** need at least a 2:12 slope, with doubled underlayment below 4:12. At 3:12 we always double it.
+- **Metal panels** need 3:12 when seams are not sealed.
+- **PVC panels** (Palruf) need 1.5:12, with supports no more than 24 in apart. The maker lists 20 psf at 24 in spacing and 30 psf at 16 in. It also says the panels are for open, ventilated structures, so the PVC option on an enclosed coop needs checking (V3, section 15).
+- **T1-11 siding** can go directly on studs 24 in apart only if the panel is stamped for a 24 in span. The shopping list must say so.
+- **Vinyl flooring** is widely reported as easy to clean. The common complaint is that it is slippery, so the instructions call for sealed edges and bedding on top.
+
+### 5.3 Similar tools
+
+Dakota Storage has a 3D coop configurator aimed at selling finished buildings, and ShedPro sells configurators to dealers. The searches for this draft did not find one that also hands over a free cut list and instructions. That gap is what CIY offers.
+
+### 5.4 Limits of this research
+
+The build environment could not open the plan and extension pages directly. The figures above come from search extracts of those pages. Items that affect safety are listed in section 15 to verify before launch.
+
+## 6. The standard part system
+
+Coordinates: X runs along the front, left to right. Y runs front to back. Z is up. All dimensions are inches, stored as decimals and displayed to the nearest 1/16 in, rounded down.
+
+### 6.1 Fixed values
+
+| Name | Value | Note |
+|---|---:|---|
+| Grid | 48 | Every footprint is a multiple of 48 |
+| Stud, joist and rafter spacing | 24 | On center |
+| Actual 2x4 / 2x6 / 4x4 | 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
+| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts |
+| Saw kerf | 0.125 | |
+| Leg length | 31.875 | Exactly three from one 8 ft 4x4 |
+| Raised floor height | 32.594 | Leg plus 23/32 plywood |
+| Run panel | 48 W x 72 H | Matches 48 in hardware cloth |
+| Siding lap below the floor line | 1.4375 | Siding covers the deck edge. 1.5 on Homestead |
+
+### 6.2 Four choices that make it fast to build
+
+1. **Nested sides.** On 4 ft deep coops the front is 53-15/16 in and the back is 41-15/16 in. Together with a saw cut they use exactly one 96 in sheet. The two sloped sides also come from one sheet with a single diagonal cut. The whole 4x8 shell takes **three sheets of siding with no waste beyond the saw cuts.**
+2. **Openings fit between studs.** Windows, access doors, pop doors and nest banks each fit in one stud bay, so only the walk-in door needs a header.
+3. **Doors are the cut-outs.** The siding removed for an access door becomes the door.
+4. **One roof length.** 8 ft deep roofs use a full 10 ft metal or PVC panel. 4 ft deep roofs use half of one.
+
+### 6.3 Stud bays
+
+A bay is the clear space between two studs. The configurator places openings in bays, never at arbitrary positions.
+
+| Bay type | Clear width | Can hold |
+|---|---:|---|
+| Inner bay on a front or back wall; middle bays on an 8 ft side | 22-1/2 | Any opening |
+| End bay on a front or back wall | 21-3/4 | Any opening |
+| Bay on a 4 ft side; end bay on an 8 ft side | 18-1/4 | 12x18 window or pop door only |
+
+Breezeway's end wall is built from two panels, so its middle bays (L2, L3) are 21-3/4.
+
+An 18x23 window needs an 18-1/2 in opening, so it does not fit the narrow bays. A two-box nest bank is 23.9 in wide outside, so banks can sit in neighboring bays.
+
+### 6.4 Framing rules
+
+`W` is wall length along X, `D` is depth, `hi` and `lo` are framed heights of the front and back walls. For 4 ft deep raised coops `hi` = 52.5 and `lo` = 40.5. For Homestead `hi` = 94.5 and `lo` = 70.5.
+
+| Assembly | Rule |
+|---|---|
+| Deck | 2 rims at `W`; `W/24 + 1` joists at `D - 3`; 23/32 plywood on top; all framing pressure treated |
+| Raised base | 4x4 legs inside the rim (4 for 4x4, 6 for 4x8), 4 braces at 24 in, one paver per leg |
+| Skid base | 3 4x4 skids at `W`, 9 pavers |
+| Front or back wall | 2 plates at `W`; `W/24 + 1` studs at height minus 3 |
+| Side wall | Fits between front and back. Bottom plate `D - 7`; top plate `(D - 7) / cos` |
+| Side stud | Near face at `y`: length = `hi - 0.25y - 1.5 - 1.5/cos`. `y` is 3.5, then each multiple of 24 less 0.75, then `D - 5` |
+| Opening | 2 blocks at bay width, plus trim |
+| Rafters | `W/24 + 1`, two ties each. 2x4 at 59-15/16 for 4 ft depth, 2x6 at 120 for 8 ft depth. Two extra fly rafters when sheathed |
+| Roof width | `W + 12` |
+| Run panel | 2 rails at 48, 2 uprights at height minus 3, 1 mid rail at 45, all pressure treated |
+
+The space between rafters is left open at both eaves and covered with hardware cloth. That is the permanent ventilation: about 13% of floor area on raised coops and 11% on Homestead.
+
+Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md), which is the contract where a rule here is less specific.
+
+## 7. Models and options
+
+### 7.1 Models
+
+| Model | Layout | Footprint | Roomy / max birds | Base | Closest common design |
+|---|---|---|---|---|---|
+| **Bantam** | Raised 4x4 coop, run below and beside, one roof | 4x8 | 3 / 4 | Legs | Small starter coop |
+| **Cottage** | Raised 4x8 coop, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
+| **Breezeway** | 4x8 coop inside an 8x12 walk-in run, one roof | 8x12 | 6 / 8 | Legs and panels | Covered walk-in run |
+| **Homestead** | 8x8 walk-in coop, optional run | 8x8 plus run | 12 / 16 | Skids | Walk-in shed coop |
+| **Rover** (after launch) | Mobile coop and run on wheels | 4x8 | To be set | Wheels | Chicken tractor |
+
+Overall heights including pavers and roof are roughly 7 ft 9 in for Cottage and Bantam, 8 ft 10 in for Breezeway and 9 ft 5 in for Homestead. The engine calculates and shows this, because many places limit height.
+
+### 7.2 Runs
+
+- Cottage and Homestead can have no run, an **attached** run or a **detached** run. Bantam and Breezeway include theirs.
+- Runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Cottage, 8x16 for Homestead.
+- **Attached:** the coop's side wall replaces one run panel on Cottage and two on Homestead. On Cottage the run lines up with the back wall and extends 4 ft past the front.
+- Panel count is `(2 x length + 2 x width - shared side) / 48`. One panel carries the gate.
+- The top is covered in hardware cloth. The site must warn that a mesh top can collect heavy snow.
+- A 24 in hardware cloth apron lies flat around the outside to stop digging.
+- **After launch:** a roofed run using Breezeway's panels.
+
+### 7.3 Options
+
+| Option | Choices | Default |
+|---|---|---|
+| Roof | Metal, shingle, PVC | Metal |
+| Floor | Bare plywood, sheet vinyl | Vinyl |
+| Window type | Sliding glass, screened opening with hinged shutter | Sliding glass |
+| Window size | 12x18, 18x23 | 18x23 |
+| Window count | 0 up to the free bays | Per 7.4 |
+| Nest banks (2 boxes each) | 1 up to the free bays | Enough for the maximum flock |
+| Run | Per 7.2 | None |
+| Siding and trim color | 6 presets, appearance only | Barn red, white trim |
+
+### 7.4 Opening positions
+
+Bays are numbered left to right on the front and back, and front to back on the sides. F front, B back, L left, R right, P the Breezeway partition.
+
+| Model | Access | Pop door | Nest banks, in order | Windows, in order | Default windows |
+|---|---|---|---|---|---:|
+| Bantam | F1 | Run-side wall, bay 2 | B1 | F2, B2 | 1 |
+| Cottage | F2, F3 | R2 | B2, B3 | F1, F4, B1, B4 | 2 |
+| Breezeway | P2, P3 | P4 | L2, L3 | F1, F2, B1, B2 | 1 |
+| Homestead | Walk-in door F3 and F4 | R4 | B2, B3, B1, B4 | L2, R2, L3, R3, F1, F2 | 2 |
+
+If a nest bank and a window want the same bay, the nest bank wins and the window moves to the next free bay. A mirrored layout is a later feature.
+
+Roosts sit in lift-out brackets. On Cottage the bar runs lengthwise, 14 in from the front wall. On Homestead two bars run along the left wall.
+
+## 8. Take-off engine
+
+### 8.1 Pipeline
+
+```mermaid
+flowchart LR
+  A[Design choices] --> B[Validate]
+  B --> C[Parts with size and position]
+  C --> D[3D model]
+  C --> E[Cut list]
+  C --> F[Build steps]
+  E --> G[Shopping list]
+  G --> H[Cost estimate]
+```
+
+The engine is plain TypeScript with no browser or React dependency. The same input always gives the same output.
+
+### 8.2 Lumber and siding
+
+1. Group cuts by material. Combine the coop and its run **before** calculating stock, so offcuts are shared.
+2. Sort longest first. Put each cut in the first board with room, adding one kerf for every cut after the first.
+3. If none fits, open the shortest stock length that holds it.
+4. Stock lengths in feet: SPF 2x4 (8, 10), SPF 2x6 (8, 10), PT 2x4 (8), PT 4x4 (8), pine 1x4 (8), siding (8).
+
+Every siding piece is one full 48 in sheet wide, so siding uses the same length-only method. The output keeps which cuts come from which board, because the shop packet needs it.
+
+### 8.3 Items bought by area or count
+
+| Item | Rule |
+|---|---|
+| Deck plywood | Floor area / 32 |
+| Roof sheathing (shingle; metal on Bantam, Cottage and Homestead) | Roof area x 1.10 / 32, rounded up |
+| Nest bank and ramp plywood | 10.7 sq ft per bank x 1.15 / 32, rounded up. The leftover covers the ramp board |
+| Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing |
+| Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth |
+| Panel closures | 2 per roof on purlins |
+| Shingle bundles | Roof area x 1.15 / 33.3, rounded up |
+| Underlayment | 1 roll per sheathed roof (at least 400 sq ft, enough for two layers on the largest roof) |
+| Drip edge | Sheathed roof perimeter / 10 ft, rounded up |
+| Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
+| Vinyl | Floor area x 1.25, rounded up, plus 1 adhesive kit |
+| Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Bantam, Cottage and Homestead, 12 ft on Breezeway). 6 in tall on 4 ft deep models, 8 in on 8 ft deep. Divide the area by 4 ft to get roll feet |
+| Hardware cloth, coop | 0.5 ft per window plus 1 ft for patches |
+| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 32.6 in under an attached Cottage. All in feet |
+| Hardware cloth, built-in run | Bantam: strips of 85, 73 and 85 in, three of 32.6 in under the coop, 12 ft of apron. Breezeway: 94.5 and 70.5 in twice each, 90 and 78 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
+| Hardware cloth rolls | One 24 in x 10 ft roll if 5 ft or less is needed. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
+| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for the Homestead walk-in door and the Breezeway gate |
+| Latches | 2 per door, gate and nest bank; 1 per shutter |
+| Rafter ties | 2 per rafter, not counting fly rafters |
+| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway |
+| 3 in screws | 1 box for Bantam and Cottage, 2 for Breezeway and Homestead, 1 more per add-on run |
+| Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 pop door kit; 1 box of mesh screws per 50 ft of hardware cloth |
+| Stain | Siding area x 1.6 / 250, rounded up. Areas: Bantam 64, Cottage 96, Breezeway 150, Homestead 216 |
+
+A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
+
+### 8.4 Flock size
+
+```
+max birds   = min(floor / 4, run / 8, roost inches / 10, nest boxes x 4)   each rounded down
+roomy birds = min(floor / 5, run / 10, roost inches / 10, nest boxes x 4)  each rounded down
+```
+
+Roost length is 41 in on Bantam, 89 on Cottage and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
+
+### 8.5 Messages to the user
+
+| Condition | Type | Message meaning |
+|---|---|---|
+| Flock is over the maximum | Error | Suggest the next model or a longer run |
+| Flock is between roomy and maximum | Note | It fits, but more space is better |
+| PVC roof on an enclosed coop | Warning | Lighter roof and warmer interior; see maker's guidance |
+| Mesh-top run | Warning | Clear snow promptly |
+| Total footprint over 120 sq ft | Note | Often the point where permits start. Local rules vary |
+| Every design | Note | Check zoning, setbacks and HOA rules before building |
+
+Cottage with an 8x8 run is 96 sq ft in total. Homestead with an 8x16 run is 192, so it should show the permit note.
+
+## 9. Prices and estimate
+
+### 9.1 Seed price book
+
+These prices make the site usable on day one. **"Listing" means a retailer price found in research, mostly from late 2026. "Assumed" means a placeholder the owner must replace.** Retail listings for the same item varied widely.
+
+| SKU | Item | Price | Basis |
+|---|---|---:|---|
+| `SPF-2x4x8` | 2x4x8 stud | 4.40 | Listing, 4.15 to 4.65 |
+| `SPF-2x4x10` | 2x4x10 | 6.75 | Assumed |
+| `SPF-2x6x8` | 2x6x8 | 7.50 | Assumed |
+| `SPF-2x6x10` | 2x6x10 | 9.75 | Assumed |
+| `PT-2x4x8` | Pressure-treated 2x4x8 | 4.90 | Listing, 4.48 to 4.88 |
+| `PT-4x4x8` | Pressure-treated 4x4x8 | 11.50 | Assumed |
+| `PINE-1x4x8` | 1x4x8 trim | 6.00 | Assumed |
+| `T111-19/32` | T1-11 siding 4x8, stamped 24 in span | 44.78 | Listing |
+| `PLY-23/32` | 23/32 sheathing plywood 4x8 | 41.20 | Listing |
+| `CDX-15/32` | 15/32 CDX plywood 4x8 | 33.40 | Listing, 25.48 to 33.40 |
+| `HC-24x10` | 1/2 in hardware cloth, 24 in x 10 ft | 22.00 | Assumed |
+| `HC-48x25` | 48 in x 25 ft | 75.00 | Assumed |
+| `HC-48x50` | 48 in x 50 ft | 135.00 | Assumed |
+| `HC-48x100` | 48 in x 100 ft, 19 gauge | 235.40 | Listing; others 133 to 260 |
+| `SHINGLE-BDL` | Architectural shingle bundle | 44.97 | Listing |
+| `UNDERLAY` | Underlayment roll | 35.00 | Assumed |
+| `DRIP-10` | Drip edge, 10 ft | 9.00 | Assumed |
+| `METAL-26x10` | Corrugated metal, 26 in x 10 ft | 32.00 | Assumed, scaled from an 8 ft listing |
+| `PVC-26x10` | Corrugated PVC, 26 in x 10 ft | 23.00 | Assumed, scaled from an 8 ft listing at 18.03 |
+| `RIDGECLOSURE` | Foam closure strips, pack | 8.00 | Assumed |
+| `WIN-12x18` | 12x18 sliding shed window | 50.00 | Listing |
+| `WIN-18x23` | 18x23 sliding shed window | 61.00 | Listing |
+| `VINYL-SF` | Sheet vinyl, per sq ft | 1.50 | Listing range 1 to 3 |
+| `VINYL-ADH` | Vinyl adhesive and edge sealant | 18.00 | Assumed |
+| `SCREW-3` | 3 in exterior screws, 5 lb | 32.00 | Assumed |
+| `SCREW-158` | 1-5/8 in exterior screws, 5 lb | 30.00 | Assumed |
+| `SCREW-HC` | Screws and washers for hardware cloth | 15.00 | Assumed |
+| `ROOF-FAST` | Roofing nails or gasketed screws | 15.00 | Assumed |
+| `TIE` | Rafter tie | 0.90 | Assumed |
+| `HINGE-PR` | Exterior hinge pair | 8.00 | Assumed |
+| `LATCH` | Two-step predator-resistant latch | 8.00 | Assumed |
+| `POPKIT` | Pop door track and cord | 15.00 | Assumed |
+| `CAULK` | Exterior caulk | 7.00 | Assumed |
+| `STAIN-GAL` | Exterior stain, gallon | 38.00 | Assumed |
+| `PAVER` | Concrete paver, 12 x 12 | 3.00 | Assumed |
+
+### 9.2 What the user sees
+
+Estimate = materials subtotal + 10% contingency + sales tax (0% until the user enters a rate).
+
+| Default design, metal roof | Materials | With 10% contingency |
+|---|---:|---:|
+| Bantam | $1,116 | $1,227 |
+| Cottage | $1,132 | $1,245 |
+| Cottage + attached 8x8 run | $1,579 | $1,737 |
+| Breezeway | $1,752 | $1,928 |
+| Homestead | $1,874 | $2,061 |
+| Homestead + attached 8x16 run | $2,508 | $2,759 |
+
+- Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
+- Show what each choice costs next to it. Examples from the reference: vinyl floor on Cottage is +$78, and a PVC roof instead of metal is -$117.
+- Offer "ways to save". Cottage with a PVC roof, bare floor and no windows drops to about $798 before contingency.
+- Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
+- Tools are listed separately and are not in the estimate.
+
+## 10. The website
+
+### 10.1 Pages
+
+| Page | Purpose |
+|---|---|
+| `/` | What CIY is, the four models, two buttons: "Help me choose" and "Browse coops" |
+| `/coops/` | Gallery, filterable by flock size, footprint and walk-in |
+| `/coops/[model]/` | One model: images, facts, default cost, "Customize" and "Get the plan" |
+| `/design/` | The configurator |
+| `/plan/` | The full plan for a design, made to print |
+| `/build-for-me/` | The build service and quote request |
+| `/guides/` | Short articles: space, predators, floors and roofs, permits |
+| `/shop/` | The owner's shop packet. Not linked and not indexed, but **not private** |
+
+### 10.2 Two ways in
+
+- **Browse:** choose a model, then adjust it.
+- **Help me choose:** three questions. How many birds? How much yard space? Do you want to walk inside? It recommends one model and one alternative, sized to the *roomy* figure, and says why.
+
+Both lead to the same configurator with choices filled in.
+
+### 10.3 Configurator
+
+- Desktop: 3D view on the left, options on the right, a bar at the bottom with cost, flock size and "Get the plan".
+- Phone: 3D view on top, options in a scrolling panel below, the same bar fixed at the bottom.
+- Options in order: model, run, roof, windows, nest boxes, floor, color.
+- Every change updates the model, cost and messages immediately.
+- An option that is unavailable stays visible, with the reason.
+- The page address always holds the full design, so copying it shares the design. Undo works with the browser's back button.
+
+### 10.4 3D view
+
+- Rotate, zoom and reset. Presets for front, back, inside and top.
+- **Layers:** show or hide roof, siding, framing and hardware cloth. "Inside" hides the roof and the front wall.
+- **Exploded view** slider that separates the assemblies.
+- Select a part to see its name, material and cut length, and highlight its line in the cut list.
+- A hen model and a 5 ft 8 in person for scale, both optional.
+- Built from the engine's parts as simple boxes and extruded shapes. No downloaded coop model files.
+- If 3D is unavailable, show a pre-rendered image and keep everything else working.
+
+### 10.5 Plan page
+
+1. Summary: image, footprint, height, flock size, estimate and design link.
+2. Shopping list grouped by store aisle, with checkboxes, quantity, unit price and total.
+3. Cut list grouped by material, with part labels.
+4. Cutting diagrams showing each board and sheet, its cuts and its offcut.
+5. Tools and safety gear.
+6. Build steps with pictures.
+7. Dates, assumptions and disclaimers.
+
+Actions: print or save as PDF (using the browser), download the shopping list as CSV, copy link, request a build.
+
+### 10.6 Request a build
+
+Fields: name, email, optional phone, ZIP code, preferred timing, whether the ground is level, whether a truck and trailer can reach the site, notes. The design link, summary and estimate are attached automatically.
+
+- Send through a form service, since the site has no server. Published free limits found in research were 50 requests a month for Formspree and about 250 for Web3Forms. Put the choice behind a small adapter so it can change.
+- Include a hidden spam trap field. Do not ask for a street address or payment details.
+- If sending fails, keep what was typed and offer a "copy request" button.
+- State plainly that this is a request and not an order, and who receives the information.
+
+### 10.7 Tone and look
+
+Friendly and practical, like a neighbor who has built a few. Light chicken humor in headings only, never in instructions, warnings or prices. Plain words: "hardware cloth (stiff wire mesh)" the first time it appears.
+
+## 11. Build steps and the owner's shop packet
+
+### 11.1 How steps are generated
+
+Each part belongs to an assembly and a step. Step text is written once per model as a template, and the engine fills in quantities and lengths and removes steps that do not apply.
+
+Each step shows a title, parts with labels and quantities, tools, instructions, a check ("diagonals match within 1/8 in"), and a 3D picture with this step's parts highlighted and later parts hidden.
+
+Cottage, in order:
+
+| # | Step | Where |
+|---:|---|---|
+| 1 | Cut lumber and siding, and label every part | Shop |
+| 2 | Build the deck | Shop |
+| 3 | Lay vinyl on the deck, if chosen | Shop |
+| 4 | Frame and side the front and back walls | Shop |
+| 5 | Frame and side the two sloped walls | Shop |
+| 6 | Cut openings, then make doors from the cut-outs | Shop |
+| 7 | Build nest bank, ramp, roost and run panels | Shop |
+| 8 | Stain or paint | Shop |
+| 9 | Level the pavers, set the legs and deck | Site |
+| 10 | Stand and fasten the walls | Site |
+| 11 | Install rafters, ties and eave mesh | Site |
+| 12 | Install the roof | Site |
+| 13 | Hang doors, windows, nest bank, roost and ramp | Site |
+| 14 | Assemble the run, top and apron, if chosen | Site |
+| 15 | Final predator check: no gap over 1/2 in | Site |
+
+Homeowners see the same steps without the shop and site labels.
+
+### 11.2 One day on site
+
+The one-day goal covers **on-site assembly after shop preparation**, not cutting and painting from raw lumber. These are planning targets, not measurements:
+
+| Design | Two-person on-site target |
+|---|---|
+| Bantam, Cottage | 1 day |
+| Cottage + 8x8 run, Breezeway | 1 long day; confirm on the first build |
+| Homestead, with or without run | Plan 2 days until timed |
+
+Homestead's 8 ft walls are heavy with siding attached, so side them after standing or bring a third person.
+
+### 11.3 Shop packet
+
+`/shop/?...` takes the same design and prints:
+
+- Cut sheet by board, in cutting order, with a label for every piece (for example `COT-SIDE-L-STUD-2`).
+- Pull list covering several coops at once, so two builds share offcuts. *(After launch.)*
+- Panel list with sizes and loading order for the trailer.
+- Site checklist: level, access, distance to property line, underground utilities if digging.
+- Blank time log per step and a blank column for actual cost, to improve the targets above.
+
+This page is reachable by anyone who finds it. Keep fees, margins and customer details out of it and out of the repository.
+
+## 12. Technical design
+
+### 12.1 Stack
+
+| Need | Choice | Why |
+|---|---|---|
+| Site | Astro, static output | Real HTML pages for search engines, little JavaScript outside the configurator |
+| Configurator | React with TypeScript (strict) | Loaded only on `/design/`, `/plan/` and `/shop/` |
+| 3D | three.js with React Three Fiber and drei | Parts map directly to components |
+| State | Zustand, synced to the page address | |
+| Input checks | Zod | Page addresses are untrusted input |
+| Tests | Vitest, Playwright | |
+| Hosting | GitHub Pages through GitHub Actions | As requested |
+
+Versions on npm when this was written: astro 7.5.4, react 19.3.1, three 0.188.0, @react-three/fiber 9.8.2, @react-three/drei 10.7.9, zod 4.6.7, vitest 5.1.2. React Three Fiber 9.8.2 requires React below 19.4, so pin React.
+
+### 12.2 Layout
+
+```
+src/
+  engine/        # no React, no browser APIs
+    catalog/     # models, options, materials, prices
+    layout/      # design -> parts
+    takeoff/     # parts -> cuts -> stock -> cost
+    steps/       # parts -> instructions
+    validate/
+    url/         # design <-> page address
+  components/    # configurator, 3D view, plan
+  pages/
+  content/       # guides, step text
+  site.config.ts
+tests/
+docs/
+```
+
+### 12.3 Core types
+
+```ts
+type ModelId = 'bantam' | 'cottage' | 'breezeway' | 'homestead';
+
+interface Design {
+  v: 1;
+  model: ModelId;
+  roof: 'metal' | 'shingle' | 'pvc';
+  floor: 'bare' | 'vinyl';
+  windows: { type: 'slider' | 'shutter'; size: '12x18' | '18x23'; count: number };
+  nestBanks: number;
+  run: { kind: 'none' } | { kind: 'attached' | 'detached'; length: 96 | 144 | 192 };
+  color: string;
+}
+
+interface Part {
+  id: string;            // stable label, e.g. COT-SIDE-L-STUD-2
+  name: string;
+  assembly: string;      // deck, wall-front, roof, run-panel-3 ...
+  step: string;
+  material: string;      // material family, e.g. SPF-2x4
+  shape: Box | Prism;    // Prism covers sloped cuts and siding
+  cutLength?: number;    // inches; absent for area and count items
+  position: [number, number, number];
+  rotation: [number, number, number];
+  layer: 'frame' | 'siding' | 'roof' | 'mesh' | 'floor' | 'fixture';
+}
+
+interface Takeoff {
+  cuts: CutLine[];
+  boards: BoardLayout[]; // which cuts come from which board
+  items: { sku: string; qty: number; unitPrice: number }[];
+  subtotal: number;
+  flock: { roomy: number; max: number };
+  messages: { level: 'error' | 'warning' | 'note'; code: string }[];
+}
+```
+
+### 12.4 Design in the page address
+
+Readable parameters, for example:
+
+`/design/?v=1&m=cottage&r=metal&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red`
+
+Unknown or invalid values fall back to that model's default and show a notice. Old links must keep working: a change in meaning needs a new `v` and a converter.
+
+### 12.5 Hosting
+
+- The project address is `https://<owner>.github.io/chicken-it-yourself/`, so every link and asset must respect a base path. Keep it in one setting so a custom domain is a one-line change.
+- **Commercial use:** GitHub says Pages is not intended for or allowed to be used as free hosting to run an online business, an e-commerce site, or a site primarily directed at facilitating commercial transactions. A free planning tool with a contact form and no checkout looks like a reasonable fit, but GitHub's wording does not address that case directly. Keep the free plans as the main purpose, never take payment on the site, and keep the output plain static files so it can move to another host within an hour.
+- Pages limits: 1 GB site size and a soft 100 GB of traffic a month.
+
+### 12.6 Quality bars
+
+- **Speed:** content pages load no 3D code. On `/design/`, 3D loads after the page is usable, and total compressed JavaScript stays under 450 KB. A design change recalculates in under 50 ms on a mid-range phone.
+- **Accessibility:** WCAG 2.2 AA. Everything works by keyboard, and nothing is available only in the 3D view. Color is never the only signal.
+- **Privacy:** no tracking cookies. Saved prices stay on the device.
+- **Browsers:** current and previous major versions of Chrome, Safari, Firefox and Edge.
+
+## 13. Testing and acceptance
+
+### 13.1 Engine
+
+1. **Golden tests:** every configuration in REFERENCE-TAKEOFF.md sections 1 to 3 matches exactly, using the seed prices as a fixed test file. Cut lists match by part, length (within 1/16 in) and quantity.
+2. **Always true, checked across every valid design:**
+   - No cut is longer than its board, and cuts plus kerfs never exceed the board.
+   - Every cut appears once in the board layouts.
+   - Every lumber and siding part in the 3D model appears in the cut list, and the reverse.
+   - No two solid parts overlap by more than 1/8 in.
+   - Two openings never share a bay.
+   - An attached run's top is below the coop's roof edge. On Cottage the clearance is about 1 in, so this test matters.
+3. **Address test:** every design survives a round trip through the page address.
+
+If geometry work proves a reference number wrong, fix the reference in the same pull request and explain why. Do not bend the geometry to match it.
+
+### 13.2 Site
+
+| # | Accepted when |
+|---|---|
+| A1 | "Help me choose" with 6 birds and no walk-in recommends Cottage with an 8x8 run |
+| A2 | Changing the roof updates the 3D view, cost, shopping list and steps |
+| A3 | A copied design link opens the same design in a private window |
+| A4 | A printed plan has no cut-off tables, no split step pictures and no site navigation |
+| A5 | A phone user can complete a design and send a request without zooming |
+| A6 | With 3D disabled, a user can still configure, print and request |
+| A7 | A quote request arrives with a working design link |
+| A8 | Every page works under the project base path |
+| A9 | A person who has not seen the project can follow the Cottage steps on paper and name every part |
+
+## 14. Delivery plan
+
+Each milestone is one or more pull requests and ends with something the owner can check.
+
+| # | Milestone | Done when |
+|---|---|---|
+| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live |
+| M1 | Engine for Cottage without a run | Golden tests pass |
+| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable |
+| M3 | Configurator and plan page for Cottage | A2 to A4 pass |
+| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass |
+| M5 | Build steps and shop packet | Owner reviews the Cottage packet |
+| M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
+| M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
+| M8 | Public launch | Section 15 is complete |
+
+Finish Cottage from end to end before adding models. It exercises every part of the system, and mistakes are cheapest to fix with one model.
+
+**After launch, in order:** Rover, roofed runs, larger sizes (4x12 and 8x12 shells), heavy-snow framing, multi-coop pull list, mirrored layouts, internal nest boxes, Spanish translation.
+
+## 15. Before launch
+
+### 15.1 Verify
+
+| # | Check | Why |
+|---|---|---|
+| V1 | Rafter sizes and spacing against the current IRC or AWC span tables for the owner's snow load, especially 2x6 at 24 in over 8 ft | Structural. Research did not find a usable table |
+| V2 | 2x4 deck joists at 24 in, legs and bracing with birds, bedding and a person's weight | Structural |
+| V3 | PVC maker's guidance for use over an enclosed, vented coop | The maker limits panels to open, ventilated structures |
+| V4 | Window rough openings against the exact product bought | Listings vary by seller |
+| V5 | Wind anchoring for Cottage, Bantam and mesh runs | The plan has no anchors yet, and tall light coops can tip |
+| V6 | Every price marked "Assumed" | 25 of the 35 items in the price book |
+| V7 | GitHub Pages terms, read in full by the owner | See 12.5 |
+| V8 | Extension figures in 5.1 against the original pages | See 5.4 |
+
+V1, V2 and V5 should be reviewed by someone qualified in structures before plans are public.
+
+### 15.2 Owner's business checklist
+
+These are outside the website but should be settled before the first paid build: liability insurance, whether local rules require a contractor license or registration, sales tax on materials and labor, a written agreement with a deposit, and who is responsible for permits.
+
+### 15.3 Risks
+
+| Risk | Response |
+|---|---|
+| Someone builds a coop that fails | Section 15.1 review, clear disclaimers, conservative defaults |
+| Prices go stale | Show the check date, make prices editable, review quarterly |
+| 3D and the cut list disagree | One parts list and the tests in 13.1 |
+| One-day builds turn out unrealistic | Time log from the first build before promising it to customers |
+| GitHub objects to commercial use | Plain static files that can move host quickly |
+
+## 16. Sources
+
+**Space, roosts, nests and ventilation:** [Oregon State EC 1644](https://extension.oregonstate.edu/catalog/pub/ec-1644-backyard-chicken-coop-design), [Penn State](https://extension.psu.edu/small-scale-poultry-housing), [Maryland](https://extension.umd.edu/resource/housing-requirements), [Utah State](https://extension.usu.edu/poultry/research/housing-backyard-chickens), [Delaware](https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Steam-Team-Housing-and-Coop-Maintenance.pdf), [Minnesota](https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather)
+
+**Common designs:** [Tractor Supply plans](https://www.tractorsupply.com/a/diy-chicken-coop-plans), [My Outdoor Plans 4x8](https://myoutdoorplans.com/animals/4x8-chicken-coop-plans/), [Ana White coops](https://ana-white.com/woodworking-projects/categories/buildings/chicken-coops?page=0), [Community Chickens](https://www.communitychickens.com/5-practical-chicken-coop-designs/)
+
+**Materials:** [GAF minimum slope](https://www.gaf.com/en-us/blog/residential-roofing/minimum-slope-for-shingles-what-contractors-need-to-know-281474980375031), [metal roof slope](https://todayshomeowner.com/roofing/guides/minimum-slope-for-metal-roof/), [Palruf PVC](https://images.thdstatic.com/catalog/pdfImages/fc/fc2e730c-250a-4908-861a-28f8d3864f88.pdf), [APA wall installation](https://buildgp.com/wp-content/uploads/2018/11/APA-wall-installation-pdf.pdf), [vinyl coop floors](https://www.backyardchickens.com/threads/linoleum-coop-floors.1594047)
+
+**Prices:** [lumber](https://constructlytools.com/cost-estimators/lumber-cost-calculator/), [T1-11](https://www.homedepot.com/b/Building-Materials-Siding-Wood-Siding/Wood/N-5yc1vZc8ajZ1z0vir2), [plywood](https://www.homedepot.com/b/Lumber-Composites-Plywood-Sheathing-Plywood/N-5yc1vZc7q5), [hardware cloth](https://www.homedepot.com/p/1-2-in-48-in-x-100-ft-19-Gauge-Double-Layer-Hot-Dip-Galvanized-Hardware-Cloth-Roll-OGSA05017/335140504), [shingles](https://theroofingbrief.com/cheapest-place-to-buy-shingles/), [metal panels](https://www.metalroofingsheet.net/metal-roofing-sheets/8ft-roofing-sheet-26-gauge/8ft-dark-gray-corrugated-metal-roofing-panel/), [PVC panels](https://www.homedepot.com/b/Building-Materials-Roofing-Roof-Panels/8-ft/Corrugated/N-5yc1vZaq4rZ1z11605Z1z1tkqu), [shed windows](https://www.walmart.com/c/kp/shed-window)
+
+**Permits:** [Walnut Creek, CA](https://walnutcreekca.gov/government/community-development-department/permits/building-permits/building-and-land-use-regulations/accessory-structures), [Chandler, AZ](https://chandleraz.gov/sites/default/files/departments/development-services/City-of-Chandler-Detached-Buildings-Structures-Chart-January-2025.pdf), [Golden Valley, MN](https://www.goldenvalleymn.gov/DocumentCenter/View/796/accessory-structures-handout-PDF)
+
+**Platform:** [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [GitHub terms for Pages](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features), [Formspree limits](https://help.formspree.io/articles/account-management/account-limits), [Web3Forms comparison](https://splitforms.com/blog/web3forms-vs-formspree-vs-splitforms), [Dakota Storage configurator](https://dakotastorage.com/custom-chicken-coops-that-fit-your-flock-design-yours-with-dakota/), [ShedPro](https://shedpro.co/3d-configurator-for-animal-structures/)
