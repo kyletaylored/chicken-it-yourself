@@ -32,6 +32,21 @@ export type Material =
 
 export type Layer = 'frame' | 'siding' | 'roof' | 'mesh' | 'floor' | 'fixture';
 
+/** Parts that are built, moved and shown together. */
+export type Assembly =
+  | 'base'
+  | 'deck'
+  | `wall-${'front' | 'back' | 'left' | 'right'}`
+  | 'doors'
+  | `windows-${'front' | 'back'}`
+  | `trim-${'front' | 'back'}`
+  | 'nests'
+  | 'pop-door'
+  | 'ramp'
+  | 'roost'
+  | 'roof-frame'
+  | 'roof';
+
 /** How a part is obtained, which decides how it is counted. */
 export type Source =
   /** Cut to length from a board or a full-width siding sheet. */
@@ -47,7 +62,7 @@ export interface Part {
   id: string;
   /** Cut-list name shared by identical parts. */
   name: string;
-  assembly: string;
+  assembly: Assembly;
   material: Material;
   source: Source;
   shape: Prism;

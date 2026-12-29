@@ -1,8 +1,11 @@
 export { MODELS, type ModelInfo } from './catalog/models';
 export { PRICE_BOOK, PRICES_CHECKED, type Prices, type Sku } from './catalog/prices';
+export { MATERIAL_NAMES } from './catalog/materials';
 export { designSchema, type Design, type ModelId } from './design';
 export { UnsupportedDesignError } from './errors';
+export { formatInches } from './format';
 export { layout } from './layout';
+export { partGroups, type PartGroup } from './takeoff/groups';
 export { estimate, takeoff, type Takeoff } from './takeoff';
-export type { Layout, Part } from './types';
+export type { Assembly, Layer, Layout, Part } from './types';
 export { fromParams, toParams } from './url';

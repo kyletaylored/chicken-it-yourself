@@ -17,7 +17,7 @@ import {
   TRIM_T,
 } from '../constants';
 import { box, prism, rect } from '../geometry';
-import type { Layer, Layout, Material, Part, Point, Prism, Source } from '../types';
+import type { Assembly, Layer, Layout, Material, Part, Point, Prism, Source } from '../types';
 
 const W = 96;
 const D = 48;
@@ -89,7 +89,7 @@ export function layoutCottage(design: Design): Layout {
   const add = (
     id: string,
     name: string,
-    assembly: string,
+    assembly: Assembly,
     material: Material,
     source: Source,
     shape: Prism,
@@ -342,15 +342,33 @@ export function layoutCottage(design: Design): Layout {
     const [y0, y1] = front ? [-SIDING_T, 0] : [D, D + SIDING_T];
     const shape = box(x0, x0 + size.width, y0, y1, z0, z1);
     if (design.windows.type === 'slider')
-      add(tag, `Window ${design.windows.size}`, 'windows', 'WINDOW', item, shape, 'fixture');
+      add(
+        tag,
+        `Window ${design.windows.size}`,
+        `windows-${slot.wall}`,
+        'WINDOW',
+        item,
+        shape,
+        'fixture',
+      );
     else {
       const half = slot.bay < 2 ? 1 : 2;
       const from = `COT-${slot.wall.toUpperCase()}-SIDING-${half}`;
       const source = { kind: 'cut-out', from } as const;
-      add(`${tag}-SHUTTER`, 'Shutter', 'windows', 'T111-19/32', source, shape, 'siding');
+      add(
+        `${tag}-SHUTTER`,
+        'Shutter',
+        `windows-${slot.wall}`,
+        'T111-19/32',
+        source,
+        shape,
+        'siding',
+      );
       const y = front ? 0.05 : D - 0.05;
       const mesh = box(x0 - 1, x0 + size.width + 1, y - 0.05, y + 0.05, z0 - 1, z1 + 1);
-      add(`${tag}-MESH`, 'Window mesh', 'windows', 'HC', item, mesh, 'mesh', { solid: false });
+      add(`${tag}-MESH`, 'Window mesh', `windows-${slot.wall}`, 'HC', item, mesh, 'mesh', {
+        solid: false,
+      });
     }
     // Top and bottom only: the window flange covers the sides, and there is no room beside it.
     const [t0, t1] = front ? [-OUT, -SIDING_T] : [D + SIDING_T, D + OUT];
@@ -359,7 +377,7 @@ export function layoutCottage(design: Design): Layout {
       add(
         `${tag}-TRIM-${i ? 'TOP' : 'BOTTOM'}`,
         'Opening trim',
-        'trim',
+        `trim-${slot.wall}`,
         'PINE-1x4',
         cut(21.75),
         box(tx, tx + 21.75, t0, t1, z, z + D2X4),
@@ -384,7 +402,7 @@ export function layoutCottage(design: Design): Layout {
   add(
     'POP-SLIDER',
     'Pop door slider',
-    'doors',
+    'pop-door',
     'CDX-15/32',
     item,
     box(
@@ -499,7 +517,15 @@ export function layoutCottage(design: Design): Layout {
       const z = bottom - (front ? 0 : BACK_DROP);
       const tag = `TRIM-${front ? 'F' : 'B'}${side}`;
       const trim = (id: string, shape: Prism) =>
-        add(`${tag}-${id}`, 'Corner trim', 'trim', 'PINE-1x4', cut(height), shape, 'siding');
+        add(
+          `${tag}-${id}`,
+          'Corner trim',
+          `trim-${wall}`,
+          'PINE-1x4',
+          cut(height),
+          shape,
+          'siding',
+        );
       const x = side === 'L' ? -OUT : W + OUT - D2X4;
       const [y0, y1] = front ? [-OUT, -SIDING_T] : [D + SIDING_T, D + OUT];
       trim('FACE', box(x, x + D2X4, y0, y1, z, z + height));

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In development. M0 and M1 built; see section 14 |
+| Status | In development. M0 to M2 built; see section 14 |
 | Date | 2026-12-28, updated 2026-12-29 |
 | Audience | The site owner, and the coding agent building the site |
 | Companion | [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md): expected cut lists, shopping lists and totals |
@@ -404,7 +404,7 @@ Both lead to the same configurator with choices filled in.
 - Select a part to see its name, material and cut length, and highlight its line in the cut list.
 - A hen model and a 5 ft 8 in person for scale, both optional.
 - Built from the engine's parts as simple boxes and extruded shapes. No downloaded coop model files.
-- If 3D is unavailable, show a pre-rendered image and keep everything else working.
+- If 3D is unavailable, show a flat drawing made from the same parts and keep everything else working.
 
 ### 10.5 Plan page
 
@@ -617,9 +617,9 @@ Each milestone is one or more pull requests and ends with something the owner ca
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live. **Built; goes live when `main` exists and Pages is turned on** |
+| M0 | Project setup, checks on every pull request, deployment to Pages | A placeholder page is live. **Built; goes live when Pages is turned on** |
 | M1 | Engine for Cottage without a run | Golden tests pass. **Done** |
-| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable |
+| M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built; waiting for the owner's look** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |

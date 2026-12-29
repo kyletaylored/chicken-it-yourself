@@ -1,0 +1,153 @@
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1.25rem 2rem;
+  align-items: start;
+}
+.viewer .notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: #f6e3b4;
+}
+.viewer .stage {
+  height: min(68vh, 44rem);
+  overflow: hidden;
+  background: #e8eee6;
+  touch-action: none;
+}
+.viewer .stage canvas {
+  cursor: grab;
+}
+.viewer .stage canvas:active {
+  cursor: grabbing;
+}
+.viewer .flat {
+  height: 100%;
+  padding: 1.5rem;
+}
+.viewer .stage-column > .notice {
+  margin-top: 0.75rem;
+}
+.viewer .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.75rem;
+}
+.viewer .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.viewer button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #8d7f70;
+  border-radius: 4px;
+  background: #fffdf8;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.viewer button:hover {
+  background: #f3eadb;
+}
+.viewer button[aria-pressed='true'] {
+  border-color: #2b2320;
+  background: #2b2320;
+  color: #fbf7ef;
+}
+.viewer :is(button, input, summary, .stage):focus-visible {
+  outline: 3px solid #1f5f99;
+  outline-offset: 2px;
+}
+.viewer .panel {
+  display: grid;
+  gap: 1.25rem;
+}
+.viewer .picked {
+  min-height: 11.5rem;
+}
+.viewer .picked h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.4rem;
+}
+.viewer .picked p {
+  margin: 0 0 0.5rem;
+}
+.viewer button.link {
+  min-height: 0;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: #1f5f99;
+  text-decoration: underline;
+}
+.viewer fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.viewer legend,
+.viewer summary,
+.viewer .slider {
+  font-weight: 700;
+}
+.viewer fieldset label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2rem;
+}
+.viewer input {
+  accent-color: #a63a2b;
+}
+.viewer input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.viewer .slider input {
+  display: block;
+  width: 100%;
+  height: 2rem;
+}
+.viewer summary {
+  cursor: pointer;
+}
+.viewer ul {
+  max-height: 20rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid #ddd2c0;
+  list-style: none;
+}
+.viewer li button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.viewer li button span:last-child {
+  white-space: nowrap;
+}
+@media (max-width: 56rem) {
+  .viewer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viewer .stage {
+    height: 56vh;
+  }
+  .viewer .picked {
+    min-height: 0;
+  }
+}
