@@ -22,7 +22,7 @@ import {
   type Part,
 } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
-import { COLOR_NAMES, plural } from '../text';
+import { COLOR_NAMES, SHAPE_NAMES, plural } from '../text';
 import { isVisible, LAYERS, VIEWS, type ViewId } from './arrange';
 import type { CameraHandle } from './Scene';
 import './viewer.css';
@@ -39,8 +39,8 @@ function canDraw3D(): boolean {
   }
 }
 
-const describe = ({ model, color, windows, run }: Design) =>
-  `Drawing of the ${MODELS[model].name} in ${COLOR_NAMES[color].toLowerCase()}, with ${plural(windows.count, 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
+const describe = ({ model, roofShape, color, windows, run }: Design) =>
+  `Drawing of the ${MODELS[model].name} in ${COLOR_NAMES[color].toLowerCase()}, with a ${SHAPE_NAMES[roofShape].toLowerCase()} roof, ${plural(windows.count, 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
 
 interface Props {
   layout: Layout;

@@ -6,13 +6,13 @@ import CopyLink from '../CopyLink';
 import Messages from '../Messages';
 import {
   COLOR_NAMES,
+  describeRoof,
   describeRun,
   describeWindows,
   feetAndInches,
   flockText,
   FLOOR_NAMES,
   pricesChecked,
-  ROOF_NAMES,
   roughly,
   sizeText,
   today,
@@ -45,7 +45,7 @@ export default function Plan({ children }: { children?: ReactNode }) {
     ['Flock', flockText(plan)],
     ['Size', `${sizeText(design)}. ${feetAndInches(plan.overallHeightIn)} tall`],
     ['Run', describeRun(design)],
-    ['Roof', ROOF_NAMES[design.roof]],
+    ['Roof', describeRoof(design)],
     ['Floor', FLOOR_NAMES[design.floor]],
     ['Windows', describeWindows(design.windows)],
     ['Nest boxes', String(design.nestBanks * 2)],

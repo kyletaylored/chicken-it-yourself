@@ -2,6 +2,7 @@ import type { Design, Part } from '../engine';
 
 export type Finish =
   | 'siding'
+  | 'stained'
   | 'trim'
   | 'glass'
   | 'lumber'
@@ -16,8 +17,12 @@ export type Finish =
 
 const PAINTED = new Set(['Corner trim', 'Opening trim', 'Door trim', 'Fascia']);
 
+/** Plywood boxes hung outside, stained to match the walls. */
+const NESTS = new Set(['Nest bottom', 'Nest back', 'Nest side', 'Nest lid']);
+
 export function finishOf({ name, material }: Part): Finish {
   if (PAINTED.has(name)) return 'trim';
+  if (NESTS.has(name)) return 'stained';
   switch (material) {
     case 'T111-19/32':
       return 'siding';
@@ -60,6 +65,7 @@ export const INK = '#2b2320';
 
 export const colorsFor = (color: Design['color']): Record<Finish, string> => ({
   ...PAINT[color],
+  stained: PAINT[color].siding,
   glass: '#bcd9e2',
   lumber: '#dfbd8b',
   treated: '#b5a06c',

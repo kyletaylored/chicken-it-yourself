@@ -1,6 +1,5 @@
 import type { Design } from '../design';
 import {
-  BACK_DROP,
   BACK_PLATE_LIFT,
   COS,
   D2X4,
@@ -20,7 +19,7 @@ import { accessDoor, nestBank, popDoor, ramp, roost, windowMeshFt, windows } fro
 import type { WindowSlot } from './openings';
 import { eaveMeshFt, roof, roofSize } from './roof';
 import { apron, panel, slopedPanel } from './run';
-import { cornerTrim, endBayCenter, longSiding, slopedWall, slopeFrom } from './walls';
+import { cornerTrim, endBayCenter, longSiding, slopedWall, slopeFrom, wallShell } from './walls';
 
 /**
  * An 8x12 covered run built from panels. A 4x8 coop fills the left third, standing on its own
@@ -32,7 +31,8 @@ const BACK_TOP = TOP - RISE * D + BACK_PLATE_LIFT;
 const FLOOR = RAISED_FLOOR;
 const BOTTOM = FLOOR - SIDING_LAP;
 const slope = slopeFrom(TOP);
-const SIDING = { front: TOP - BOTTOM, back: TOP - RISE * D - BOTTOM };
+const SHELL = wallShell('slant', { D, floor: FLOOR, high: TOP - FLOOR, lap: SIDING_LAP });
+const SIDING = SHELL.siding;
 
 const RAFTERS = [0, 23.25, 47.25, 71.25, 95.25, 119.25, 142.5] as const;
 const STUDS_Y = [3.5, 23.25, 47.25, 71.25, 91] as const;
@@ -98,17 +98,17 @@ export function layoutBreezeway(design: Design): Layout {
   );
 
   longSiding(kit, front, 'Coop front siding', 'FRONT-SIDING', 1, BOTTOM, SIDING.front);
-  longSiding(kit, back, 'Coop back siding', 'BACK-SIDING', 1, BOTTOM - BACK_DROP, SIDING.back);
+  longSiding(kit, back, 'Coop back siding', 'BACK-SIDING', 1, SHELL.bottom.back, SIDING.back);
   slopedSiding(kit, left, 'END-SIDING', [0, D]);
   slopedSiding(kit, partition, 'PARTITION-SIDING', y);
-  cornerTrim(kit, { W: COOP, D, bottom: BOTTOM, ...SIDING, sides: ['L'] });
+  cornerTrim(kit, { W: COOP, D, shell: SHELL, sides: ['L'] });
 
   const roostLength = D - 7;
   const bar = wallBox(partition, y, [-28, D2X4 - 28], [FLOOR + 24, FLOOR + 25.5]);
   roost(kit, 'ROOST', bar, roostLength);
   ramp(kit, PARTITION[3]!, COOP + OUT, FLOOR, 60);
   const open = design.roof !== 'shingle';
-  roof(kit, { roof: design.roof, W, D, top: TOP, rafters: RAFTERS, open });
+  roof(kit, { ...design, W, D, top: TOP, rafters: RAFTERS, open });
 
   const footprint = (W * D) / 144;
   return {

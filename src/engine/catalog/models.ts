@@ -10,12 +10,15 @@ export interface ModelInfo {
   maxNestBanks: number;
   /** Length of the run to suggest, in inches. Absent if the model comes with its own run. */
   addOnRun?: (typeof RUN_LENGTHS)[number];
+  /** Whether a gable roof is offered. It has to cover only the coop, not a built-in run. */
+  gable?: true;
   defaults: Design;
 }
 
 const base = {
   v: 1,
   roof: 'metal',
+  roofShape: 'slant',
   floor: 'vinyl',
   run: { kind: 'none' },
   color: 'barn-red',
@@ -42,6 +45,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxWindows: 4,
     maxNestBanks: 2,
     addOnRun: 96,
+    gable: true,
     defaults: { ...base, model: 'cottage', windows: windows(2), nestBanks: 1 },
   },
   breezeway: {
@@ -61,6 +65,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxWindows: 6,
     maxNestBanks: 4,
     addOnRun: 192,
+    gable: true,
     defaults: { ...base, model: 'homestead', windows: windows(2), nestBanks: 2 },
   },
 };

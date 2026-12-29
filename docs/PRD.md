@@ -31,7 +31,7 @@ The site is also the owner's production tool. Every design is made from one smal
 - Free-form drawing. People choose from valid options and cannot create an unbuildable coop.
 - Stamped engineering, permit drawings or a guarantee of code compliance.
 - Electrical, automatic doors, plumbing, insulation and heaters.
-- Gable and A-frame roofs. They do not share the standard wall panels.
+- A-frame roofs, and gable roofs on Bantam and Breezeway, whose roofs also cover their runs.
 
 ### 2.3 How we will know it works
 
@@ -60,7 +60,7 @@ DIY builders get the full plan for free, with no email required. The build offer
 |---|---|---|
 | Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
 | "Vinyl" roof | Corrugated PVC panels | Confirmed by the owner |
-| Roof shape | Single slope, 3:12, on every model | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. |
+| Roof shape | Single slope, 3:12, on every model. Cottage and Homestead also offer a gable at the same pitch | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
 | Launch models | Four on the shared kit, a fifth (mobile) next | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
 | Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
 | Service area | Within 30 miles of Denton, Texas | Owner's answer |
@@ -187,6 +187,8 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 
 Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft 10 in for Breezeway and 9 ft 3 in for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
 
+A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge is as high as the front wall under a slanted roof. Section 12 of the reference take-off has the details.
+
 ### 7.2 Runs
 
 - Cottage and Homestead can have no run, an **attached** run or a **detached** run. Bantam and Breezeway include theirs.
@@ -202,14 +204,15 @@ Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8
 
 | Option | Choices | Default |
 |---|---|---|
-| Roof | Metal, shingle, PVC | Metal |
+| Roof shape | Slanted; gable on Cottage and Homestead | Slanted |
+| Roof material | Metal, shingle, PVC | Metal |
 | Floor | Bare plywood, sheet vinyl | Vinyl |
 | Window type | Sliding glass, screened opening with hinged shutter | Sliding glass |
 | Window size | 12x18, 18x23 | 18x23 |
 | Window count | 0 up to the free bays | Per 7.4 |
 | Nest banks (2 boxes each) | 1 up to the free bays | Enough for the maximum flock |
 | Run | Per 7.2 | None |
-| Siding and trim color | 6 presets, appearance only | Barn red, white trim |
+| Siding and trim color | 6 presets, appearance only. The outside of the nest boxes matches the siding | Barn red, white trim |
 
 ### 7.4 Opening positions
 
@@ -259,10 +262,11 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Deck plywood | Floor area / 32 |
 | Roof sheathing (shingle; metal on Bantam, Cottage and Homestead) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
 | Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came up one sheet short on Cottage with a PVC roof and two banks, and one sheet over on Homestead |
-| Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing |
-| Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth |
-| Panel closures | 2 per roof on purlins |
-| Shingle bundles | Roof area x 1.15 / 33.3, rounded up |
+| Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing. Gable: 3 or 4 rows on each side |
+| Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth. A gable uses the same number, cut shorter |
+| Panel closures | 2 per roof on purlins, plus 2 under a gable's ridge cap |
+| Ridge cap (metal or PVC gable) | Roof width / 10 ft, rounded up. Shingle gables use cut-up shingles instead |
+| Shingle bundles | (Roof area x 1.15, plus 1 sq ft per foot of ridge) / 33.3, rounded up |
 | Underlayment | 1 roll per sheathed roof (at least 400 sq ft, enough for two layers on the largest roof) |
 | Drip edge | Sheathed roof perimeter / 10 ft, rounded up |
 | Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
@@ -274,11 +278,11 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
 | Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for the Homestead walk-in door and the Breezeway gate |
 | Latches | 2 per door, gate and nest bank; 1 per shutter |
-| Rafter ties | 2 per rafter, not counting fly rafters |
+| Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
 | Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway |
 | 3 in screws | 1 box for Bantam and Cottage, 2 for Breezeway and Homestead, 1 more per add-on run |
 | Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 pop door kit; 1 box of mesh screws per 50 ft of hardware cloth |
-| Stain | Siding area x 1.6 / 250, rounded up. Areas: Bantam 64, Cottage 96, Breezeway 150, Homestead 216 |
+| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
 
 A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
 
@@ -331,6 +335,7 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `DRIP-10` | Drip edge, 10 ft | 9.00 | Assumed |
 | `METAL-26x10` | Corrugated metal, 26 in x 10 ft | 32.00 | Assumed, scaled from an 8 ft listing |
 | `PVC-26x10` | Corrugated PVC, 26 in x 10 ft | 23.00 | Assumed, scaled from an 8 ft listing at 18.03 |
+| `RIDGECAP-10` | Ridge cap, 10 ft | 22.00 | Assumed |
 | `RIDGECLOSURE` | Foam closure strips, pack | 8.00 | Assumed |
 | `WIN-12x18` | 12x18 sliding shed window | 50.00 | Listing |
 | `WIN-18x23` | 18x23 sliding shed window | 61.00 | Listing |
@@ -355,15 +360,17 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
 | Bantam | $1,115 | $1,226 |
-| Cottage | $1,126 | $1,238 |
-| Cottage + attached 8x8 run | $1,578 | $1,736 |
+| Cottage | $1,132 | $1,245 |
+| Cottage, gable roof | $1,226 | $1,348 |
+| Cottage + attached 8x8 run | $1,584 | $1,743 |
 | Breezeway | $1,762 | $1,938 |
 | Homestead | $1,834 | $2,018 |
+| Homestead, gable roof | $1,887 | $2,076 |
 | Homestead + attached 8x16 run | $2,474 | $2,721 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
 - Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, PVC roof instead of metal -$129.
-- Offer "ways to save". Cottage with a PVC roof, bare floor and no windows drops to about $798 before contingency.
+- Offer "ways to save". Cottage with a PVC roof, bare floor and no windows drops to about $804 before contingency.
 - Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
 - Tools are listed separately and are not in the estimate.
 
@@ -394,7 +401,7 @@ Both lead to the same configurator with choices filled in.
 - Desktop: 3D view on the left, staying in sight while the options on the right scroll, and a bar at the bottom with cost, flock size and "Get the plan".
 - The options share their space with "Look closer": layers, pull-apart and the parts list.
 - Phone: 3D view stays on top, options scroll below, the same bar fixed at the bottom.
-- Options in order: model, run, roof, windows, nest boxes, floor, color.
+- Options in order: model, run, roof shape, roof material, windows, nest boxes, floor, color.
 - Every change updates the model, cost and messages immediately.
 - An option that is unavailable stays visible, with the reason.
 - The page address always holds the full design, so copying it shares the design. Undo works with the browser's back button.
@@ -534,6 +541,7 @@ interface Design {
   v: 1;
   model: ModelId;
   roof: 'metal' | 'shingle' | 'pvc';
+  roofShape: 'slant' | 'gable';
   floor: 'bare' | 'vinyl';
   windows: { type: 'slider' | 'shutter'; size: '12x18' | '18x23'; count: number };
   nestBanks: number;
@@ -567,7 +575,7 @@ interface Takeoff {
 
 Readable parameters, for example:
 
-`/design/?v=1&m=cottage&r=metal&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red`
+`/design/?v=1&m=cottage&r=metal&s=slant&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red`
 
 Unknown or invalid values fall back to that model's default and show a notice. Old links must keep working: a change in meaning needs a new `v` and a converter.
 
@@ -595,7 +603,7 @@ Unknown or invalid values fall back to that model's default and show a notice. O
    - Every lumber and siding part in the 3D model appears in the cut list, and the reverse.
    - No two solid parts overlap by more than 1/8 in.
    - Two openings never share a bay.
-   - An attached run's top is below the coop's roof edge. On Cottage the clearance is about 1 in, so this test matters.
+   - An attached run's top is below the coop's roof edge. On Cottage the clearance is about 1 in at the back, so this test matters.
 3. **Address test:** every design survives a round trip through the page address.
 
 If geometry work proves a reference number wrong, fix the reference in the same pull request and explain why. Do not bend the geometry to match it.
@@ -624,7 +632,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M1 | Engine for Cottage without a run | Golden tests pass. **Done** |
 | M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. The owner chose to do M4 first. The other models share this framing in code (`src/engine/layout/walls.ts`, `base.ts`, `roof.ts`), so a change there reaches all of them** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
-| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off |
+| M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors and stained nest boxes |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |

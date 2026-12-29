@@ -1,6 +1,6 @@
 import type { Design } from '../design';
 import { D2X4, LUMBER_T, OUT, PLY_T, SIDING_T, SPACING, TRIM_T } from '../constants';
-import { prism, rect } from '../geometry';
+import { prism, rect, type box } from '../geometry';
 import type { Assembly, Point } from '../types';
 import {
   center,
@@ -26,10 +26,17 @@ const WINDOW_OPENING = {
 } as const;
 
 /** The siding cut out of the wall becomes the door. */
-export function accessDoor(kit: Kit, w: Wall, label: string, bay: Bay, floor: number) {
+export function accessDoor(
+  kit: Kit,
+  w: Wall,
+  label: string,
+  bay: Bay,
+  floor: number,
+  top: number = DOOR.head,
+) {
   const { add, id } = kit;
   const tag = `DOOR-${label}`;
-  const [sill, head] = [floor + DOOR.sill, floor + DOOR.head];
+  const [sill, head] = [floor + DOOR.sill, floor + top];
   blocks(kit, w, tag, 'Access door block', bay, sill, head);
   // In an end bay the door stops at the corner trim instead of lapping the stud behind it.
   const u0 = bay.from < SPACING / 2 ? bay.from + DOOR.lap : bay.from - DOOR.lap;
@@ -56,6 +63,27 @@ export function accessDoor(kit: Kit, w: Wall, label: string, bay: Bay, floor: nu
       'frame',
       { note: 'cleats on cut-out siding' },
     );
+}
+
+/** Trim around a pair of doors: a strip up each outer edge, and a drip strip on the wall above. */
+export function pairTrim(
+  { add }: Kit,
+  w: Wall,
+  [left, right]: readonly [Bay, Bay],
+  floor: number,
+  top: number,
+) {
+  const out = [SIDING_T, OUT] as const;
+  const [u0, u1] = [left.from - DOOR.lap, right.to + DOOR.lap];
+  const [z0, z1] = [floor + DOOR.sill - DOOR.lap, floor + top + DOOR.lap];
+  const strip = (id: string, assembly: Assembly, length: number, shape: ReturnType<typeof box>) =>
+    add(`DOOR-TRIM-${id}`, 'Door trim', assembly, 'PINE-1x4', cut(length), shape, 'siding');
+  for (const [id, u] of [
+    ['L', u0],
+    ['R', u1 - D2X4],
+  ] as const)
+    strip(id, 'doors', z1 - z0, wallBox(w, [u, u + D2X4], out, [z0, z1]));
+  strip('TOP', `trim-${w.faces}`, u1 - u0, wallBox(w, [u0, u1], out, [z1, z1 + D2X4]));
 }
 
 export interface WindowSlot {

@@ -46,7 +46,7 @@ describe('spreadsheet', () => {
 });
 
 it('writes money and heights plainly', () => {
-  expect(roughly(1238.31)).toBe('$1,240');
+  expect(roughly(1244.91)).toBe('$1,240');
   expect([78.4, -128.92, 0.3].map(difference)).toEqual(['+$78', '−$129', '']);
   expect([92.7, 95.6].map(feetAndInches)).toEqual(['7 ft 9 in', '8 ft 0 in']);
 });

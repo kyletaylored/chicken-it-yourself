@@ -33,6 +33,10 @@ export const ROOF_NAMES: Record<Design['roof'], string> = {
   shingle: 'Asphalt shingles',
   pvc: 'Corrugated PVC',
 };
+export const SHAPE_NAMES: Record<Design['roofShape'], string> = {
+  slant: 'Slanted',
+  gable: 'Gable',
+};
 export const FLOOR_NAMES: Record<Design['floor'], string> = {
   vinyl: 'Sheet vinyl',
   bare: 'Bare plywood',
@@ -55,6 +59,11 @@ export function describeWindows({ count, type, size }: Design['windows']): strin
   if (!count) return 'None';
   return `${count}, ${WINDOW_NAMES[type].toLowerCase()}, ${windowSize(size)}`;
 }
+
+const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);
+
+export const describeRoof = ({ roof, roofShape }: Design) =>
+  `${SHAPE_NAMES[roofShape]}, ${lowerFirst(ROOF_NAMES[roof])}`;
 
 export const sizeText = ({ model, run }: Design): string => {
   const [deep, wide] = MODELS[model].size;

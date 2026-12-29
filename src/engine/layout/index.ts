@@ -14,11 +14,12 @@ const LAYOUTS: Record<ModelId, (design: Design) => Layout> = {
 };
 
 export function layout(design: Design): Layout {
-  const { name, maxWindows, maxNestBanks, addOnRun } = MODELS[design.model];
+  const { name, maxWindows, maxNestBanks, addOnRun, gable } = MODELS[design.model];
   const refuse = (reason: string) => {
     throw new UnsupportedDesignError(`${name} ${reason}`);
   };
   if (design.run.kind !== 'none' && !addOnRun) refuse('comes with its own run.');
+  if (design.roofShape === 'gable' && !gable) refuse('comes only with a slanted roof.');
   if (design.windows.count > maxWindows) refuse(`has room for ${maxWindows} windows.`);
   if (design.nestBanks > maxNestBanks) refuse(`has room for ${maxNestBanks} nest banks.`);
   return LAYOUTS[design.model](design);

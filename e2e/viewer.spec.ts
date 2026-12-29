@@ -40,7 +40,12 @@ test('layers, views and pulling apart change the picture', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-for (const query of ['?m=bantam', '?m=breezeway', '?m=homestead&run=detached-192'])
+for (const query of [
+  '?m=bantam',
+  '?m=breezeway',
+  '?m=homestead&run=detached-192',
+  '?s=gable&r=shingle&run=attached-96',
+])
   test(`draws ${query} from every side`, async ({ page }) => {
     const errors = await openDesign(page, query);
     for (const view of ['Front', 'Back', 'Top', 'Inside'])
@@ -64,7 +69,7 @@ test('works without 3D', async ({ page }) => {
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
   await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
   await page.getByRole('radio', { name: /Corrugated PVC/ }).check();
-  await expect(page.locator('.total')).toHaveText('About $1,110');
+  await expect(page.locator('.total')).toHaveText('About $1,120');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter/ }).click();
   await expect(page.locator('.picked')).toContainText('cut to 59-15/16 in');

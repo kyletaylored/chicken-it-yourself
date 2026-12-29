@@ -21,7 +21,10 @@ export function elevation(parts: readonly Part[], view: View) {
   const mirror = view === 'back' || view === 'left' ? -1 : 1;
 
   const facingAxis = frontal ? 'y' : 'x';
-  /** Sloped parts run the whole depth of the coop, so they are placed by their middle. */
+  /**
+   * A slope that falls toward the viewer hides what is behind it, so it is placed by its near edge.
+   * One that falls away is placed by its middle, since it runs much of the depth of the coop.
+   */
   const near = (p: Part) => {
     const b = bounds(p.shape);
     const [lo, hi] = [b.min[away]!, b.max[away]!];
@@ -29,7 +32,16 @@ export function elevation(parts: readonly Part[], view: View) {
     const volume = polygonArea(p.shape.profile) * (p.shape.to - p.shape.from);
     const sloped = p.shape.axis !== facingAxis && volume < box * 0.99;
     const edge = nearIsLow ? lo : hi;
-    return (nearIsLow ? -1 : 1) * (sloped ? (lo + hi) / 2 : edge);
+    // Roofing goes over the framing it lies on.
+    const over = sloped && p.layer === 'roof' ? 0.5 : 0;
+    const place = sloped && !fallsToward(p.shape.profile, edge) ? (lo + hi) / 2 : edge;
+    return (nearIsLow ? -1 : 1) * place + over;
+  };
+  /** Whether the part's near edge is lower than its middle. */
+  const fallsToward = (profile: readonly Point[], edge: number) => {
+    const heights = profile.map(([, z]) => z);
+    const atEdge = profile.find(([depth]) => depth === edge);
+    return !!atEdge && atEdge[1] < (Math.min(...heights) + Math.max(...heights)) / 2;
   };
   const draw = (points: readonly Point[]) =>
     `M${points.map(([a, z]) => `${(a * mirror).toFixed(2)} ${(-z).toFixed(2)}`).join('L')}Z`;

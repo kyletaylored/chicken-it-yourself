@@ -13,13 +13,13 @@ test('A2: changing the roof changes the picture, cost and shopping list', async 
   await expect(page.locator('.total')).toHaveText('About $1,240');
   await changesPicture(page, () => page.getByRole('radio', { name: /Asphalt shingles/ }).check());
   await changesPicture(page, () => page.getByRole('radio', { name: /Corrugated PVC/ }).check());
-  await expect(page.locator('.total')).toHaveText('About $1,110');
+  await expect(page.locator('.total')).toHaveText('About $1,120');
   await expect(page.getByText(/PVC panels are light/)).toBeVisible();
   await page.getByRole('link', { name: 'Get the plan' }).click();
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   await expect(shopping).toContainText('Corrugated PVC panel');
   await expect(shopping).not.toContainText('Corrugated metal panel');
-  await expect(shopping).toContainText('$1,109.39');
+  await expect(shopping).toContainText('$1,115.99');
   expect(errors).toEqual([]);
 });
 
@@ -67,6 +67,23 @@ test('changing coops keeps the choices that still fit', async ({ page }) => {
   await expect(page.getByRole('radio', { name: /Built in, under the same roof/ })).toBeChecked();
   await expect(page).toHaveURL(/m=bantam.*run=none/);
   expect(errors).toEqual([]);
+});
+
+test('a gable roof is offered where it fits, and is dropped where it does not', async ({
+  page,
+}) => {
+  await openDesign(page);
+  const gable = page.getByRole('radio', { name: /^Gable/ });
+  await changesPicture(page, () => gable.check());
+  await expect(page).toHaveURL(/s=gable/);
+  await expect(page.locator('.total')).toHaveText('About $1,350');
+  await expect(page.getByText('expect drips by the doors')).toBeVisible();
+  await changesPicture(page, () => page.getByRole('radio', { name: /Homestead/ }).check());
+  await expect(gable).toBeChecked();
+  await changesPicture(page, () => page.getByRole('radio', { name: /Bantam/ }).check());
+  await expect(gable).toBeDisabled();
+  await expect(page.getByRole('radio', { name: /^Slanted/ })).toBeChecked();
+  await expect(page.getByText('it only comes slanted')).toBeVisible();
 });
 
 test('adds a run, sizes it and prints it in the plan', async ({ page }) => {

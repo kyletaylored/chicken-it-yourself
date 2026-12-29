@@ -1,23 +1,24 @@
 import type { Design } from '../design';
 import {
-  BACK_DROP,
   BACK_PLATE_LIFT,
   D2X4,
   LEG_LENGTH,
   LUMBER_T,
   OUT,
   RAISED_FLOOR,
+  RISE,
   SIDING_LAP,
   SIDING_T,
 } from '../constants';
 import { box, prism } from '../geometry';
-import type { CoopFacts, Layout, Point } from '../types';
+import type { CoopFacts, Layout, Point, Source } from '../types';
 import { deck, legBraces, legs, paver, vinyl } from './base';
-import { baysBetween, startKit, wall, type Kit } from './kit';
+import { baysBetween, cut, startKit, wall, type Kit } from './kit';
 import {
   accessDoor,
   nestBank,
   nestNotch,
+  pairTrim,
   popDoor,
   ramp,
   roost,
@@ -38,7 +39,16 @@ import {
   sill,
   slopedPanel,
 } from './run';
-import { cornerTrim, endBayCenter, longSiding, longWall, slopedWall, slopeFrom } from './walls';
+import {
+  cornerTrim,
+  endBayCenter,
+  longSiding,
+  longWall,
+  slopedWall,
+  wallShell,
+  type Shell,
+  type Slope,
+} from './walls';
 
 /**
  * The raised 4 ft deep coops. Bantam and Cottage share every wall; Bantam is half as wide, and
@@ -46,14 +56,12 @@ import { cornerTrim, endBayCenter, longSiding, longWall, slopedWall, slopeFrom }
  */
 const D = 48;
 const HI = 52.5;
-const LO = 40.5;
+const LO = HI - RISE * D;
 const FLOOR = RAISED_FLOOR;
 const TOP = FLOOR + HI;
-const SIDING = { front: 53.9375, back: 41.9375 };
-const WINDOW_HEAD = { front: 42, back: 34.5 };
+/** Tops of the openings above the floor. Door trim has to fit under a gable's lower eaves. */
+const HEAD = { slant: { front: 42, back: 34.5 }, gable: { front: 41, back: 41 } };
 const STUDS_Y = [3.5, 23.25, 43] as const;
-const slope = slopeFrom(TOP);
-
 interface Shape {
   prefix: string;
   W: 48 | 96;
@@ -111,6 +119,9 @@ function layoutRaised(design: Design, shape: Shape): Layout {
   const kit = startKit(shape.prefix);
   const { W } = shape;
   const bays = baysBetween(shape.studs);
+  const walls = wallShell(design.roofShape, { D, floor: FLOOR, high: HI, lap: SIDING_LAP });
+  const { slope, frame, siding, bottom, ridge } = walls;
+  const head = HEAD[design.roofShape];
   const sheet = (u: number) => (W === 48 ? '' : `-${u < 48 ? 1 : 2}`);
   const front = wall('front', 0, 'wall-front', (u) => `FRONT-SIDING${sheet(u)}`);
   const back = wall('back', D, 'wall-back', (u) => `BACK-SIDING${sheet(u)}`);
@@ -128,9 +139,8 @@ function layoutRaised(design: Design, shape: Shape): Layout {
   });
   if (design.floor === 'vinyl') vinyl(kit, [D2X4, W - D2X4], [D2X4, D - D2X4], FLOOR);
 
-  longWall(kit, front, { length: W, height: HI, floor: FLOOR, studs: shape.studs });
-  const backHeight = LO + BACK_PLATE_LIFT;
-  longWall(kit, back, { length: W, height: backHeight, floor: FLOOR, studs: shape.studs });
+  longWall(kit, front, { length: W, height: frame.front, floor: FLOOR, studs: shape.studs });
+  longWall(kit, back, { length: W, height: frame.back, floor: FLOOR, studs: shape.studs });
   for (const side of ['L', 'R'] as const)
     slopedWall(kit, {
       tag: `SIDE-${side}`,
@@ -141,15 +151,18 @@ function layoutRaised(design: Design, shape: Shape): Layout {
       studs: STUDS_Y,
       floor: FLOOR,
       slope,
+      ridge,
     });
 
-  for (const b of shape.doors) accessDoor(kit, front, `F${b + 1}`, bays[b]!, FLOOR);
+  for (const b of shape.doors) accessDoor(kit, front, `F${b + 1}`, bays[b]!, FLOOR, head.front);
+  const [d0, d1] = shape.doors;
+  if (d1 !== undefined) pairTrim(kit, front, [bays[d0!]!, bays[d1]!], FLOOR, head.front);
   const slots = shape.windows.map(([side, b]): WindowSlot => ({
     wall: side === 'front' ? front : back,
     label: `${side === 'front' ? 'F' : 'B'}${b + 1}`,
     bay: bays[b]!,
     at: endBayCenter(W, b === 0 ? 'near' : 'far'),
-    head: WINDOW_HEAD[side],
+    head: head[side],
   }));
   windows(kit, slots, design.windows, FLOOR);
   const popBay = baysBetween(STUDS_Y)[1]!;
@@ -157,23 +170,20 @@ function layoutRaised(design: Design, shape: Shape): Layout {
   for (const b of shape.nests.slice(0, design.nestBanks))
     nestBank(kit, back, `B${b + 1}`, bays[b]!, FLOOR);
 
-  const bottom = FLOOR - SIDING_LAP;
-  const drop = bottom - BACK_DROP;
-  longSiding(kit, front, 'Front siding', 'FRONT-SIDING', W / 48, bottom, SIDING.front);
-  longSiding(kit, back, 'Back siding', 'BACK-SIDING', W / 48, drop, SIDING.back);
-  sideSiding(kit, W, bottom, right.holes);
+  longSiding(kit, front, 'Front siding', 'FRONT-SIDING', W / 48, bottom.front, siding.front);
+  longSiding(kit, back, 'Back siding', 'BACK-SIDING', W / 48, bottom.back, siding.back);
+  sideSiding(kit, W, walls, right.holes);
   cornerTrim(kit, {
     W,
     D,
-    bottom,
-    ...SIDING,
+    shell: walls,
     ...(shape.nests[0] === 0 ? { notch: { L: nestNotch(FLOOR) } } : {}),
   });
 
   const roostLength = W - 7;
   roost(kit, 'ROOST', box(D2X4, W - D2X4, 17.5, 21, FLOOR + 24, FLOOR + 25.5), roostLength);
   ramp(kit, popBay, W + OUT, FLOOR, shape.rampLength);
-  roof(kit, { roof: design.roof, W: shape.roofW, D, top: TOP, rafters: shape.rafters });
+  roof(kit, { ...design, W: shape.roofW, D, top: TOP, rafters: shape.rafters });
 
   const coopSqFt = (W * D) / 144;
   const { run } = design;
@@ -181,7 +191,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
   let [runSqFt, footprintSqFt] = [0, coopSqFt];
   let runInside: CoopFacts['runInside'];
   if (shape === BANTAM) {
-    builtInRun(kit);
+    builtInRun(kit, slope);
     runInside = [48 + OUT, 96, D2X4, D - D2X4];
     runSqFt = footprintSqFt = (shape.roofW * D) / 144;
     // Front, back and end panels, three sides under the coop, and the apron.
@@ -201,7 +211,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
       // Closes the space under the coop where it faces the run.
       const under = wall('right', W, 'base');
       sill(kit, under, 'SILL-R', [LUMBER_T, D - LUMBER_T]);
-      underMesh(kit, under, 'UNDER-MESH-R', [0, D], [0, bottom]);
+      underMesh(kit, under, 'UNDER-MESH-R', [0, D], [0, bottom.sides]);
       meshFt += FLOOR / 12;
     }
   }
@@ -215,7 +225,8 @@ function layoutRaised(design: Design, shape: Shape): Layout {
       footprintSqFt,
       runSqFt,
       ...roofSize(shape.roofW, D),
-      sidingSqFt: W === 96 ? 96 : 64,
+      // Three sheets, or four when the sides are too tall to share one. Bantam uses two.
+      sidingSqFt: W === 48 ? 64 : ridge === undefined ? 96 : 128,
       roostInches: roostLength,
       hardwareClothFt: meshFt,
       ...(runInside ? { runInside } : {}),
@@ -223,31 +234,43 @@ function layoutRaised(design: Design, shape: Shape): Layout {
   };
 }
 
-/** Both sloped sides come from one sheet with a single diagonal cut. */
-function sideSiding({ add }: Kit, W: number, bottom: number, holes: Point[][]) {
+/** The two sides. Under a slanted roof both come from one sheet with a single diagonal cut. */
+function sideSiding({ add }: Kit, W: number, shell: Shell, holes: Point[][]) {
+  const { siding, ridge } = shell;
+  const bottom = shell.bottom.sides;
+  const peak: Point[] = ridge === undefined ? [] : [[D / 2, bottom + HI + SIDING_LAP]];
   const outline: Point[] = [
     [0, bottom],
     [D, bottom],
-    [D, bottom + SIDING.back],
-    [0, bottom + SIDING.front],
+    [D, bottom + siding.back],
+    ...peak,
+    [0, bottom + siding.front],
   ];
+  const source: Source =
+    ridge === undefined
+      ? { kind: 'blank', id: 'side-siding', name: 'Side siding pair', length: 96 }
+      : cut(HI + SIDING_LAP);
+  const note =
+    ridge === undefined
+      ? 'one diagonal cut 53-15/16 → 41-15/16'
+      : 'comes to a point, 47-15/16 at both edges';
   for (const side of ['L', 'R'] as const)
     add(
       `SIDE-${side}-SIDING`,
       'Side siding',
       side === 'L' ? 'wall-left' : 'wall-right',
       'T111-19/32',
-      { kind: 'blank', id: 'side-siding', name: 'Side siding pair', length: 96 },
+      source,
       side === 'L'
         ? prism('x', -SIDING_T, 0, outline)
         : prism('x', W, W + SIDING_T, outline, holes),
       'siding',
-      { note: 'one diagonal cut 53-15/16 → 41-15/16' },
+      { note },
     );
 }
 
 /** Bantam's run: beside the coop, open to the space under it, and beneath the same roof. */
-function builtInRun(kit: Kit) {
+function builtInRun(kit: Kit, slope: Slope) {
   // The run starts at the outside of the coop's corner trim.
   const x = 48 + OUT;
   const end = x + 48;

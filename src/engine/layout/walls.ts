@@ -1,4 +1,15 @@
-import { BACK_DROP, COS, D2X4, LUMBER_T, RISE, SIDING_T, TRIM_EDGE, TRIM_T } from '../constants';
+import type { Design } from '../design';
+import {
+  BACK_DROP,
+  BACK_PLATE_LIFT,
+  COS,
+  D2X4,
+  LUMBER_T,
+  RISE,
+  SIDING_T,
+  TRIM_EDGE,
+  TRIM_T,
+} from '../constants';
 import { box, prism, rect } from '../geometry';
 import type { Assembly, Point } from '../types';
 import { cut, wall, wallBox, wallSheet, type Bay, type Kit, type Wall } from './kit';
@@ -10,7 +21,58 @@ export const slopeFrom =
   (y) =>
     top - RISE * y;
 
+/** Two slopes that rise from `eave` at y = 0 and y = D to a ridge halfway. */
+export const gableFrom =
+  (eave: number, D: number): Slope =>
+  (y) =>
+    eave + RISE * Math.min(y, D - y);
+
 const plateV = LUMBER_T / COS;
+
+/** Height from the underside of a gable's ridge board to the point its slopes aim at. */
+const RIDGE_DROP = RISE * (LUMBER_T / 2) + D2X4 - D2X4 / COS;
+
+/** Heights that follow from the roof's shape. Those of the framing are above the coop floor. */
+export interface Shell {
+  /** Underside of the rafters, above the ground. */
+  slope: Slope;
+  frame: { front: number; back: number };
+  siding: { front: number; back: number };
+  /** Bottom edge of the siding, above the ground. */
+  bottom: { front: number; back: number; sides: number };
+  /** Underside of the ridge board, above the ground. Absent under a slanted roof. */
+  ridge?: number;
+}
+
+/**
+ * Walls whose highest point is `high` above the floor, whichever shape the roof has: the front
+ * wall under a slanted roof, or the ridge of a gable, which runs side to side.
+ */
+export function wallShell(
+  shape: Design['roofShape'],
+  { D, floor, high, lap }: { D: number; floor: number; high: number; lap: number },
+): Shell {
+  const bottom = floor - lap;
+  if (shape === 'slant') {
+    const low = high - RISE * D;
+    return {
+      slope: slopeFrom(floor + high),
+      frame: { front: high, back: low + BACK_PLATE_LIFT },
+      siding: { front: high + lap, back: low + lap },
+      bottom: { front: bottom, back: bottom - BACK_DROP, sides: bottom },
+    };
+  }
+  // Both long walls are built like the low wall under a slanted roof.
+  const eave = high - (RISE * D) / 2;
+  const each = <T>(v: T) => ({ front: v, back: v });
+  return {
+    slope: gableFrom(floor + eave, D),
+    frame: each(eave + BACK_PLATE_LIFT),
+    siding: each(eave + lap),
+    bottom: { ...each(bottom - BACK_DROP), sides: bottom - BACK_DROP },
+    ridge: floor + high - RIDGE_DROP,
+  };
+}
 
 interface LongWall {
   length: number;
@@ -62,11 +124,13 @@ interface SlopedWall {
   studs: readonly number[];
   floor: number;
   slope: Slope;
+  /** Underside of a ridge board, which the middle stud then holds up. */
+  ridge?: number | undefined;
 }
 
-/** A side wall or partition with a sloping top plate. */
+/** A side wall or partition with a sloping top plate, or two that meet at a ridge. */
 export function slopedWall({ add }: Kit, spec: SlopedWall) {
-  const { tag, name, assembly, x, y, studs, floor, slope } = spec;
+  const { tag, name, assembly, x, y, studs, floor, slope, ridge } = spec;
   const [y0, y1] = y;
   add(
     `${tag}-PLATE-BOTTOM`,
@@ -77,29 +141,44 @@ export function slopedWall({ add }: Kit, spec: SlopedWall) {
     box(x, x + D2X4, y0, y1, floor, floor + LUMBER_T),
     'frame',
   );
-  add(
-    `${tag}-PLATE-TOP`,
-    `${name} top plate`,
-    assembly,
-    'SPF-2x4',
-    cut((y1 - y0) / COS),
-    prism('x', x, x + D2X4, [
-      [y0, slope(y0) - plateV],
-      [y1, slope(y1) - plateV],
-      [y1, slope(y1)],
-      [y0, slope(y0)],
-    ]),
-    'frame',
-    { note: '14° ends' },
+  const middle = (studs.length - 1) / 2;
+  const plates =
+    ridge === undefined
+      ? [y]
+      : [[y0, studs[middle]!] as const, [studs[middle]! + LUMBER_T, y1] as const];
+  plates.forEach(([a, b], i) =>
+    add(
+      plates.length > 1 ? `${tag}-PLATE-TOP-${i + 1}` : `${tag}-PLATE-TOP`,
+      `${name} top plate`,
+      assembly,
+      'SPF-2x4',
+      cut((b - a) / COS),
+      prism('x', x, x + D2X4, [
+        [a, slope(a) - plateV],
+        [b, slope(b) - plateV],
+        [b, slope(b)],
+        [a, slope(a)],
+      ]),
+      'frame',
+      { note: '14° ends' },
+    ),
   );
   studs.forEach((at, i) => {
     const top = (p: number) => slope(p) - plateV;
+    if (ridge !== undefined && i === middle) {
+      const shape = box(x, x + D2X4, at, at + LUMBER_T, floor + LUMBER_T, ridge);
+      const length = cut(ridge - floor - LUMBER_T);
+      add(`${tag}-POST`, `${name} ridge post`, assembly, 'SPF-2x4', length, shape, 'frame');
+      return;
+    }
+    // Both halves of a gable wall use the same studs, turned around.
+    const n = ridge === undefined ? i + 1 : Math.min(i, studs.length - 1 - i) + 1;
     add(
       `${tag}-STUD-${i + 1}`,
-      `${name} stud ${i + 1}`,
+      `${name} stud ${n}`,
       assembly,
       'SPF-2x4',
-      cut(top(at) - floor - LUMBER_T),
+      cut(Math.max(top(at), top(at + LUMBER_T)) - floor - LUMBER_T),
       prism('x', x, x + D2X4, [
         [at, floor + LUMBER_T],
         [at + LUMBER_T, floor + LUMBER_T],
@@ -165,10 +244,7 @@ interface CornerTrim {
   /** Width and depth of the box the siding covers. */
   W: number;
   D: number;
-  /** Bottom of the siding at the front. */
-  bottom: number;
-  front: number;
-  back: number;
+  shell: Shell;
   /** Corners that get trim. Default: all four. */
   sides?: readonly ('L' | 'R')[];
   /** Heights a nest bank in an end bay needs free on the back wall. */
@@ -177,13 +253,13 @@ interface CornerTrim {
 
 /** One board on each face of each corner. */
 export function cornerTrim({ add }: Kit, spec: CornerTrim) {
-  const { W, D, bottom, sides = ['L', 'R'], notch = {} } = spec;
+  const { W, D, shell, sides = ['L', 'R'], notch = {} } = spec;
   for (const end of ['front', 'back'] as const)
     for (const side of sides) {
       const front = end === 'front';
-      const height = front ? spec.front : spec.back;
-      const z = [bottom, bottom + height].map((v) => v - (front ? 0 : BACK_DROP));
-      const [z0, z1] = z as [number, number];
+      const height = shell.siding[end];
+      const z0 = shell.bottom[end];
+      const z1 = z0 + height;
       const tag = `TRIM-${front ? 'F' : 'B'}${side}`;
       const out = SIDING_T + TRIM_T;
       const face = wall(end, front ? 0 : D, `trim-${end}`);

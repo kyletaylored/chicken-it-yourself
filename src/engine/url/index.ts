@@ -8,6 +8,7 @@ export function toParams(design: Design): URLSearchParams {
     v: String(design.v),
     m: design.model,
     r: design.roof,
+    s: design.roofShape,
     f: design.floor,
     w: `${windows.type}-${windows.size}-${windows.count}`,
     n: String(design.nestBanks),
@@ -44,12 +45,14 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
       result.success &&
       result.data.windows.count <= model.maxWindows &&
       result.data.nestBanks <= model.maxNestBanks &&
+      (result.data.roofShape === 'slant' || model.gable !== undefined) &&
       (result.data.run.kind === 'none' || model.addOnRun !== undefined);
     if (fits) design = result.data;
     else replaced.push(key);
   };
 
   apply('r', (roof) => ({ roof }));
+  apply('s', (roofShape) => ({ roofShape }));
   apply('f', (floor) => ({ floor }));
   apply('w', (raw) => {
     const [type, size, count = '', ...rest] = raw.split('-');

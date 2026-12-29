@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const MODEL_IDS = ['bantam', 'cottage', 'breezeway', 'homestead'] as const;
 export const ROOFS = ['metal', 'shingle', 'pvc'] as const;
+export const ROOF_SHAPES = ['slant', 'gable'] as const;
 export const FLOORS = ['bare', 'vinyl'] as const;
 export const WINDOW_TYPES = ['slider', 'shutter'] as const;
 export const WINDOW_SIZES = ['12x18', '18x23'] as const;
@@ -26,6 +27,7 @@ export const designSchema = z.strictObject({
   v: z.literal(1),
   model: z.enum(MODEL_IDS),
   roof: z.enum(ROOFS),
+  roofShape: z.enum(ROOF_SHAPES),
   floor: z.enum(FLOORS),
   windows: z.strictObject({
     type: z.enum(WINDOW_TYPES),

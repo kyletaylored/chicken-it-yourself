@@ -3,6 +3,7 @@ import type { Prices } from '../src/engine/catalog/prices';
 import {
   FLOORS,
   MODEL_IDS,
+  ROOF_SHAPES,
   ROOFS,
   RUN_LENGTHS,
   WINDOW_SIZES,
@@ -53,14 +54,23 @@ export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => (
 /** Every design of a model that the catalog allows, ignoring color and add-on runs. */
 export function allDesigns(model: ModelId): Design[] {
   const designs: Design[] = [];
-  const { maxWindows, maxNestBanks } = MODELS[model];
-  for (const roof of ROOFS)
-    for (const floor of FLOORS)
-      for (let nestBanks = 1; nestBanks <= maxNestBanks; nestBanks++)
-        for (const type of WINDOW_TYPES)
-          for (const size of WINDOW_SIZES)
-            for (let count = 0; count <= maxWindows; count++)
-              designs.push(coop(model, { roof, floor, nestBanks, windows: { type, size, count } }));
+  const { maxWindows, maxNestBanks, gable } = MODELS[model];
+  for (const roofShape of gable ? ROOF_SHAPES : (['slant'] as const))
+    for (const roof of ROOFS)
+      for (const floor of FLOORS)
+        for (let nestBanks = 1; nestBanks <= maxNestBanks; nestBanks++)
+          for (const type of WINDOW_TYPES)
+            for (const size of WINDOW_SIZES)
+              for (let count = 0; count <= maxWindows; count++)
+                designs.push(
+                  coop(model, {
+                    roofShape,
+                    roof,
+                    floor,
+                    nestBanks,
+                    windows: { type, size, count },
+                  }),
+                );
   return designs;
 }
 export const allCottages = () => allDesigns('cottage');
@@ -70,9 +80,11 @@ export const RUNS: Design['run'][] = RUN_LENGTHS.flatMap((length) => [
   { kind: 'detached' as const, length },
 ]);
 
-/** Default coops with every add-on run they can have. */
+/** Coops with every roof shape and add-on run they can have. */
 export const allRuns = (): Design[] =>
-  MODEL_IDS.filter((m) => MODELS[m].addOnRun).flatMap((m) => RUNS.map((run) => coop(m, { run })));
+  MODEL_IDS.filter((m) => MODELS[m].addOnRun).flatMap((m) =>
+    ROOF_SHAPES.flatMap((roofShape) => RUNS.map((run) => coop(m, { roofShape, run }))),
+  );
 
-export const label = ({ model, roof, floor, nestBanks, windows, run }: Design) =>
-  `${model} ${roof} ${floor} nests:${nestBanks} ${windows.type} ${windows.size} x${windows.count} ${Object.values(run).join('-')}`;
+export const label = ({ model, roof, roofShape, floor, nestBanks, windows, run }: Design) =>
+  `${model} ${roofShape} ${roof} ${floor} nests:${nestBanks} ${windows.type} ${windows.size} x${windows.count} ${Object.values(run).join('-')}`;

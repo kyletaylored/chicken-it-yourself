@@ -37,19 +37,24 @@ export function areaAndCountItems(
     buy('UNDERLAY', 1);
     buy('DRIP-10', Math.ceil((2 * (roofLengthIn + roofWidthIn)) / 120));
   } else buy('RIDGECLOSURE', 2);
+  const gable = design.roofShape === 'gable';
   if (design.roof === 'shingle') {
-    buy('SHINGLE-BDL', Math.ceil((roofArea * 1.15) / 33.3));
+    // The ridge takes a foot-wide strip of cut-up shingles.
+    const ridge = gable ? roofWidthIn / 12 : 0;
+    buy('SHINGLE-BDL', Math.ceil((roofArea * 1.15 + ridge) / 33.3));
     buy('ROOF-FAST', 1);
   } else {
-    const panels = Math.ceil(roofWidthIn / 24);
-    // A 5 ft roof uses half of each 10 ft panel.
-    buy(
-      design.roof === 'metal' ? 'METAL-26x10' : 'PVC-26x10',
-      roofLengthIn <= 60 ? Math.ceil(panels / 2) : panels,
-    );
+    // Every length down the slope divides a 10 ft panel evenly.
+    const panelFeet = (Math.ceil(roofWidthIn / 24) * roofLengthIn) / 12;
+    buy(design.roof === 'metal' ? 'METAL-26x10' : 'PVC-26x10', Math.ceil(panelFeet / 10));
+    if (gable) {
+      buy('RIDGECAP-10', Math.ceil(roofWidthIn / 120));
+      buy('RIDGECLOSURE', 2);
+    }
     buy('ROOF-FAST', Math.ceil(roofArea / 70));
   }
-  buy('TIE', 2 * count((p) => p.name === 'Rafter'));
+  // One where each rafter crosses a wall: twice under a slanted roof, once in each half of a gable.
+  buy('TIE', (gable ? 1 : 2) * count((p) => p.name === 'Rafter'));
 
   const { count: windows, type, size } = design.windows;
   const named = (name: string) => count((p) => p.name === name);
@@ -68,7 +73,8 @@ export function areaAndCountItems(
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);
   buy('CAULK', 2);
-  buy('STAIN-GAL', Math.ceil((facts.sidingSqFt * 1.6) / 250));
+  // Each nest bank adds about 7 sq ft and covers 2 of the wall.
+  buy('STAIN-GAL', Math.ceil(((facts.sidingSqFt + 5 * design.nestBanks) * 1.6) / 250));
   return qty;
 }
 

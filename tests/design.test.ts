@@ -22,7 +22,7 @@ describe('page address', () => {
 
   it('matches the documented format', () => {
     expect(toParams(cottage({ run: { kind: 'attached', length: 96 } })).toString()).toBe(
-      'v=1&m=cottage&r=metal&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red',
+      'v=1&m=cottage&r=metal&s=slant&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red',
     );
   });
 

@@ -52,6 +52,7 @@ export const PRICE_BOOK = {
   'DRIP-10': item('Drip edge, 10 ft', 'Roofing', 9),
   'METAL-26x10': item('Corrugated metal panel, 26 in x 10 ft', 'Roofing', 32),
   'PVC-26x10': item('Corrugated PVC panel, 26 in x 10 ft', 'Roofing', 23),
+  'RIDGECAP-10': item('Ridge cap, 10 ft', 'Roofing', 22),
   RIDGECLOSURE: item('Foam closure strips, pack', 'Roofing', 8),
   'WIN-12x18': item('Sliding shed window, 12x18', 'Doors and windows', 50, 'listing'),
   'WIN-18x23': item('Sliding shed window, 18x23', 'Doors and windows', 61, 'listing'),

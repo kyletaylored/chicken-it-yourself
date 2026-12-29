@@ -11,6 +11,8 @@ const quantities = (design: Design, changes: Partial<Design> = {}) =>
 
 const CONFIGURATIONS: [string, Design][] = [
   ...MODEL_IDS.map((id): [string, Design] => [MODELS[id].name, coop(id)]),
+  ['Cottage, gable roof', coop('cottage', { roofShape: 'gable' })],
+  ['Homestead, gable roof', coop('homestead', { roofShape: 'gable' })],
   ['Cottage + attached 8x8 run', coop('cottage', { run: { kind: 'attached', length: 96 } })],
   ['Cottage + detached 8x8 run', coop('cottage', { run: { kind: 'detached', length: 96 } })],
   ['Homestead + attached 8x16 run', coop('homestead', { run: { kind: 'attached', length: 192 } })],
@@ -44,9 +46,7 @@ describe.each(CONFIGURATIONS)('%s matches REFERENCE-TAKEOFF.md', (name, design) 
   });
 });
 
-describe.each(MODEL_IDS)('%s', (id) => {
-  const { name, defaults } = MODELS[id];
-
+describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (name, defaults) => {
   it('roof changes (section 3)', () => {
     const table = referenceTable('Shopping list changes by roof material (relative to metal)');
     const row = table.find((r) => r[0] === name)!;
@@ -64,7 +64,7 @@ describe.each(MODEL_IDS)('%s', (id) => {
     }
   });
 
-  it('cut list (sections 4 to 7)', () => {
+  it('cut list (sections 4 to 7, 10 and 11)', () => {
     const [, ...rows] = referenceTable(`${name} cut list`);
     const expected = rows.map(([part, material, length, qty]) =>
       [part, material, inches(length!), Number(qty)].join(' | '),
@@ -96,7 +96,7 @@ it('the cheapest Cottage costs what the reference says', () => {
   });
   const run = { kind: 'attached', length: 96 } as const;
   const costs = [build(cheap), build(cheap, { run })].map((t) => t.subtotal);
-  expect(costs).toEqual([798.14, 1250.54]);
+  expect(costs).toEqual([804.14, 1256.54]);
 });
 
 it('adds contingency, then tax', () => {

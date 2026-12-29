@@ -87,7 +87,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([72, 240, 240, 672, 12]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([72, 480, 240, 1344, 24]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);

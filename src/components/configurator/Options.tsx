@@ -4,6 +4,7 @@ import type { ModelInfo } from '../../engine/catalog/models';
 import {
   COLORS,
   FLOORS,
+  ROOF_SHAPES,
   ROOFS,
   RUN_LENGTHS,
   WINDOW_SIZES,
@@ -16,6 +17,7 @@ import {
   FLOOR_NAMES,
   plural,
   ROOF_NAMES,
+  SHAPE_NAMES,
   WINDOW_NAMES,
   windowSize,
 } from '../text';
@@ -80,14 +82,25 @@ const upTo = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 /** Moves to another coop, keeping every choice that still applies. */
-const switchTo = ({ roof, floor, color, windows, run }: Design, to: ModelInfo): Design => ({
+const switchTo = (
+  { roof, roofShape, floor, color, windows, run }: Design,
+  to: ModelInfo,
+): Design => ({
   ...to.defaults,
   roof,
+  roofShape: to.gable ? roofShape : 'slant',
   floor,
   color,
   windows: { ...windows, count: windows.count && to.defaults.windows.count },
   run: to.addOnRun ? run : { kind: 'none' },
 });
+
+function shapeHelp({ roofShape }: Design, { gable, name }: ModelInfo): string {
+  if (!gable) return `The ${name}'s roof also covers its run, so it only comes slanted.`;
+  return roofShape === 'gable'
+    ? 'Rain runs off the front and back, so expect drips by the doors.'
+    : 'Rain runs off the back, away from the doors.';
+}
 
 export default function Options({ design, prices, onChange }: Props) {
   const { windows, run } = design;
@@ -150,8 +163,20 @@ export default function Options({ design, prices, onChange }: Props) {
       )}
       <Group
         {...shared}
+        id="roof-shape"
+        title="Roof shape"
+        value={design.roofShape}
+        choices={ROOF_SHAPES.map((roofShape) => ({
+          value: roofShape,
+          name: SHAPE_NAMES[roofShape],
+          ...(roofShape === 'slant' || model.gable ? { change: { roofShape } } : {}),
+        }))}
+        help={shapeHelp(design, model)}
+      />
+      <Group
+        {...shared}
         id="roof"
-        title="Roof"
+        title="Roof material"
         value={design.roof}
         choices={ROOFS.map((roof) => ({ value: roof, name: ROOF_NAMES[roof], change: { roof } }))}
       />
@@ -253,6 +278,7 @@ function Savings({
   const { windows, run } = design;
   const ideas: { name: string; change: Partial<Design> }[] = [
     ...ROOFS.map((roof) => ({ name: `${ROOF_NAMES[roof]} roof`, change: { roof } })),
+    { name: 'Slanted roof', change: { roofShape: 'slant' } },
     { name: 'Bare plywood floor', change: { floor: 'bare' } },
     { name: 'Two nest boxes', change: { nestBanks: 1 } },
     ...(run.kind === 'none'

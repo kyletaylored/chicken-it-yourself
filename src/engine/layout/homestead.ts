@@ -1,15 +1,5 @@
 import type { Design } from '../design';
-import {
-  BACK_DROP,
-  BACK_PLATE_LIFT,
-  D2X4,
-  D2X6,
-  DECK_PLY_T,
-  LUMBER_T,
-  OUT,
-  RISE,
-  SIDING_T,
-} from '../constants';
+import { D2X4, D2X6, DECK_PLY_T, LUMBER_T, OUT, SIDING_T } from '../constants';
 import { box, rect } from '../geometry';
 import type { CoopFacts, Layout, Point } from '../types';
 import { deck, paver, vinyl } from './base';
@@ -19,18 +9,15 @@ import { DOOR, nestBank, nestNotch, popDoor, roost, windowMeshFt, windows } from
 import type { WindowSlot } from './openings';
 import { eaveMeshFt, roof, roofSize } from './roof';
 import { addOnInside, addOnRun, addOnRunMeshFt, addOnRunSqFt, underMesh, runStart } from './run';
-import { cornerTrim, endBayCenter, longSiding, longWall, slopedWall, slopeFrom } from './walls';
+import { cornerTrim, endBayCenter, longSiding, longWall, slopedWall, wallShell } from './walls';
 
 /** The 8x8 walk-in coop, on skids. */
 const [W, D] = [96, 96] as const;
 const HI = 94.5;
-const LO = 70.5;
 const DECK_TOP = 2 * D2X4;
 const FLOOR = DECK_TOP + DECK_PLY_T;
 const TOP = FLOOR + HI;
-const SIDING = { front: 96, back: 72 };
-const BOTTOM = FLOOR - 1.5;
-const slope = slopeFrom(TOP);
+const LAP = 1.5;
 
 const STUDS_X = [0, 23.25, 47.25, 71.25, 94.5] as const;
 const STUDS_Y = [3.5, 23.25, 47.25, 71.25, 91] as const;
@@ -44,6 +31,8 @@ const ROOSTS_X = [12, 28] as const;
 export function layoutHomestead(design: Design): Layout {
   const kit = startKit('HOM');
   const { add } = kit;
+  const walls = wallShell(design.roofShape, { D, floor: FLOOR, high: HI, lap: LAP });
+  const { slope, frame, siding, bottom, ridge } = walls;
   const half = (u: number) => (u < 48 ? 1 : 2);
   const front = wall('front', 0, 'wall-front', (u) => `FRONT-SIDING-${half(u)}`);
   const back = wall('back', D, 'wall-back', (u) => `BACK-SIDING-${half(u)}`);
@@ -69,8 +58,8 @@ export function layoutHomestead(design: Design): Layout {
   });
   if (design.floor === 'vinyl') vinyl(kit, [D2X4, W - D2X4], [D2X4, D - D2X4], FLOOR);
 
-  longWall(kit, front, { length: W, height: HI, floor: FLOOR, studs: STUDS_X, skip: 3 });
-  longWall(kit, back, { length: W, height: LO + BACK_PLATE_LIFT, floor: FLOOR, studs: STUDS_X });
+  longWall(kit, front, { length: W, height: frame.front, floor: FLOOR, studs: STUDS_X, skip: 3 });
+  longWall(kit, back, { length: W, height: frame.back, floor: FLOOR, studs: STUDS_X });
   for (const side of ['L', 'R'] as const)
     slopedWall(kit, {
       tag: `SIDE-${side}`,
@@ -81,9 +70,10 @@ export function layoutHomestead(design: Design): Layout {
       studs: STUDS_Y,
       floor: FLOOR,
       slope,
+      ridge,
     });
 
-  walkInDoor(kit, front);
+  walkInDoor(kit, front, frame.front);
   const side = (w: Wall, bay: number): WindowSlot => ({
     wall: w,
     label: `${w === left ? 'L' : 'R'}${bay + 1}`,
@@ -109,36 +99,37 @@ export function layoutHomestead(design: Design): Layout {
   const nests = NEST_BAYS.slice(0, design.nestBanks);
   for (const b of nests) nestBank(kit, back, `B${b + 1}`, BAYS_X[b]!, FLOOR);
 
-  longSiding(kit, front, 'Front siding', 'FRONT-SIDING', 2, BOTTOM, SIDING.front);
-  longSiding(kit, back, 'Back siding', 'BACK-SIDING', 2, BOTTOM - BACK_DROP, SIDING.back);
+  longSiding(kit, front, 'Front siding', 'FRONT-SIDING', 2, bottom.front, siding.front);
+  longSiding(kit, back, 'Back siding', 'BACK-SIDING', 2, bottom.back, siding.back);
   for (const w of [left, right])
-    for (const [i, name] of ['Side front siding', 'Side back siding'].entries()) {
+    for (const i of [0, 1]) {
       const [y0, y1] = [i * 48, (i + 1) * 48];
-      const height = (y: number) => SIDING.front - RISE * y;
+      const height = (y: number) => slope(y) - FLOOR + LAP;
+      const [high, low] = [height(y0), height(y1)].sort((a, b) => b - a) as [number, number];
       const outline: Point[] = [
-        [y0, BOTTOM],
-        [y1, BOTTOM],
-        [y1, BOTTOM + height(y1)],
-        [y0, BOTTOM + height(y0)],
+        [y0, bottom.sides],
+        [y1, bottom.sides],
+        [y1, bottom.sides + height(y1)],
+        [y0, bottom.sides + height(y0)],
       ];
+      const name = ridge === undefined ? `Side ${i ? 'back' : 'front'} siding` : 'Side siding';
       const holes = w.holes.filter((h) => h.every(([u]) => u >= y0 && u <= y1));
       add(
         w.sheetAt(y0),
         name,
         w.assembly,
         'T111-19/32',
-        cut(height(y0)),
+        cut(high),
         wallSheet(w, [0, SIDING_T], outline, holes),
         'siding',
-        { note: `tapers to ${height(y1)}` },
+        { note: `tapers to ${low}` },
       );
     }
   const notch = nestNotch(FLOOR);
   cornerTrim(kit, {
     W,
     D,
-    bottom: BOTTOM,
-    ...SIDING,
+    shell: walls,
     notch: {
       ...(nests.includes(0) ? { L: notch } : {}),
       ...(nests.includes(3) ? { R: notch } : {}),
@@ -153,7 +144,7 @@ export function layoutHomestead(design: Design): Layout {
       box(x, x + D2X4, D2X4, D - D2X4, FLOOR + 36, FLOOR + 37.5),
       roostLength,
     );
-  roof(kit, { roof: design.roof, W, D, top: TOP, rafters: STUDS_X });
+  roof(kit, { ...design, W, D, top: TOP, rafters: STUDS_X });
 
   const coopSqFt = (W * D) / 144;
   const { run } = design;
@@ -171,7 +162,7 @@ export function layoutHomestead(design: Design): Layout {
       runSqFt = addOnRunSqFt(run);
       // Keeps the flock, and anything that digs, out of the space between the skids.
       const under = wall('right', W, 'base');
-      underMesh(kit, under, 'UNDER-MESH-R', [0, D], [0, BOTTOM]);
+      underMesh(kit, under, 'UNDER-MESH-R', [0, D], [0, bottom.sides]);
       meshFt += 1;
     }
   }
@@ -185,7 +176,7 @@ export function layoutHomestead(design: Design): Layout {
       footprintSqFt: coopSqFt + runSqFt,
       runSqFt,
       ...roofSize(W, D),
-      sidingSqFt: 216,
+      sidingSqFt: ridge === undefined ? 216 : 232,
       roostInches: 2 * roostLength,
       hardwareClothFt: meshFt,
       ...(runInside ? { runInside } : {}),
@@ -195,10 +186,10 @@ export function layoutHomestead(design: Design): Layout {
 
 const JACK = 74.5;
 const OPENING = [50.25, 86.5] as const;
-const LEAF_FRAME = { width: 35.75, height: 74, brace: 43.5 };
+const LEAF_FRAME = { width: 35.75, brace: 43.5 };
 
 /** The door fills bays F3 and F4. Its skin is cut out of the right-hand siding sheet. */
-function walkInDoor({ add, id }: Kit, w: Wall) {
+function walkInDoor({ add, id }: Kit, w: Wall, wallHeight: number) {
   const wood = (
     tag: string,
     name: string,
@@ -208,14 +199,17 @@ function walkInDoor({ add, id }: Kit, w: Wall) {
     door = false,
   ) => add(tag, name, door ? 'doors' : w.assembly, material, cut(length), shape, 'frame');
   const thick = [-D2X4, 0] as const;
+  // Under a gable's lower eaves the header goes right up against the top plate.
+  const room = wallHeight - 2 * LUMBER_T - D2X6;
+  const jack = room - JACK < LUMBER_T ? room : JACK;
   const base = FLOOR + LUMBER_T;
   const [x0, x1] = [48.75, 94.5];
 
   for (const [i, x] of [x0, OPENING[1], x1 - LUMBER_T].entries()) {
-    const shape = wallBox(w, [x, x + LUMBER_T], thick, [base, base + JACK]);
-    wood(`WALK-IN-JACK-${i + 1}`, 'Door jack and filler', 'SPF-2x4', JACK, shape);
+    const shape = wallBox(w, [x, x + LUMBER_T], thick, [base, base + jack]);
+    wood(`WALK-IN-JACK-${i + 1}`, 'Door jack and filler', 'SPF-2x4', jack, shape);
   }
-  const head = base + JACK;
+  const head = base + jack;
   // Two 2x6s, flush with the inside and outside of the studs.
   for (const [i, v] of [-LUMBER_T, -D2X4].entries())
     wood(
@@ -225,14 +219,15 @@ function walkInDoor({ add, id }: Kit, w: Wall) {
       x1 - x0,
       wallBox(w, [x0, x1], [v, v + LUMBER_T], [head, head + D2X6]),
     );
-  const above = FLOOR + HI - LUMBER_T;
-  wood(
-    'WALK-IN-CRIPPLE',
-    'Door cripple',
-    'SPF-2x4',
-    above - head - D2X6,
-    wallBox(w, [71.25, 71.25 + LUMBER_T], thick, [head + D2X6, above]),
-  );
+  const above = FLOOR + wallHeight - LUMBER_T;
+  if (jack < room)
+    wood(
+      'WALK-IN-CRIPPLE',
+      'Door cripple',
+      'SPF-2x4',
+      room - jack,
+      wallBox(w, [71.25, 71.25 + LUMBER_T], thick, [head + D2X6, above]),
+    );
 
   const lap = DOOR.lap;
   const [u0, u1] = [OPENING[0] - lap, OPENING[1] + lap];
@@ -248,7 +243,8 @@ function walkInDoor({ add, id }: Kit, w: Wall) {
     'siding',
   );
   // The frame behind the skin, with 1/4 in of play all around.
-  const { width, height, brace } = LEAF_FRAME;
+  const { width, brace } = LEAF_FRAME;
+  const height = jack - 0.5;
   const flat = [-LUMBER_T, 0] as const;
   const [f0, f1] = [OPENING[0] + 0.25, OPENING[0] + 0.25 + width];
   const [b0, b1] = [base + 0.25, base + 0.25 + height];
