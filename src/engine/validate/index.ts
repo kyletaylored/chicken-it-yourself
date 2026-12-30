@@ -1,3 +1,4 @@
+import { MODELS } from '../catalog/models';
 import type { Design } from '../design';
 import type { CoopFacts } from '../types';
 
@@ -24,8 +25,8 @@ export interface Message {
 const PERMIT_SQ_FT = 120;
 
 /** PRD section 8.4. The coop alone decides unless an attached or built-in run is present. */
-export function flockSize(design: Design, facts: CoopFacts): FlockSize {
-  const byCoop = [Math.floor(facts.roostInches / 10), design.nestBanks * 2 * 4];
+export function flockSize(facts: CoopFacts): FlockSize {
+  const byCoop = [Math.floor(facts.roostInches / 10), facts.nestBoxes * 4];
   const run = facts.runSqFt;
   const size = (floorEach: number, runEach: number) =>
     Math.min(
@@ -48,7 +49,8 @@ export function messagesFor(
   if (birds !== undefined && birds > flock.max) say('error', 'flock-over-max');
   else if (birds !== undefined && birds > flock.roomy) say('note', 'flock-tight');
   if (design.roof === 'pvc' && design.model !== 'breezeway') say('warning', 'pvc-enclosed');
-  if (design.run.kind !== 'none') say('warning', 'mesh-top-snow');
+  if (design.run.kind !== 'none' && !MODELS[design.model].addOnRun?.roofed)
+    say('warning', 'mesh-top-snow');
   if (!facts.runSqFt) say('note', 'outdoor-space');
   if (facts.footprintSqFt > PERMIT_SQ_FT) say('note', 'permit-footprint');
   say('note', 'check-local-rules');

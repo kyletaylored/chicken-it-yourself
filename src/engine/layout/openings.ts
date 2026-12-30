@@ -10,7 +10,7 @@ import {
   TRIM_EDGE,
   TRIM_T,
 } from '../constants';
-import { prism, rect, type box } from '../geometry';
+import { rect, type box } from '../geometry';
 import type { Assembly, Point } from '../types';
 import {
   center,
@@ -338,16 +338,16 @@ export function popDoor(kit: Kit, w: Wall, bay: Bay, floor: number) {
   );
 }
 
-/** Ramp from a pop door in a wall facing right, down to the ground. */
-export function ramp({ add }: Kit, bay: Bay, x: number, floor: number, length: number) {
+/** Ramp from a pop door, down to the ground. It starts at the outside of the coop's trim. */
+export function ramp({ add }: Kit, w: Wall, bay: Bay, floor: number, length: number) {
   const u0 = center(bay) - POP.width / 2;
-  const top: Point = [x, floor + POP.sill];
+  const top: Point = [OUT, floor + POP.sill];
   const run = Math.sqrt(length ** 2 - top[1] ** 2);
   const [rc, rs] = [run / length, top[1] / length];
   /** Point at distance s down the ramp and t above its lower face. */
   const at = (s: number, t: number): Point => [top[0] + s * rc + t * rs, top[1] - s * rs + t * rc];
   const slab = (s0: number, s1: number, t0: number, t1: number) =>
-    prism('y', u0, u0 + POP.width, [at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)]);
+    wallRun(w, u0, u0 + POP.width, [at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)]);
   add('RAMP', 'Ramp board', 'ramp', 'CDX-15/32', ITEM, slab(0, length, 0, PLY_T), 'fixture');
   for (let i = 0; 6 + i * 11 + D2X4 <= length; i++) {
     const s = 6 + i * 11;

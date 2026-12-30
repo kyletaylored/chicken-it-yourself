@@ -20,7 +20,7 @@ The site is also the owner's production tool. Every design is made from one smal
 ### 2.1 Goals
 
 1. A first-time builder can go from "I have six hens" to a printed plan without needing help.
-2. All launch models share one kit of materials: 36 stock items cover all four models, all three roofs, both window sizes and every run size.
+2. All launch models share one kit of materials: 39 stock items cover all five models, all three roofs, both window sizes and every run size.
 3. A customer's request reaches the owner with a complete, buildable design attached.
 4. The owner can open any design as a shop packet and prepare for a one-day installation.
 
@@ -60,8 +60,9 @@ DIY builders get the full plan for free, with no email required. The build offer
 |---|---|---|
 | Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
 | "Vinyl" roof | Corrugated PVC panels | Confirmed by the owner |
-| Roof shape | Single slope, 3:12, on every model. Cottage and Homestead also offer a gable at the same pitch | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
-| Launch models | Four on the shared kit, a fifth (mobile) next | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
+| Roof shape | Single slope, 3:12, on the first four models. Cottage and Homestead also offer a gable at the same pitch. Farmhouse has a 9:12 gable | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
+| New look | A new set of designs, one at a time: Farmhouse (built), then Garden cottage, Cedar coop and run, Modern, and an A-frame. The first four models stay until the owner decides | The owner wasn't happy with the look of the first four, and approved mockups of these |
+| Launch models | Five on the shared kit, a mobile one later | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
 | Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
 | Service area | Within 30 miles of Denton, Texas | Owner's answer |
 | Quote requests | Sent to the owner's email through a form service (M6) | Owner's answer. The address lives in the form service's settings, never in the site or repository, where it would attract spam |
@@ -73,7 +74,7 @@ None of these block development. Build with the default and keep each value in `
 | # | Question | Default until answered |
 |---|---|---|
 | Q4 | Which store do you actually buy from? | Generic item names, seed prices from section 9 |
-| Q5 | Are the model names right? | Bantam, Cottage, Breezeway, Homestead, Rover |
+| Q5 | Are the model names right? | Farmhouse, Bantam, Cottage, Breezeway, Homestead, Rover |
 | Q6 | Which of your past builds can we photograph for the site? | 3D renders only |
 
 ## 5. Research behind the design
@@ -119,13 +120,13 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 
 | Name | Value | Note |
 |---|---:|---|
-| Grid | 48 | Every footprint is a multiple of 48 |
+| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and its runs |
 | Stud, joist and rafter spacing | 24 | On center |
-| Actual 2x4 / 2x6 / 4x4 | 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
-| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts |
+| Actual 2x3 / 2x4 / 2x6 / 4x4 | 1.5 x 2.5 / 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
+| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse is 9:12: cos = 0.8, 37° cuts |
 | Saw kerf | 0.125 | |
-| Leg length | 34.6875 | Two from one 8 ft 4x4. 31.875 on Breezeway, three from one |
-| Raised floor height | 35.406 | Leg plus 23/32 plywood. 32.594 on Breezeway |
+| Leg length | 34.6875 | Two from one 8 ft 4x4. 31.875 on Breezeway, three from one. 18.5 on Farmhouse, five from one |
+| Raised floor height | 35.406 | Leg plus 23/32 plywood. 32.594 on Breezeway, 19.219 on Farmhouse |
 | Run panel | 48 W x 72 H | Matches 48 in hardware cloth |
 | Siding lap below the floor line | 4.25 | Siding covers the whole floor frame. 1.4375 on Breezeway, whose floor frame is inside its panels |
 
@@ -174,6 +175,15 @@ An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does 
 
 The space between rafters is left open at both eaves and covered with hardware cloth. That is the permanent ventilation: about 13% of floor area on raised coops and 11% on Homestead.
 
+**Farmhouse** differs in a few ways, explained in section 16 of the reference take-off:
+
+- The side walls carry the rafters, and the ridge runs front to back on a post in each end wall.
+- A doubled 2x4 header takes the place of the front wall's top plate, and another carries the wall above the nest box.
+- The barn door has a 1x4 frame and an X. Its long brace runs from the bottom hinge up to the latch side.
+- One outside box holds three 15 x 14 nests, with a lid on top and no other doors.
+- 2x3s are used only for door battens and the nest box frame. Walls and roof are 2x4.
+- Ground anchors hold it down, without concrete.
+
 Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md), which is the contract where a rule here is less specific.
 
 ## 7. Models and options
@@ -182,20 +192,22 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 
 | Model | Layout | Footprint | Roomy / max birds | Base | Closest common design |
 |---|---|---|---|---|---|
+| **Farmhouse** | Raised 4x6 coop with a steep roof and a barn door in the peaked end, optional run behind it under the same roof | 4x6, or 4 ft wide with the run | 4 / 6 | Legs | Raised coop with a covered run |
 | **Bantam** | Raised 4x4 coop, run below and beside, one roof | 4x8 | 3 / 4 | Legs | Small starter coop |
 | **Cottage** | Raised 4x8 coop, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
 | **Breezeway** | 4x8 coop inside an 8x12 walk-in run, one roof | 8x12 | 6 / 8 | Legs and panels | Covered walk-in run |
 | **Homestead** | 8x8 walk-in coop, optional run | 8x8 plus run | 12 / 16 | Skids | Walk-in shed coop |
 | **Rover** (after launch) | Mobile coop and run on wheels | 4x8 | To be set | Wheels | Chicken tractor |
 
-Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
+Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft for Farmhouse, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
 
 A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge is as high as the front wall under a slanted roof. Section 12 of the reference take-off has the details.
 
 ### 7.2 Runs
 
 - Cottage and Homestead can have no run, an **attached** run or a **detached** run. Bantam and Breezeway include theirs.
-- Runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Cottage, 8x16 for Homestead.
+- **Farmhouse** can have a run behind it, 4 ft wide and 4, 6 or 8 ft long, under its own roof. The space below the coop is closed in with mesh and counts as part of the run. A 4 ft run holds 5 hens at most, and the longer ones 6. The rest of this list is about the other runs.
+- Other runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Cottage, 8x16 for Homestead.
 - **Attached:** the coop's side wall replaces one run panel on Cottage and two on Homestead. On Cottage the run lines up with the back wall and extends 4 ft past the front.
 - Panel count is `(2 x length + 2 x width - shared side) / 48`. The first front panel carries the gate, which hangs in a 36-1/2 in opening between one upright and a gate post, under the panel's mid rail.
 - The end panels cover the ends of the front and back panels, so a run is exactly 8 ft wide. An attached run starts at the outside of the coop's corner trim, and on Cottage the 4 ft of extra side panel butts against the front of that trim.
@@ -207,15 +219,15 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 
 | Option | Choices | Default |
 |---|---|---|
-| Roof shape | Slanted; gable on Cottage and Homestead | Slanted |
+| Roof shape | Slanted; gable on Cottage and Homestead. Farmhouse is always a gable | Slanted |
 | Roof material | Metal, shingle, PVC | Metal |
 | Floor | Bare plywood, sheet vinyl | Vinyl |
 | Window type | Ready-made sliding window, screened opening with hinged shutter | Sliding glass |
 | Window size | 12x18, 18x23 | 18x23 |
 | Window count | 0 up to the free bays | Per 7.4 |
-| Nest banks (2 boxes each) | 1 up to the free bays | Enough for the maximum flock |
+| Nest banks (2 boxes each, 3 on Farmhouse) | 1 up to the free bays | Enough for the maximum flock |
 | Run | Per 7.2 | None |
-| Siding and trim color | 6 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding | Barn red, white trim |
+| Siding and trim color | 6 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding. With a preset, Farmhouse keeps a wood-colored door | Barn red, white trim; sage on Farmhouse |
 
 ### 7.4 Opening positions
 
@@ -223,6 +235,7 @@ Bays are numbered left to right on the front and back, and front to back on the 
 
 | Model | Access | Pop door | Nest banks, in order | Windows, in order | Default windows |
 |---|---|---|---|---|---:|
+| Farmhouse | Middle of the front | Right bay of the back | Middle of the right side | L2, R2 above the nest box | 2 |
 | Bantam | F1 | Run-side wall, bay 2 | B1 | F2, B2 | 1 |
 | Cottage | F2 and F3 together | R2 | Middle of the left end, middle of the back | F1, F4, B1, B4 | 2 |
 | Breezeway | P2 and P3 together | P4 | L2, L3 | F1, F2, B1, B2 | 1 |
@@ -231,7 +244,7 @@ Bays are numbered left to right on the front and back, and front to back on the 
 
 A gable Homestead has a peaked end facing front, with the doors and a window in it. No nest bank and window ever want the same bay. A mirrored layout is a later feature.
 
-Roosts sit in lift-out brackets. On Cottage the bar runs lengthwise, 14 in from the front wall. On Homestead two bars run along the left wall, or across the back under a gable. On Cottage the nest boxes are 10 in above the floor, below the bar.
+Roosts sit in lift-out brackets. On Cottage the bar runs lengthwise, 14 in from the front wall. On Homestead two bars run along the left wall, or across the back under a gable. On Cottage the nest boxes are 10 in above the floor, below the bar. On Farmhouse one bar runs front to back along the left wall.
 
 ## 8. Take-off engine
 
@@ -263,10 +276,11 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 
 | Item | Rule |
 |---|---|
-| Deck plywood | Floor area / 32 |
-| Roof sheathing (shingle; metal on Bantam, Cottage and Homestead) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
+| Deck plywood | Floor area / 32, rounded up to half sheets |
+| Roof sheathing (shingle; metal on every model but Breezeway) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
 | Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came up one sheet short on Cottage with a PVC roof and two banks, and one sheet over on Homestead |
 | Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing. Gable: 3 or 4 rows on each side |
+| Farmhouse roofing | Both sides are 40 in, so three pieces come from a 10 ft panel. The nest box lid takes one more piece, or 14 sq ft of shingles |
 | Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth. A gable uses the same number, cut shorter |
 | Panel closures | 2 per roof on purlins, plus 2 under a gable's ridge cap |
 | Ridge cap (metal or PVC gable) | Roof width / 10 ft, rounded up. Shingle gables use cut-up shingles instead |
@@ -275,18 +289,20 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Drip edge | Sheathed roof perimeter / 10 ft, rounded up |
 | Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
 | Vinyl | Floor area x 1.25, rounded up, plus 1 adhesive kit |
-| Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Bantam, Cottage and Homestead, 12 ft on Breezeway). 6 in tall on 4 ft deep models, 8 in on 8 ft deep. Divide the area by 4 ft to get roll feet |
+| Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Bantam, Cottage and Homestead, 12 ft on Breezeway). 6 in tall on 4 ft deep models, 8 in on 8 ft deep. Divide the area by 4 ft to get roll feet. On Farmhouse, two 6 in strips along the sides, run included |
 | Hardware cloth, coop | 0.5 ft per window, or 1 ft per 18x23 screened window, plus 1 ft for patches |
 | Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 33 in under an attached Cottage or 1 ft under an attached Homestead. All in feet |
 | Hardware cloth, built-in run | Bantam: strips of 85, 74 and 85 in, three of 33 in under the coop, 12 ft of apron. Breezeway: 94.5 and 71.4 in twice each, 92 and 80 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
+| Hardware cloth, Farmhouse run | Each side panel's height, the end up to its peak, 16 in under three sides of the coop, and half the whole outside perimeter for the apron |
 | Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
-| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for the Homestead walk-in door and the Breezeway gate |
+| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for the Homestead walk-in door and the Breezeway and Farmhouse gates |
 | Latches | 2 per door, gate and nest bank; 1 per shutter |
 | Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
-| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway |
-| 3 in screws | 1 box for Bantam and Cottage, 2 for Breezeway and Homestead, 1 more per add-on run |
+| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others |
+| Ground anchors | Farmhouse: 4, or 6 with a run |
+| 3 in screws | 1 box for Farmhouse, Bantam and Cottage, 2 for Breezeway and Homestead, 1 more per add-on run |
 | Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 pop door kit; 1 box of mesh screws per 50 ft of hardware cloth |
-| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
+| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
 
 A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
 
@@ -297,7 +313,7 @@ max birds   = min(floor / 4, run / 8, roost inches / 10, nest boxes x 4)   each 
 roomy birds = min(floor / 5, run / 10, roost inches / 10, nest boxes x 4)  each rounded down
 ```
 
-Roost length is 41 in on Bantam, 89 on Cottage and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
+Roost length is 65 in on Farmhouse, 41 on Bantam, 89 on Cottage and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
 
 ### 8.5 Messages to the user
 
@@ -320,6 +336,7 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 
 | SKU | Item | Price | Basis |
 |---|---|---:|---|
+| `SPF-2x3x8` | 2x3x8 stud | 3.60 | Assumed |
 | `SPF-2x4x8` | 2x4x8 stud | 4.40 | Listing, 4.15 to 4.65 |
 | `SPF-2x4x10` | 2x4x10 | 6.75 | Assumed |
 | `SPF-2x6x8` | 2x6x8 | 7.50 | Assumed |
@@ -357,6 +374,7 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `CAULK` | Exterior caulk | 7.00 | Assumed |
 | `STAIN-GAL` | Exterior stain, gallon | 38.00 | Assumed |
 | `PAVER` | Concrete paver, 12 x 12 | 3.00 | Assumed |
+| `ANCHOR` | Screw-in ground anchor, with strap | 9.00 | Assumed |
 
 ### 9.2 What the user sees
 
@@ -364,6 +382,10 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
+| Farmhouse | $1,342 | $1,477 |
+| Farmhouse + matching 4x4 run | $1,794 | $1,974 |
+| Farmhouse + matching 4x6 run | $1,985 | $2,184 |
+| Farmhouse + matching 4x8 run | $2,035 | $2,238 |
 | Bantam | $1,140 | $1,254 |
 | Cottage | $1,189 | $1,308 |
 | Cottage, gable roof | $1,292 | $1,421 |
@@ -542,7 +564,7 @@ docs/
 The code in `src/engine/types.ts` and `src/engine/design.ts` is the authority. In outline:
 
 ```ts
-type ModelId = 'bantam' | 'cottage' | 'breezeway' | 'homestead';
+type ModelId = 'farmhouse' | 'bantam' | 'cottage' | 'breezeway' | 'homestead';
 
 interface Design {
   v: 1;
@@ -552,7 +574,7 @@ interface Design {
   floor: 'bare' | 'vinyl';
   windows: { type: 'slider' | 'shutter'; size: '12x18' | '18x23'; count: number };
   nestBanks: number;
-  run: { kind: 'none' } | { kind: 'attached' | 'detached'; length: 96 | 144 | 192 };
+  run: { kind: 'none' } | { kind: 'attached' | 'detached'; length: 48 | 72 | 96 | 144 | 192 };
   color: string | { siding: string; trim: string; doors: string }; // a preset, or own colors as #rrggbb
 }
 
@@ -642,6 +664,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. The owner chose to do M4 first. **Revised after M4** against a video of a similar coop being built: clear double doors, tied and braced legs, framed nest box shelves, trimmed roof ends, siding over the floor frame, and fully framed ready-made windows. Section 13 of the reference take-off lists each change. The owner has not confirmed it as buildable yet. The other models share this framing in code (`src/engine/layout/walls.ts`, `base.ts`, `roof.ts`), so a change there reaches all of them** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
+| M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse is built**, with its cuts and prices in sections 14 to 16 of the reference take-off |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
@@ -661,12 +684,13 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 | V2 | 2x4 deck joists at 24 in, legs and bracing with birds, bedding and a person's weight | Structural |
 | V3 | PVC maker's guidance for use over an enclosed, vented coop | The maker limits panels to open, ventilated structures |
 | V4 | Window rough openings against the exact product bought | Listings vary by seller |
-| V5 | Wind anchoring for Cottage, Bantam and mesh runs | The plan has no anchors yet, and tall light coops can tip |
-| V6 | Every price marked "Assumed" | 26 of the 36 items in the price book |
+| V5 | Wind anchoring for every raised coop and mesh run | Only Farmhouse has anchors so far, and nobody has checked their number or strength. Tall light coops can tip |
+| V9 | Farmhouse's 9:12 roof framing, front header and nest box brackets | Structural |
+| V6 | Every price marked "Assumed" | 29 of the 39 items in the price book |
 | V7 | GitHub Pages terms, read in full by the owner | See 12.5 |
 | V8 | Extension figures in 5.1 against the original pages | See 5.4 |
 
-V1, V2 and V5 should be reviewed by someone qualified in structures before plans are public.
+V1, V2, V5 and V9 should be reviewed by someone qualified in structures before plans are public.
 
 ### 15.2 Owner's business checklist
 

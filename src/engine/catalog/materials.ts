@@ -2,6 +2,7 @@ import type { Material } from '../types';
 
 /** What to call each material when talking to a builder. */
 export const MATERIAL_NAMES: Record<Material, string> = {
+  'SPF-2x3': '2x3',
   'SPF-2x4': '2x4',
   'SPF-2x6': '2x6',
   'PT-2x4': 'Pressure-treated 2x4',
@@ -18,5 +19,6 @@ export const MATERIAL_NAMES: Record<Material, string> = {
   VINYL: 'Sheet vinyl',
   WINDOW: 'ready-made aluminum shed window',
   GLASS: 'Window glass',
+  STEEL: 'Black steel hardware',
   PAVER: 'Concrete paver, 12 x 12 in',
 };

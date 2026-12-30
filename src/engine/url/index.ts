@@ -1,4 +1,4 @@
-import { MODELS } from '../catalog/models';
+import { allowsRun, MODELS } from '../catalog/models';
 import { designSchema, MODEL_IDS, type Design, type ModelId } from '../design';
 
 /** Order of someone's own colors in an address, such as c=5b7389-fbf7ef-dfbd8b. */
@@ -48,8 +48,8 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
       result.success &&
       result.data.windows.count <= model.maxWindows &&
       result.data.nestBanks <= model.maxNestBanks &&
-      (result.data.roofShape === 'slant' || model.gable !== undefined) &&
-      (result.data.run.kind === 'none' || model.addOnRun !== undefined);
+      model.roofShapes.includes(result.data.roofShape) &&
+      allowsRun(model, result.data.run);
     if (fits) design = result.data;
     else replaced.push(key);
   };

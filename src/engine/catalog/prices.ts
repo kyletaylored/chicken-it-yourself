@@ -28,6 +28,7 @@ const item = (
 
 /** PRD section 9.1. Order here is the order of the shopping list. */
 export const PRICE_BOOK = {
+  'SPF-2x3x8': item('2x3x8 stud', 'Lumber', 3.6),
   'SPF-2x4x8': item('2x4x8 stud', 'Lumber', 4.4, 'listing'),
   'SPF-2x4x10': item('2x4x10', 'Lumber', 6.75),
   'SPF-2x6x8': item('2x6x8', 'Lumber', 7.5),
@@ -80,6 +81,7 @@ export const PRICE_BOOK = {
   CAULK: item('Exterior caulk', 'Finish', 7),
   'STAIN-GAL': item('Exterior stain, gallon', 'Finish', 38),
   PAVER: item('Concrete paver, 12 x 12 in', 'Garden', 3),
+  ANCHOR: item('Screw-in ground anchor, with strap', 'Garden', 9),
 } as const satisfies Record<string, PriceBookItem>;
 
 export type Sku = keyof typeof PRICE_BOOK;

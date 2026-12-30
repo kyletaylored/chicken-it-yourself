@@ -1,10 +1,11 @@
-import type { Design, Part } from '../engine';
+import type { Design, ModelId, Part } from '../engine';
 import type { Paint } from '../engine/design';
 
 export type Finish =
   | 'siding'
   | 'stained'
   | 'doors'
+  | 'doorFace'
   | 'trim'
   | 'window'
   | 'glass'
@@ -16,7 +17,8 @@ export type Finish =
   | 'pvc'
   | 'mesh'
   | 'vinyl'
-  | 'paver';
+  | 'paver'
+  | 'hardware';
 
 const PAINTED = new Set([
   'Corner trim',
@@ -25,17 +27,23 @@ const PAINTED = new Set([
   'Nest hinge board',
   'Fascia',
   'Rake board',
+  'Skirt board',
+  'Pop door trim',
+  'Nest box trim',
 ]);
 
 /** Plywood boxes hung outside, stained to match the walls. */
 const NESTS = new Set(['Nest bottom', 'Nest back', 'Nest side', 'Nest lid']);
 
 const DOORS = new Set(['Access door', 'Walk-in door']);
+/** Boards on the face of a barn door, a shade lighter than the door. */
+const DOOR_FACE = /^Barn door /;
 
 export function finishOf({ name, material }: Part): Finish {
   if (PAINTED.has(name)) return 'trim';
   if (NESTS.has(name)) return 'stained';
   if (DOORS.has(name)) return 'doors';
+  if (DOOR_FACE.test(name)) return 'doorFace';
   switch (material) {
     case 'T111-19/32':
       return 'siding';
@@ -59,6 +67,8 @@ export function finishOf({ name, material }: Part): Finish {
       return 'mesh';
     case 'VINYL':
       return 'vinyl';
+    case 'STEEL':
+      return 'hardware';
     case 'PAVER':
       return 'paver';
     default:
@@ -79,22 +89,48 @@ const PAINT: Record<Preset, Omit<Paint, 'doors'>> = {
 
 export const INK = '#2b2320';
 
-/** Doors match the siding unless someone picks their own colors. */
-export const paintFor = (color: Design['color']): Paint =>
-  typeof color === 'string' ? { ...PAINT[color], doors: PAINT[color].siding } : color;
+const CEDAR = '#c08a52';
 
-export const colorsFor = (color: Design['color']): Record<Finish, string> => ({
-  ...paintFor(color),
-  stained: paintFor(color).siding,
-  window: '#f3f4f2',
-  glass: '#bcd9e2',
-  lumber: '#dfbd8b',
-  treated: '#b5a06c',
-  plywood: '#cfa977',
-  metal: '#8b969b',
-  shingle: '#4d4a49',
-  pvc: '#e9e6dc',
-  mesh: '#8a9296',
-  vinyl: '#c9c2b4',
-  paver: '#a9a59d',
-});
+/** The Farmhouse has a wood door and a dark roof. Other doors match the siding. */
+const STYLE: Partial<Record<ModelId, { doors: string; roof: Partial<Record<Finish, string>> }>> = {
+  farmhouse: { doors: CEDAR, roof: { metal: '#454c52', shingle: '#4d4a49' } },
+};
+
+/** What each part is painted, unless someone picks their own colors. */
+export const paintFor = (color: Design['color'], model?: ModelId): Paint =>
+  typeof color === 'string'
+    ? { ...PAINT[color], doors: (model && STYLE[model]?.doors) ?? PAINT[color].siding }
+    : color;
+
+/** Mixes a color with white. */
+const lighter = (color: string, share: number) =>
+  `#${[1, 3, 5]
+    .map((i) => {
+      const v = parseInt(color.slice(i, i + 2), 16);
+      return Math.round(v + (255 - v) * share)
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+
+export function colorsFor(color: Design['color'], model: ModelId): Record<Finish, string> {
+  const paint = paintFor(color, model);
+  return {
+    ...paint,
+    doorFace: lighter(paint.doors, 0.25),
+    stained: paint.siding,
+    window: '#f3f4f2',
+    glass: '#bcd9e2',
+    lumber: '#dfbd8b',
+    treated: '#b5a06c',
+    plywood: '#cfa977',
+    metal: '#8b969b',
+    shingle: '#4d4a49',
+    pvc: '#e9e6dc',
+    mesh: '#8a9296',
+    vinyl: '#c9c2b4',
+    paver: '#a9a59d',
+    hardware: '#26282a',
+    ...STYLE[model]?.roof,
+  };
+}

@@ -59,7 +59,7 @@ test('changing coops keeps the choices that still fit', async ({ page }) => {
   await page.getByRole('radio', { name: 'Sage' }).check();
   await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
   await page.getByRole('radio', { name: /Attached to the coop/ }).check();
-  for (const name of ['Homestead', 'Breezeway', 'Bantam']) {
+  for (const name of ['Farmhouse', 'Homestead', 'Breezeway', 'Bantam']) {
     await changesPicture(page, () => page.getByRole('radio', { name: RegExp(name) }).check());
     await expect(page.getByRole('radio', { name: 'Sage' })).toBeChecked();
     await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeChecked();
@@ -101,6 +101,23 @@ test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
     '8 ft by 12 ft, attached to the coop',
   );
   await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Run panel upright');
+});
+
+test('the Farmhouse takes a run under its own roof', async ({ page }) => {
+  const errors = await openDesign(page, '?m=cottage&run=detached-192');
+  await changesPicture(page, () => page.getByRole('radio', { name: /Farmhouse/ }).check());
+  await expect(page).toHaveURL(/m=farmhouse.*s=gable.*run=attached-96/);
+  await expect(page.locator('.total')).toHaveText('About $2,240');
+  const lengths = page.getByRole('group', { name: 'Run length' }).getByRole('radio');
+  await expect(lengths).toHaveCount(3);
+  await changesPicture(page, () => page.getByRole('radio', { name: /^4 ft/ }).check());
+  await expect(page).toHaveURL(/run=attached-48/);
+  await expect(page.getByText('Snow can pile up on a wire mesh top.')).toBeHidden();
+  await page.getByRole('link', { name: 'Get the plan' }).click();
+  const summary = page.getByRole('region', { name: 'Summary' });
+  await expect(summary).toContainText('4 ft by 4 ft, under the same roof');
+  await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Barn door brace');
+  expect(errors).toEqual([]);
 });
 
 test('what does not apply stays visible with the reason', async ({ page }) => {

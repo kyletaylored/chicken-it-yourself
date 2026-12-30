@@ -27,9 +27,9 @@ export function legs(
 }
 
 /** 45° braces from the corner legs up to the deck frame, two on each side of the coop. */
-export function legBraces({ add }: Kit, W: number, D: number, legLength: number) {
+export function legBraces({ add }: Kit, W: number, D: number, legLength: number, length = 24) {
   const top = legLength - D2X4;
-  const reach = 24 * Math.SQRT1_2;
+  const reach = length * Math.SQRT1_2;
   const inner = reach - D2X4 * Math.SQRT2;
   const sides = [
     ['F', 'y', 0, W],
@@ -45,7 +45,7 @@ export function legBraces({ add }: Kit, W: number, D: number, legLength: number)
         'Leg brace',
         'base',
         'PT-2x4',
-        cut(24),
+        cut(length),
         prism(axis, from, from + LUMBER_T, [
           [at(0), top - reach],
           [at(reach), top],

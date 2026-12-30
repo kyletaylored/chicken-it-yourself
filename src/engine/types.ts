@@ -16,7 +16,8 @@ export interface Prism {
   holes?: readonly (readonly Point[])[];
 }
 
-export type LumberMaterial = 'SPF-2x4' | 'SPF-2x6' | 'PT-2x4' | 'PT-4x4' | 'PINE-1x4' | 'PINE-1x2';
+export type LumberMaterial =
+  'SPF-2x3' | 'SPF-2x4' | 'SPF-2x6' | 'PT-2x4' | 'PT-4x4' | 'PINE-1x4' | 'PINE-1x2';
 export type CutMaterial = LumberMaterial | 'T111-19/32';
 export type Material =
   | CutMaterial
@@ -29,6 +30,7 @@ export type Material =
   | 'VINYL'
   | 'WINDOW'
   | 'GLASS'
+  | 'STEEL'
   | 'PAVER';
 
 export type Layer = 'frame' | 'siding' | 'roof' | 'mesh' | 'floor' | 'fixture';
@@ -93,7 +95,12 @@ export interface CoopFacts {
   roofWidthIn: number;
   sidingSqFt: number;
   roostInches: number;
+  nestBoxes: number;
   hardwareClothFt: number;
+  /** Length down the slope of the roofing a nest lid takes, as wide as the coop's own panels. */
+  lidRoofIn?: number;
+  /** Screw-in anchors that tie the coop down. */
+  anchors?: number;
   /** Inside of the run, if there is one: left, right, front, back. */
   runInside?: readonly [number, number, number, number];
 }

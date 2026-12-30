@@ -1,5 +1,8 @@
 import type { Design, ModelId, RUN_LENGTHS } from '../design';
 
+type RunLength = (typeof RUN_LENGTHS)[number];
+type RoofShape = Design['roofShape'];
+
 export interface ModelInfo {
   id: ModelId;
   name: string;
@@ -8,10 +11,19 @@ export interface ModelInfo {
   size: readonly [number, number];
   maxWindows: number;
   maxNestBanks: number;
-  /** Length of the run to suggest, in inches. Absent if the model comes with its own run. */
-  addOnRun?: (typeof RUN_LENGTHS)[number];
-  /** Whether a gable roof is offered. It has to cover only the coop, not a built-in run. */
-  gable?: true;
+  /** Boxes in each nest bank. */
+  nestsPerBank: number;
+  /** Runs that can be added. Absent if the model comes with its own. */
+  addOnRun?: {
+    kinds: readonly ('attached' | 'detached')[];
+    /** In inches. */
+    lengths: readonly RunLength[];
+    /** Length to start with. */
+    suggested: RunLength;
+    /** The coop's own roof carries on over the run. */
+    roofed?: true;
+  };
+  roofShapes: readonly RoofShape[];
   defaults: Design;
 }
 
@@ -24,10 +36,39 @@ const base = {
   color: 'barn-red',
 } as const;
 
+const SLANT = ['slant'] as const;
+const BOTH = ['slant', 'gable'] as const;
+/** An 8 ft wide run with a mesh top. */
+const meshTopRun = (suggested: RunLength) => ({
+  kinds: ['attached', 'detached'] as const,
+  lengths: [96, 144, 192] as const,
+  suggested,
+});
+
 const windows = (count: number) => ({ type: 'slider', size: '18x23', count }) as const;
 
 /** PRD sections 7.1 and 7.4. */
 export const MODELS: Record<ModelId, ModelInfo> = {
+  farmhouse: {
+    id: 'farmhouse',
+    name: 'Farmhouse',
+    summary:
+      'A raised 4x6 coop with a steep roof and a barn door, with or without a matching run behind it.',
+    size: [6, 4],
+    maxWindows: 2,
+    maxNestBanks: 1,
+    nestsPerBank: 3,
+    addOnRun: { kinds: ['attached'], lengths: [48, 72, 96], suggested: 96, roofed: true },
+    roofShapes: ['gable'],
+    defaults: {
+      ...base,
+      model: 'farmhouse',
+      roofShape: 'gable',
+      windows: windows(2),
+      nestBanks: 1,
+      color: 'sage',
+    },
+  },
   bantam: {
     id: 'bantam',
     name: 'Bantam',
@@ -35,6 +76,8 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     size: [4, 8],
     maxWindows: 2,
     maxNestBanks: 1,
+    nestsPerBank: 2,
+    roofShapes: SLANT,
     defaults: { ...base, model: 'bantam', windows: windows(1), nestBanks: 1 },
   },
   cottage: {
@@ -44,8 +87,9 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     size: [4, 8],
     maxWindows: 4,
     maxNestBanks: 2,
-    addOnRun: 96,
-    gable: true,
+    nestsPerBank: 2,
+    addOnRun: meshTopRun(96),
+    roofShapes: BOTH,
     defaults: { ...base, model: 'cottage', windows: windows(2), nestBanks: 1 },
   },
   breezeway: {
@@ -55,6 +99,8 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     size: [8, 12],
     maxWindows: 4,
     maxNestBanks: 2,
+    nestsPerBank: 2,
+    roofShapes: SLANT,
     defaults: { ...base, model: 'breezeway', windows: windows(1), nestBanks: 1 },
   },
   homestead: {
@@ -64,8 +110,14 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     size: [8, 8],
     maxWindows: 6,
     maxNestBanks: 4,
-    addOnRun: 192,
-    gable: true,
+    nestsPerBank: 2,
+    addOnRun: meshTopRun(192),
+    roofShapes: BOTH,
     defaults: { ...base, model: 'homestead', windows: windows(2), nestBanks: 2 },
   },
 };
+
+export function allowsRun({ addOnRun }: ModelInfo, run: Design['run']): boolean {
+  if (run.kind === 'none') return true;
+  return !!addOnRun && addOnRun.kinds.includes(run.kind) && addOnRun.lengths.includes(run.length);
+}

@@ -68,7 +68,7 @@ export function takeoff(design: Design, options: TakeoffOptions = {}): Takeoff {
     };
   });
 
-  const flock = flockSize(design, built.facts);
+  const flock = flockSize(built.facts);
   return {
     layout: built,
     cuts: cutList(cuts),

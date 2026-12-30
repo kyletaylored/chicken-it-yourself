@@ -11,12 +11,25 @@ const quantities = (design: Design, changes: Partial<Design> = {}) =>
 
 const CONFIGURATIONS: [string, Design][] = [
   ...MODEL_IDS.map((id): [string, Design] => [MODELS[id].name, coop(id)]),
+  ...([48, 72, 96] as const).map((length): [string, Design] => [
+    `Farmhouse + matching 4x${length / 12} run`,
+    coop('farmhouse', { run: { kind: 'attached', length } }),
+  ]),
   ['Cottage, gable roof', coop('cottage', { roofShape: 'gable' })],
   ['Homestead, gable roof', coop('homestead', { roofShape: 'gable' })],
   ['Cottage + attached 8x8 run', coop('cottage', { run: { kind: 'attached', length: 96 } })],
   ['Cottage + detached 8x8 run', coop('cottage', { run: { kind: 'detached', length: 96 } })],
   ['Homestead + attached 8x16 run', coop('homestead', { run: { kind: 'attached', length: 192 } })],
 ];
+
+function matchesCutList(name: string, design: Design) {
+  const [, ...rows] = referenceTable(`${name} cut list`);
+  const expected = rows.map(([part, material, length, qty]) =>
+    [part, material, inches(length!), Number(qty)].join(' | '),
+  );
+  const actual = build(design).cuts.map((c) => [c.name, c.material, c.length, c.qty].join(' | '));
+  expect(actual.sort()).toEqual(expected.sort());
+}
 
 it('covers every configuration in REFERENCE-TAKEOFF.md', () => {
   const [, ...rows] = referenceTable('Totals by configuration');
@@ -64,16 +77,12 @@ describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (na
     }
   });
 
-  it('cut list (sections 4 to 7, 10 and 11)', () => {
-    const [, ...rows] = referenceTable(`${name} cut list`);
-    const expected = rows.map(([part, material, length, qty]) =>
-      [part, material, inches(length!), Number(qty)].join(' | '),
-    );
-    const actual = build(defaults).cuts.map((c) =>
-      [c.name, c.material, c.length, c.qty].join(' | '),
-    );
-    expect(actual.sort()).toEqual(expected.sort());
-  });
+  it('cut list (sections 4 to 7, 10, 11 and 14)', () => matchesCutList(name, defaults));
+});
+
+it('Farmhouse with a run matches section 15', () => {
+  const run = { kind: 'attached', length: 96 } as const;
+  matchesCutList('Farmhouse + matching 4x8 run', coop('farmhouse', { run }));
 });
 
 it('the attached 8x8 run adds the cuts in section 8', () => {

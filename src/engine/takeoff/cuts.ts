@@ -28,6 +28,7 @@ export interface Board {
 
 /** Stock lengths in inches, shortest first. */
 const STOCK: Record<CutMaterial, readonly { length: number; sku: Sku }[]> = {
+  'SPF-2x3': [{ length: 96, sku: 'SPF-2x3x8' }],
   'SPF-2x4': [
     { length: 96, sku: 'SPF-2x4x8' },
     { length: 120, sku: 'SPF-2x4x10' },

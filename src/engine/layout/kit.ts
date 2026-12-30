@@ -78,6 +78,19 @@ export const wallRun = (w: Wall, u0: number, u1: number, outline: readonly Point
 export const cut = (length: number): Source => ({ kind: 'cut', length });
 export const ITEM: Source = { kind: 'item' };
 
+/** Black strap hinges, latches and handles, drawn as flat plates on the face of a wall or door. */
+export function hardware(
+  { add }: Kit,
+  w: Wall,
+  tag: string,
+  name: string,
+  assembly: Assembly,
+  shape: { u: readonly [number, number]; z: readonly [number, number]; v: number },
+) {
+  const plate = wallBox(w, shape.u, [shape.v, shape.v + 0.2], shape.z);
+  add(tag, name, assembly, 'STEEL', ITEM, plate, 'fixture', { solid: false });
+}
+
 export type Add = (
   id: string,
   name: string,

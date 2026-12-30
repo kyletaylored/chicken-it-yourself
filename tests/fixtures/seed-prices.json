@@ -1,4 +1,5 @@
 {
+  "SPF-2x3x8": 3.6,
   "SPF-2x4x8": 4.4,
   "SPF-2x4x10": 6.75,
   "SPF-2x6x8": 7.5,
@@ -35,5 +36,6 @@
   "POPKIT": 15,
   "CAULK": 7,
   "STAIN-GAL": 38,
-  "PAVER": 3
+  "PAVER": 3,
+  "ANCHOR": 9
 }

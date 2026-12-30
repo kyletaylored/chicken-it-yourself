@@ -17,6 +17,7 @@ export function areaAndCountItems(
   const count = (match: (p: Part) => boolean) => parts.filter(match).length;
 
   const { roofLengthIn, roofWidthIn, coopFloorSqFt } = facts;
+  const { lidRoofIn = 0 } = facts;
   const roofArea = (roofLengthIn * roofWidthIn) / 144;
   const sheathed =
     design.roof === 'shingle' || (design.roof === 'metal' && design.model !== 'breezeway');
@@ -25,7 +26,9 @@ export function areaAndCountItems(
     'PAVER',
     count((p) => p.material === 'PAVER'),
   );
-  buy('PLY-23/32', coopFloorSqFt / 32);
+  buy('ANCHOR', facts.anchors ?? 0);
+  // Stores sell half sheets too.
+  buy('PLY-23/32', Math.ceil(coopFloorSqFt / 16) / 2);
   if (design.floor === 'vinyl') {
     buy('VINYL-SF', Math.ceil(coopFloorSqFt * 1.25));
     buy('VINYL-ADH', 1);
@@ -41,11 +44,12 @@ export function areaAndCountItems(
   if (design.roof === 'shingle') {
     // The ridge takes a foot-wide strip of cut-up shingles.
     const ridge = gable ? roofWidthIn / 12 : 0;
-    buy('SHINGLE-BDL', Math.ceil((roofArea * 1.15 + ridge) / 33.3));
+    const lid = (lidRoofIn * 52) / 144;
+    buy('SHINGLE-BDL', Math.ceil((roofArea * 1.15 + ridge + lid) / 33.3));
     buy('ROOF-FAST', 1);
   } else {
     // Every length down the slope divides a 10 ft panel evenly.
-    const panelFeet = (Math.ceil(roofWidthIn / 24) * roofLengthIn) / 12;
+    const panelFeet = (Math.ceil(roofWidthIn / 24) * roofLengthIn + lidRoofIn) / 12;
     buy(design.roof === 'metal' ? 'METAL-26x10' : 'PVC-26x10', Math.ceil(panelFeet / 10));
     if (gable) {
       buy('RIDGECAP-10', Math.ceil(roofWidthIn / 120));
@@ -58,18 +62,19 @@ export function areaAndCountItems(
 
   const { count: windows, type, size } = design.windows;
   const named = (name: string) => count((p) => p.name === name);
-  const [doors, walkIn, gates] = [named('Access door'), named('Walk-in door'), named('Gate post')];
+  const [doors, walkIn, gates] = [named('Access door'), named('Walk-in door'), named('Gate mesh')];
   if (type === 'slider') buy(`WIN-${size}`, windows);
   const shutters = type === 'shutter' ? windows : 0;
-  // Breezeway's gate is 6 ft tall, so like the walk-in door it hangs on two pairs.
-  const gatePairs = design.model === 'breezeway' ? 2 * gates : gates;
+  // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
+  const tallGate = design.model === 'breezeway' || design.model === 'farmhouse';
+  const gatePairs = tallGate ? 2 * gates : gates;
   buy('HINGE-PR', doors + 2 * walkIn + gatePairs + design.nestBanks + shutters);
   buy('LATCH', 2 * (doors + walkIn + gates + design.nestBanks) + shutters);
   buy('POPKIT', 1);
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
-  buy('SCREW-3', design.model === 'bantam' || design.model === 'cottage' ? 1 : 2);
+  buy('SCREW-3', design.model === 'breezeway' || design.model === 'homestead' ? 2 : 1);
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);
   buy('CAULK', 2);

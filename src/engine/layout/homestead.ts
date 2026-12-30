@@ -106,7 +106,7 @@ export function layoutHomestead(design: Design): Layout {
     height: frame.front,
     floor: FLOOR,
     studs: STUDS_X,
-    ...(gable ? {} : { skip: 3 }),
+    ...(gable ? {} : { skip: [3] }),
   });
   const backWall = { length: W, height: frame.back, floor: FLOOR, studs: STUDS_X };
   longWall(coop, back, { name: names.back, ...backWall });
@@ -261,6 +261,7 @@ export function layoutHomestead(design: Design): Layout {
       ...roofSize(W, D),
       sidingSqFt: ridge === undefined ? 216 : 232,
       roostInches: 2 * roostLength,
+      nestBoxes: 2 * design.nestBanks,
       hardwareClothFt: meshFt,
       ...(runInside ? { runInside } : {}),
     },

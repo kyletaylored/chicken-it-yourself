@@ -11,6 +11,7 @@ const full = [
   cottage({ nestBanks: 2, windows: { type: 'slider', size: '18x23', count: 4 } }),
   cottage({ roof: 'pvc', windows: { type: 'shutter', size: '12x18', count: 4 } }),
   cottage({ roof: 'shingle' }),
+  coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
   coop('bantam'),
   coop('breezeway', { nestBanks: 2 }),
   coop('homestead', { nestBanks: 4, run: { kind: 'attached', length: 144 } }),
@@ -75,6 +76,7 @@ describe('views', () => {
   it('Inside opens up every coop and run', () => {
     for (const d of [
       coop('homestead', { run: { kind: 'attached', length: 96 } }),
+      coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
       coop('bantam'),
     ]) {
       const hidden = layout(d).parts.filter((p) => !isVisible(p, new Set(), 'inside'));

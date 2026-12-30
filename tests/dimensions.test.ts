@@ -24,6 +24,7 @@ describe('sizes on drawings', () => {
   ])('writes %s in as %s', (inches, text) => expect(formatFeet(inches)).toBe(text));
 
   it.each([
+    ['farmhouse', [[48]], [[72]]],
     ['bantam', [[48, 48], [97.34375]], [[48]]],
     ['cottage', [[96]], [[48]]],
     ['breezeway', [[144]], [[96]]],

@@ -149,7 +149,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
     height: frame.front,
     floor: FLOOR,
     studs: shape.studs,
-    ...(pair ? { skip: 2 } : {}),
+    ...(pair ? { skip: [2] } : {}),
   });
   longWall(kit, back, { length: W, height: frame.back, floor: FLOOR, studs: shape.studs });
   for (const side of ['L', 'R'] as const)
@@ -204,7 +204,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
 
   const roostLength = W - 7;
   roost(kit, 'ROOST', box(D2X4, W - D2X4, 17.5, 21, FLOOR + 24, FLOOR + 25.5), roostLength);
-  ramp(kit, popBay, W + OUT, FLOOR, shape.rampLength);
+  ramp(kit, right, popBay, FLOOR, shape.rampLength);
   roof(kit, { ...design, W: shape.roofW, D, top: TOP, rafters: shape.rafters });
 
   const coopSqFt = (W * D) / 144;
@@ -249,6 +249,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
       // Three sheets, or four when the sides are too tall to share one. Bantam uses two.
       sidingSqFt: W === 48 ? 64 : ridge === undefined ? 96 : 128,
       roostInches: roostLength,
+      nestBoxes: 2 * design.nestBanks,
       hardwareClothFt: meshFt,
       ...(runInside ? { runInside } : {}),
     },

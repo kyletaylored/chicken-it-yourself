@@ -81,6 +81,16 @@ const EXPLODE: Record<Assembly, Vec3> = {
 };
 
 const EXPLODE_BY_MODEL: Partial<Record<ModelId, Partial<Record<Assembly, Vec3>>>> = {
+  // Its run is behind it, and the apron goes around both.
+  farmhouse: {
+    ramp: [0, 56, 0],
+    run: [0, 90, 0],
+    apron: [0, 0, 0],
+    'run-left': [-40, 90, 0],
+    'run-right': [40, 90, 0],
+    'run-back': [0, 126, 0],
+    gate: [0, 154, 0],
+  },
   // Its apron goes around the coop as well.
   bantam: { apron: [0, 0, 0] },
   // Its outer walls stand on the ground, and the coop comes apart inside them.

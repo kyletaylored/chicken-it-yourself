@@ -76,20 +76,22 @@ export function wallShell(
 interface LongWall {
   /** Default: after the way the wall faces. */
   name?: string;
+  /** Start of its part ids. Default: the name. */
+  tag?: string;
   length: number;
   /** Framed height, plates included. */
   height: number;
   floor: number;
   studs: readonly number[];
-  /** Studs left out for a door, by index. */
-  skip?: number;
+  /** Studs left out for an opening, by index. */
+  skip?: readonly number[];
 }
 
 /** A front or back wall: two plates and studs between them. */
 export function longWall({ add }: Kit, w: Wall, spec: LongWall) {
-  const { length, height, floor, studs, skip } = spec;
+  const { length, height, floor, studs, skip = [] } = spec;
   const { name = w.faces === 'front' ? 'Front' : 'Back' } = spec;
-  const tag = name.toUpperCase();
+  const { tag = name.toUpperCase() } = spec;
   const thick = [-D2X4, 0] as const;
   for (const [i, z] of [0, height - LUMBER_T].entries())
     add(
@@ -102,7 +104,7 @@ export function longWall({ add }: Kit, w: Wall, spec: LongWall) {
       'frame',
     );
   studs.forEach((u, i) => {
-    if (i === skip) return;
+    if (skip.includes(i)) return;
     add(
       `${tag}-STUD-${i + 1}`,
       `${name} stud`,

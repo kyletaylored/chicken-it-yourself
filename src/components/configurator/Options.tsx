@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import { costOfChange, MODELS, type Design, type TakeoffOptions } from '../../engine';
-import type { ModelInfo } from '../../engine/catalog/models';
+import { allowsRun, type ModelInfo } from '../../engine/catalog/models';
 import {
   COLORS,
   FLOORS,
   ROOF_SHAPES,
   ROOFS,
-  RUN_LENGTHS,
   WINDOW_SIZES,
   WINDOW_TYPES,
 } from '../../engine/design';
@@ -20,6 +19,7 @@ import {
   SHAPE_NAMES,
   WINDOW_NAMES,
   windowSize,
+  shortFirst,
 } from '../text';
 
 interface Choice<T> {
@@ -94,15 +94,24 @@ const switchTo = (
 ): Design => ({
   ...to.defaults,
   roof,
-  roofShape: to.gable ? roofShape : 'slant',
+  roofShape: to.roofShapes.includes(roofShape) ? roofShape : to.defaults.roofShape,
   floor,
   color,
   windows: { ...windows, count: windows.count && to.defaults.windows.count },
-  run: to.addOnRun ? run : { kind: 'none' },
+  run: nearestRun(run, to),
 });
 
-function shapeHelp({ roofShape }: Design, { gable, name }: ModelInfo): string {
-  if (!gable) return `The ${name}'s roof also covers its run, so it only comes slanted.`;
+/** The same run if the other coop can have it, or else the one it comes with. */
+function nearestRun(run: Design['run'], to: ModelInfo): Design['run'] {
+  if (allowsRun(to, run)) return run;
+  if (!to.addOnRun) return { kind: 'none' };
+  return { kind: 'attached', length: to.addOnRun.suggested };
+}
+
+function shapeHelp({ roofShape }: Design, { roofShapes, name }: ModelInfo): string {
+  if (!roofShapes.includes('slant')) return 'Rain runs off both sides, away from the door.';
+  if (!roofShapes.includes('gable'))
+    return `The ${name}'s roof also covers its run, so it only comes slanted.`;
   return roofShape === 'gable'
     ? 'Rain runs off the front and back, so expect drips by the doors.'
     : 'Rain runs off the back, away from the doors.';
@@ -118,7 +127,7 @@ export default function Options({ design, prices, onChange }: Props) {
   });
   const shared = { cost, onChange: apply };
   const own = typeof design.color !== 'string';
-  const paint = paintFor(design.color);
+  const paint = paintFor(design.color, design.model);
 
   return (
     <>
@@ -129,7 +138,7 @@ export default function Options({ design, prices, onChange }: Props) {
         value={design.model}
         choices={Object.values(MODELS).map((m) => ({
           value: m.id,
-          name: `${m.name}, ${m.size.join('x')} ft`,
+          name: `${m.name}, ${shortFirst(m.id).join('x')} ft`,
           change: switchTo(design, m),
         }))}
         help={model.summary}
@@ -143,11 +152,14 @@ export default function Options({ design, prices, onChange }: Props) {
           model.addOnRun
             ? [
                 { value: 'none', name: 'No run', change: { run: { kind: 'none' } } },
-                ...(['attached', 'detached'] as const).map((kind) => ({
+                ...model.addOnRun.kinds.map((kind) => ({
                   value: kind,
                   name: kind === 'attached' ? 'Attached to the coop' : 'Standing on its own',
                   change: {
-                    run: { kind, length: run.kind === 'none' ? model.addOnRun! : run.length },
+                    run: {
+                      kind,
+                      length: run.kind === 'none' ? model.addOnRun!.suggested : run.length,
+                    },
                   },
                 })),
               ]
@@ -161,12 +173,16 @@ export default function Options({ design, prices, onChange }: Props) {
           title="Run length"
           inline
           value={run.length}
-          choices={RUN_LENGTHS.map((length) => ({
+          choices={model.addOnRun!.lengths.map((length) => ({
             value: length,
             name: `${length / 12} ft`,
             change: { run: { kind: run.kind, length } },
           }))}
-          help="Every run is 8 ft wide and 6 ft tall, with a wire mesh top."
+          help={
+            model.addOnRun!.roofed
+              ? "The run is 4 ft wide, under the coop's own roof. Hens can use the space below the coop too."
+              : 'Every run is 8 ft wide and 6 ft tall, with a wire mesh top.'
+          }
         />
       )}
       <Group
@@ -177,7 +193,7 @@ export default function Options({ design, prices, onChange }: Props) {
         choices={ROOF_SHAPES.map((roofShape) => ({
           value: roofShape,
           name: SHAPE_NAMES[roofShape],
-          ...(roofShape === 'slant' || model.gable ? { change: { roofShape } } : {}),
+          ...(model.roofShapes.includes(roofShape) ? { change: { roofShape } } : {}),
         }))}
         help={shapeHelp(design, model)}
       />
@@ -235,7 +251,7 @@ export default function Options({ design, prices, onChange }: Props) {
         value={design.nestBanks}
         choices={upTo(1, model.maxNestBanks).map((nestBanks) => ({
           value: nestBanks,
-          name: plural(nestBanks * 2, 'box', 'boxes'),
+          name: plural(nestBanks * model.nestsPerBank, 'box', 'boxes'),
           change: { nestBanks },
         }))}
         help="One box suits up to 4 hens."
@@ -311,7 +327,9 @@ function Savings({
   const { windows, run } = design;
   const ideas: { name: string; change: Partial<Design> }[] = [
     ...ROOFS.map((roof) => ({ name: `${ROOF_NAMES[roof]} roof`, change: { roof } })),
-    { name: 'Slanted roof', change: { roofShape: 'slant' } },
+    ...(MODELS[design.model].roofShapes.includes('slant')
+      ? [{ name: 'Slanted roof', change: { roofShape: 'slant' as const } }]
+      : []),
     { name: 'Bare plywood floor', change: { floor: 'bare' } },
     { name: 'Two nest boxes', change: { nestBanks: 1 } },
     ...(run.kind === 'none'

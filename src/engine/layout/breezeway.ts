@@ -5,7 +5,6 @@ import {
   D2X4,
   LEG_LENGTH,
   LUMBER_T,
-  OUT,
   RAISED_FLOOR,
   RISE,
   SIDING_LAP,
@@ -124,7 +123,7 @@ export function layoutBreezeway(design: Design): Layout {
   const roostLength = D - 7;
   const bar = wallBox(partition, y, [-28, D2X4 - 28], [FLOOR + 24, FLOOR + 25.5]);
   roost(kit, 'ROOST', bar, roostLength);
-  ramp(kit, PARTITION[3]!, COOP + OUT, FLOOR, 60);
+  ramp(kit, partition, PARTITION[3]!, FLOOR, 60);
   const open = design.roof !== 'shingle';
   roof(kit, { ...design, W, D, top: TOP, rafters: RAFTERS, open });
 
@@ -141,6 +140,7 @@ export function layoutBreezeway(design: Design): Layout {
       sidingSqFt: 150,
       runInside: [COOP + SIDING_T, W - D2X4, D2X4, D - D2X4],
       roostInches: roostLength,
+      nestBoxes: 2 * design.nestBanks,
       // Two front and two back panels, the far end, four panels under the coop, and the apron.
       hardwareClothFt:
         (2 * 94.5 + 2 * 71.375 + 92 + 80 + 4 * FLOOR) / 12 +

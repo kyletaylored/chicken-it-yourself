@@ -38,8 +38,8 @@ export default function Plan({ children }: { children?: ReactNode }) {
     document.title = document.title.replace(/^\w+/, name);
   }, [name]);
   const link = pageFor('design', design);
-  // A run hides the coop from the right.
-  const side = addOnRun && design.run.kind === 'none' ? 'right' : 'left';
+  // A run hides the coop from the right, unless it is behind the coop.
+  const side = addOnRun && (addOnRun.roofed || design.run.kind === 'none') ? 'right' : 'left';
   // Columns as wide as each drawing, so both are at the same scale.
   const columns = (['front', side] as const)
     .map((view) => `${elevation(plan.layout.parts, view).viewBox.split(' ')[2]}fr`)
@@ -54,7 +54,7 @@ export default function Plan({ children }: { children?: ReactNode }) {
     ['Roof', describeRoof(design)],
     ['Floor', FLOOR_NAMES[design.floor]],
     ['Windows', describeWindows(design.windows)],
-    ['Nest boxes', String(design.nestBanks * 2)],
+    ['Nest boxes', String(plan.layout.facts.nestBoxes)],
     ['Color', describeColor(design.color)],
     ['Materials', `About ${roughly(estimate(plan.subtotal, options.taxRate))}, a rough estimate`],
     ['To cut', cutSummary(plan)],

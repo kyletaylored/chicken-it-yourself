@@ -7,6 +7,7 @@ export const COS = 12 / Math.sqrt(153);
 export const SIN = 3 / Math.sqrt(153);
 
 export const LUMBER_T = 1.5;
+export const D2X3 = 2.5;
 export const D2X4 = 3.5;
 export const D2X6 = 5.5;
 export const TRIM_T = 0.75;

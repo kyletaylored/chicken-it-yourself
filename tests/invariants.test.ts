@@ -87,7 +87,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([72, 480, 240, 1344, 24]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([72, 72, 480, 240, 1344, 27]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -256,7 +256,7 @@ describe('framing', () => {
   });
 
   it('covers the floor frame with siding', () => {
-    for (const model of ['bantam', 'cottage', 'homestead'] as const) {
+    for (const model of ['farmhouse', 'bantam', 'cottage', 'homestead'] as const) {
       const { parts } = layout(coop(model));
       const low = (name: RegExp) =>
         parts.filter((p) => name.test(p.name)).map((p) => bounds(p.shape).min[2]);
@@ -284,9 +284,70 @@ describe('Cottage geometry', () => {
   });
 });
 
+describe('Farmhouse geometry', () => {
+  const run = { kind: 'attached', length: 96 } as const;
+  const { parts, facts } = layout(coop('farmhouse', { run }));
+  const named = (name: string) =>
+    parts.filter((p) => p.name === name).map((p) => ({ ...p, b: bounds(p.shape) }));
+  const area = (name: string, i: 0 | 1, j: 1 | 2) =>
+    named(name).reduce((sum, { b }) => sum + (b.max[i] - b.min[i]) * (b.max[j] - b.min[j]), 0);
+
+  it('gets the back of both sides out of one sheet', () => {
+    const halves = named('Side siding, half width');
+    expect(halves).toHaveLength(2);
+    const wide = halves.reduce((sum, { b }) => sum + b.max[1] - b.min[1], 0);
+    expect(wide + KERF).toBeCloseTo(48, 6);
+  });
+
+  it('gets both ends of the nest box out of one piece', () => {
+    const wide = named('Nest box end').reduce((sum, { b }) => sum + b.max[0] - b.min[0], 0);
+    expect(wide + KERF).toBeLessThan(48);
+  });
+
+  it('leaves at least 10% of the floor area open at the eaves', () => {
+    const { parts: alone } = layout(coop('farmhouse'));
+    const open = alone
+      .filter((p) => p.name === 'Eave vent mesh')
+      .map((p) => bounds(p.shape))
+      .reduce((sum, b) => sum + (b.max[1] - b.min[1]) * (b.max[2] - b.min[2]), 0);
+    expect(open / 144 / facts.coopFloorSqFt).toBeGreaterThan(0.1);
+  });
+
+  it('keeps the doorway clear above the curb', () => {
+    const [door] = named('Access door');
+    const wall = parts.filter((p) => p.assembly === 'wall-front' && p.layer === 'frame');
+    const { min, max } = door!.b;
+    const inTheWay = wall.filter((p) => {
+      const b = bounds(p.shape);
+      return b.min[0] < 24 && b.max[0] > 24 && b.max[2] > min[2] + 1 && b.min[2] < max[2] - 1;
+    });
+    expect(inTheWay.map((p) => p.id)).toEqual([]);
+  });
+
+  it('lets the nest lid open flat against the wall between the corner boards', () => {
+    const [lid] = named('Nest lid');
+    const corners = named('Corner trim').filter((p) => p.assembly === 'trim-right');
+    for (const { b } of corners)
+      expect(b.max[1] < lid!.b.min[1] || b.min[1] > lid!.b.max[1]).toBe(true);
+  });
+
+  it('joins the ridge board over a post', () => {
+    const [front, back] = named('Ridge board');
+    expect(front!.b.max[1]).toBe(back!.b.min[1]);
+    const posts = named('Ridge post').map(({ b }) => b);
+    expect(posts.some((b) => b.min[1] < back!.b.min[1] && back!.b.min[1] < b.max[1])).toBe(true);
+  });
+
+  it('counts the space under the coop as run', () => {
+    expect(facts).toMatchObject({ runSqFt: 56, footprintSqFt: 56, coopFloorSqFt: 24 });
+    expect(area('Deck plywood', 0, 1) / 144).toBe(24);
+  });
+});
+
 describe('attached runs', () => {
   it('fit under the edge of the roof', () => {
-    for (const d of allRuns().filter((r) => r.run.kind === 'attached')) {
+    const beside = (d: Design) => d.run.kind === 'attached' && !MODELS[d.model].addOnRun?.roofed;
+    for (const d of allRuns().filter(beside)) {
       const { parts } = layout(d);
       const top = Math.max(
         ...parts.filter((p) => p.name.startsWith('Run panel')).map((p) => bounds(p.shape).max[2]),
@@ -322,7 +383,7 @@ describe('sizes', () => {
     const tall = MODEL_IDS.map((id) =>
       feetAndInches(takeoff(coop(id), { prices: SEED_PRICES }).overallHeightIn),
     );
-    expect(tall).toEqual(['7 ft 6 in', '7 ft 6 in', '8 ft 10 in', '9 ft 0 in']);
+    expect(tall).toEqual(['8 ft 0 in', '7 ft 6 in', '7 ft 6 in', '8 ft 10 in', '9 ft 0 in']);
   });
 });
 
@@ -331,6 +392,10 @@ it('refuses designs that cannot be built', () => {
   const windows = { type: 'slider', size: '18x23', count: 3 } as const;
   for (const design of [
     coop('bantam', { run }),
+    coop('farmhouse', { roofShape: 'slant' }),
+    coop('farmhouse', { run: { kind: 'detached', length: 96 } }),
+    coop('farmhouse', { run: { kind: 'attached', length: 144 } }),
+    cottage({ run: { kind: 'attached', length: 48 } }),
     coop('breezeway', { run }),
     coop('bantam', { windows }),
     cottage({ nestBanks: 3 }),

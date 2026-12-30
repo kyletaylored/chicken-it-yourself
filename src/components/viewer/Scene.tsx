@@ -219,7 +219,7 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
     [solids],
   );
 
-  const colors = colorsFor(color);
+  const colors = colorsFor(color, model);
   const textures = useTextures();
   const click = (event: ThreeEvent<MouseEvent>, part: Part) => {
     if (event.delta > CLICK_SLOP) return;

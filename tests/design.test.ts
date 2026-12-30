@@ -99,9 +99,12 @@ describe('flock and messages', () => {
 describe('flock size with a run', () => {
   const plan = (design: Design, birds?: number) =>
     takeoff(design, { prices: SEED_PRICES, ...(birds ? { birds } : {}) });
-  const attached = (length: 96 | 192) => ({ run: { kind: 'attached', length } }) as const;
+  const attached = (length: 48 | 96 | 192) => ({ run: { kind: 'attached', length } }) as const;
 
   it.each([
+    ['farmhouse', {}, { roomy: 4, max: 6 }],
+    ['farmhouse', attached(48), { roomy: 4, max: 5 }],
+    ['farmhouse', attached(96), { roomy: 4, max: 6 }],
     ['bantam', {}, { roomy: 3, max: 4 }],
     ['cottage', attached(96), { roomy: 6, max: 8 }],
     ['breezeway', {}, { roomy: 6, max: 8 }],
@@ -127,6 +130,7 @@ describe('flock size with a run', () => {
       'check-local-rules',
     ]);
     expect(codes(coop('cottage', attached(96)))).not.toContain('permit-footprint');
+    expect(codes(coop('farmhouse', attached(96)))).toEqual(['check-local-rules']);
     expect(codes(coop('breezeway', { roof: 'pvc' }))).toEqual(['check-local-rules']);
   });
 });

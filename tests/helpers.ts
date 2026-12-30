@@ -3,9 +3,7 @@ import type { Prices } from '../src/engine/catalog/prices';
 import {
   FLOORS,
   MODEL_IDS,
-  ROOF_SHAPES,
   ROOFS,
-  RUN_LENGTHS,
   WINDOW_SIZES,
   WINDOW_TYPES,
   type Design,
@@ -54,8 +52,8 @@ export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => (
 /** Every design of a model that the catalog allows, ignoring color and add-on runs. */
 export function allDesigns(model: ModelId): Design[] {
   const designs: Design[] = [];
-  const { maxWindows, maxNestBanks, gable } = MODELS[model];
-  for (const roofShape of gable ? ROOF_SHAPES : (['slant'] as const))
+  const { maxWindows, maxNestBanks, roofShapes } = MODELS[model];
+  for (const roofShape of roofShapes)
     for (const roof of ROOFS)
       for (const floor of FLOORS)
         for (let nestBanks = 1; nestBanks <= maxNestBanks; nestBanks++)
@@ -75,15 +73,18 @@ export function allDesigns(model: ModelId): Design[] {
 }
 export const allCottages = () => allDesigns('cottage');
 
-export const RUNS: Design['run'][] = RUN_LENGTHS.flatMap((length) => [
-  { kind: 'attached' as const, length },
-  { kind: 'detached' as const, length },
-]);
+/** Every add-on run a model can have. */
+export const runsFor = (model: ModelId): Design['run'][] => {
+  const { kinds = [], lengths = [] } = MODELS[model].addOnRun ?? {};
+  return lengths.flatMap((length) => kinds.map((kind) => ({ kind, length })));
+};
 
 /** Coops with every roof shape and add-on run they can have. */
 export const allRuns = (): Design[] =>
-  MODEL_IDS.filter((m) => MODELS[m].addOnRun).flatMap((m) =>
-    ROOF_SHAPES.flatMap((roofShape) => RUNS.map((run) => coop(m, { roofShape, run }))),
+  MODEL_IDS.flatMap((m) =>
+    MODELS[m].roofShapes.flatMap((roofShape) =>
+      runsFor(m).map((run) => coop(m, { roofShape, run })),
+    ),
   );
 
 export const label = ({ model, roof, roofShape, floor, nestBanks, windows, run }: Design) =>

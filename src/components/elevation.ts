@@ -32,8 +32,8 @@ export function elevation(parts: readonly Part[], view: View) {
     const volume = polygonArea(p.shape.profile) * (p.shape.to - p.shape.from);
     const sloped = p.shape.axis !== facingAxis && volume < box * 0.99;
     const edge = nearIsLow ? lo : hi;
-    // Roofing goes over the framing it lies on.
-    const over = sloped && p.layer === 'roof' ? 0.5 : 0;
+    // Roof plywood goes over the framing it lies on, and roofing over the plywood.
+    const over = sloped && p.layer === 'roof' ? (p.solid ? 0.5 : 1) : 0;
     const place = sloped && !fallsToward(p.shape.profile, edge) ? (lo + hi) / 2 : edge;
     return (nearIsLow ? -1 : 1) * place + over;
   };

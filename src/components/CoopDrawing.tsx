@@ -15,7 +15,7 @@ interface Props {
 /** Flat drawing of a coop. Needs no JavaScript, so it also stands in when 3D is unavailable. */
 export default function CoopDrawing({ layout, view, label, viewBox, children }: Props) {
   const { outlines, viewBox: whole } = elevation(layout.parts, view);
-  const colors = colorsFor(layout.design.color);
+  const colors = colorsFor(layout.design.color, layout.design.model);
   return (
     <svg
       viewBox={viewBox ?? whole}

@@ -70,15 +70,19 @@ const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);
 export const describeRoof = ({ roof, roofShape }: Design) =>
   `${SHAPE_NAMES[roofShape]}, ${lowerFirst(ROOF_NAMES[roof])}`;
 
+/** Footprint in feet, short side first. */
+export const shortFirst = (model: Design['model']) => [...MODELS[model].size].sort((a, b) => a - b);
+
 export const sizeText = ({ model, run }: Design): string => {
-  const [deep, wide] = MODELS[model].size;
-  const coop = `${deep} ft by ${wide} ft`;
+  const coop = `${shortFirst(model).join(' ft by ')} ft`;
   return run.kind === 'none' ? coop : `${coop}, plus the run`;
 };
 
 export function describeRun({ model, run }: Design): string {
-  if (!MODELS[model].addOnRun) return 'Built in';
+  const { addOnRun, size } = MODELS[model];
+  if (!addOnRun) return 'Built in';
   if (run.kind === 'none') return 'None';
+  if (addOnRun.roofed) return `${size[1]} ft by ${run.length / 12} ft, under the same roof`;
   const place = run.kind === 'attached' ? 'attached to the coop' : 'standing on its own';
   return `8 ft by ${run.length / 12} ft, ${place}`;
 }
