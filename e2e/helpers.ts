@@ -17,6 +17,12 @@ export async function openDesign(page: Page, query = '') {
   return errors;
 }
 
+/** Opens the plan and waits until its buttons and fields work. */
+export async function openPlan(page: Page, query = '') {
+  await page.goto(`plan/${query}`);
+  await expect(page.getByText(/This design: http/)).toBeAttached();
+}
+
 /** Runs an action and checks that the 3D picture changes because of it. */
 export async function changesPicture(page: Page, action: () => Promise<unknown>) {
   const before = await canvas(page).screenshot();

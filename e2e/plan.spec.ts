@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { noOverflow, watchErrors } from './helpers';
+import { noOverflow, openPlan, watchErrors } from './helpers';
 
 // An address from before roof shapes were added, which still has to work.
 const CUSTOM = '?v=1&m=cottage&r=pvc&f=bare&w=shutter-18x23-4&n=2&run=none&c=slate-blue';
@@ -31,7 +31,7 @@ test('fits the biggest plan on a phone', async ({ page }) => {
 });
 
 test('remembers the builder’s prices, and resets them', async ({ page }) => {
-  await page.goto('plan/');
+  await openPlan(page);
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   const total = shopping.locator('.grand td');
   await expect(total).toHaveText('$1,307.94');
@@ -46,13 +46,13 @@ test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await expect(total).toHaveText('$1,417.04');
   await page.goto('design/');
   await expect(page.locator('.total')).toHaveText('About $1,420');
-  await page.goto('plan/');
+  await openPlan(page);
   await page.getByRole('button', { name: 'Reset my prices' }).click();
   await expect(total).toHaveText('$1,307.94');
 });
 
 test('emptying a price brings ours back', async ({ page }) => {
-  await page.goto('plan/');
+  await openPlan(page);
   const price = page.getByLabel('Price of 2x4x8 stud');
   await price.fill('9.5');
   await price.fill('');
@@ -61,7 +61,7 @@ test('emptying a price brings ours back', async ({ page }) => {
 });
 
 test('downloads the shopping list', async ({ page }) => {
-  await page.goto('plan/');
+  await openPlan(page);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /spreadsheet/ }).click();
   const file = await download;
