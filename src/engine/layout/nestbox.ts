@@ -1,7 +1,7 @@
 import type { Design } from '../design';
 import { D2X3, D2X4, LUMBER_T, OUT, PLY_T, SIDING_T, TRIM_1X2, TRIM_T } from '../constants';
 import type { Assembly, Point } from '../types';
-import { cut, hardware, ITEM, lidSeal, wallBox, wallRun, type Kit, type Wall } from './kit';
+import { cut, hardware, ITEM, lidSeal, lifts, wallBox, wallRun, type Kit, type Wall } from './kit';
 
 /** One long box with a lid, hung on the outside of a wall and finished like it. */
 export interface NestBox {
@@ -162,6 +162,7 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   add('NEST-HINGE-BOARD', 'Nest hinge board', assembly, 'PINE-1x4', cut(e1 - e0), board, 'siding');
   const over = { z: under(V0) + (PLY_T + 0.3) / COS, drop: DROP };
   lidSeal(kit, w, 'NEST-LID-SEAL', assembly, [e0, e1], over);
+  lifts(kit, w, { id: 'nest-lid', name: 'Nest box lid', parts: /^NEST-LID(-ROOF-\d)?$/ }, hinge);
 
   const trim = (tag: string, length: number, u: readonly [number, number], z0: number) =>
     add(

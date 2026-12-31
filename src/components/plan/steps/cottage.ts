@@ -11,6 +11,12 @@ import {
   ROOF_BOARDS,
   type Draft,
   type Steps,
+  chickenDoor,
+  DIG,
+  DOOR_BEDDING,
+  DOOR_NEEDS,
+  HINGE_BLOCKS,
+  TIGHTEN,
 } from './shared';
 
 const inches = formatInches;
@@ -340,7 +346,7 @@ export function nestStep({ parts }: Layout): Draft[] {
         `Screw ${one ? 'the' : 'each'} shelf frame together: two rails with an arm between them at each end. Screw it to the wall with its top 1/2 in below the opening, and fit a brace under each end.`,
         'Screw the floor to the frame. Add the back board and the three side boards, fastened to the floor and the wall.',
         `Screw the ${split ? 'lips across the inside of the openings' : 'lip across the inside of the opening'} to hold the bedding.`,
-        `Paint ${one ? 'the' : 'each'} lid on both sides and every edge. Screw the hinge board to the wall above, into the ${split ? 'middle stud' : 'studs at its ends'}, and hinge the lid to it.`,
+        `Paint ${one ? 'the' : 'each'} lid on both sides and every edge. Screw the hinge board to the wall above, into the block behind the siding, and hinge the lid to it.`,
         'Lay the rubber strip over the hinge joint. Fasten it to the hinge board only, so the lid can lift.',
         `Add two latches to ${one ? 'the' : 'each'} lid.`,
       ],
@@ -396,7 +402,7 @@ export function insideStep({ parts }: Layout): Draft {
   const roosts = named(parts, 'Roost').length;
   const ends = bounds(cleats[0]!.shape);
   const sides = ends.max[0]! - ends.min[0]! < 2;
-  const pop = named(parts, 'Pop door slider')[0]!.assembly.replace('pop-door-', '');
+  const pop = named(parts, 'Automatic chicken door')[0]!.assembly.replace('pop-door-', '');
   const ramp = parts.some((p) => p.assembly === 'ramp');
   const where = parts.some((p) => p.assembly === 'partition') ? 'partition' : `${pop} wall`;
   return {
@@ -415,7 +421,7 @@ export function insideStep({ parts }: Layout): Draft {
         'trim-left',
       )(p) ||
       isIn('doors', 'nests-left', 'run-front', 'gate', 'run-top')(p),
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'pop door track and cord'],
+    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
     how: [
       sides
         ? `On the left and right walls, screw a cleat ${
@@ -427,7 +433,7 @@ export function insideStep({ parts }: Layout): Draft {
       roosts > 1
         ? 'Rest the roosts on them, wide face up, and screw them down from above. Round their top edges with sandpaper first.'
         : 'Rest the roost on them, wide face up, and screw it down from above. Round its top edges with sandpaper first.',
-      `Fit the chicken door's track inside the ${where}, and run its cord to where you can reach it.`,
+      ...chickenDoor(where),
       ...(ramp
         ? ['Screw the cleats to the ramp, then hook or hinge its top under the chicken door.']
         : []),
@@ -440,8 +446,10 @@ export function insideStep({ parts }: Layout): Draft {
 }
 
 /** The add-on run: 4x6 ft panels, then a mesh top, a gate and an apron. */
-export function addOnRunSteps({ design, parts }: Layout): Draft[] {
+export function addOnRunSteps({ design, parts, facts }: Layout): Draft[] {
   const { run } = design;
+  // The other four hold the coop.
+  const anchors = (facts.anchors ?? 0) - 4;
   if (run.kind === 'none') return [];
   const attached = run.kind === 'attached';
   const panels = named(parts, 'Run panel mesh').length;
@@ -462,6 +470,7 @@ export function addOnRunSteps({ design, parts }: Layout): Draft[] {
         'gloves',
         '3 in screws',
         'mesh screws and washers',
+        plural(anchors, 'ground anchor'),
       ],
       how: [
         `Set the ${panels} run pavers flush with the ground and level with each other, along a string line.`,
@@ -477,6 +486,7 @@ export function addOnRunSteps({ design, parts }: Layout): Draft[] {
             : [
                 "The coop's wall closes the near end. Screw the front and back panels to its corner boards.",
               ]),
+        `Put in ${anchors} ground anchors along the run, the last two at the far corners, and strap them to the bottom rails.`,
       ],
       check: `The run is ${inches(wide)} wide, outside to outside, and both diagonals measure ${inches(Math.hypot(run.length, wide))}.`,
     },
@@ -498,7 +508,7 @@ export function addOnRunSteps({ design, parts }: Layout): Draft[] {
       how: [
         'Roll the hardware cloth across the top of the run, one strip to each panel length.',
         'Screw the top joists across the run on top of it, one at each end and one over each joint.',
-        'Screw the gate together flat, two stiles and three rails. Check that it is square, cover it with hardware cloth and hang it.',
+        'Screw the gate together flat: two stiles, three rails and the brace, which runs from the bottom hinge up to the latch side. Check that it is square, cover it with hardware cloth and hang it.',
         'Lay a 24 in strip flat on the ground around the outside. Screw its inner edge to the bottom rails, and cover it with soil or stones. It stops anything that digs.',
       ],
       check: 'The gate closes with no gap wider than 1/2 in.',
@@ -516,7 +526,8 @@ export function lastStep(from: Vec3): Draft {
       'Shut everything and look for light from inside. Close any gap over 1/2 in with hardware cloth.',
       'Run your hand over the inside for screw tips and wire ends.',
       'Spray the roof, windows and nest box lid with a hose, then look for drips.',
-      'Add 2 to 3 in of bedding, but keep it out of the chicken door track.',
+      TIGHTEN,
+      DOOR_BEDDING,
     ],
     check: 'Every latch takes two steps to open. Raccoons can manage one.',
   };
@@ -560,15 +571,15 @@ export function raisedSteps(layout: Layout): Draft[] {
       (p.assembly === 'base' && p.layer !== 'mesh') ||
       (p.assembly === 'deck' && p.layer === 'frame'),
     from: [0.75, -1, 0.35],
-    needs: ['Drill', '4 ft level', 'shovel', '3 in screws'],
+    needs: ['Drill', '4 ft level', 'shovel', '3 in screws', '4 ground anchors'],
     how: [
-      'Call 811 a few days before you dig. They mark buried lines for free.',
+      DIG,
       `Lay the floor frame upside down on flat ground. The joists start ${marks(parts, 0, 'Deck joist', 'deck')} from the left. Put two 3 in screws through the rim into each end.`,
       `Stand a leg in each corner${legs > 4 ? ' and one in the middle of each long side' : ''}, tight inside the frame. Use four screws each.`,
       'Screw the braces between the corner legs and the frame, two on each side of the coop.',
       'Screw the base rails and ties around the feet of the legs.',
       'Set the pavers flush with the ground and level with each other. Dig out the high ones; never shim under a leg.',
-      'Turn the base over onto the pavers, one under each leg.',
+      'Turn the base over onto the pavers, one under each leg. Put in a ground anchor beside each corner leg, and strap it to the frame.',
     ],
     check: `The top is level both ways, and both diagonals measure ${inches(Math.hypot(width, depth))}, within 1/8 in of each other.`,
   };
@@ -585,6 +596,7 @@ export function raisedSteps(layout: Layout): Draft[] {
       has('left', 'Nest side stud')
         ? 'On the left, frame the two nest openings either side of the middle stud: a side stud past each, a sill block under each and a long block over it.'
         : '',
+      has('left', 'Nest hinge block') ? HINGE_BLOCKS : '',
       'On the right, fit the two chicken door blocks between the middle and back studs.',
       'Put two 3 in screws into every joint. Square the frame, then lay the siding on it, grooves up and down.',
       `It is flush at the top, sticks out 3-1/2 in past the frame at both ends, and hangs ${inches(lap('left'))} below the bottom plate. Screw it every 6 in around the edges and every 12 in along the studs.`,
@@ -619,6 +631,7 @@ export function raisedSteps(layout: Layout): Draft[] {
           ? 'On the back, frame two nest openings either side of the middle stud: a side stud past each, a sill block under each and a long block over it.'
           : 'On the back, two blocks in the left bay frame the nest opening.'
         : '',
+      has('back', 'Nest hinge block') ? HINGE_BLOCKS : '',
       count
         ? 'Measure your windows now. Set the window blocks and sides to the opening their maker asks for.'
         : '',
@@ -691,7 +704,7 @@ export function raisedSteps(layout: Layout): Draft[] {
       '2 latches',
     ],
     how: [
-      'Screw the gate together flat, two stiles and three rails. Check that it is square and cover it with hardware cloth.',
+      'Screw the gate together flat: two stiles, three rails and the brace, which runs from the bottom hinge up to the latch side. Check that it is square and cover it with hardware cloth.',
       'Hang it on the post and add both latches.',
       'Lay a 24 in strip flat on the ground all around the coop and run. Screw or stake its inner edge, and cover it with soil or stones. It stops anything that digs.',
     ],

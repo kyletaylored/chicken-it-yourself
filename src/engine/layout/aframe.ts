@@ -8,7 +8,6 @@ import {
   GRID,
   LUMBER_T,
   OUT,
-  PLY_T,
   SIDING_T,
   TRIM_1X2,
   TRIM_T,
@@ -21,8 +20,8 @@ import { hatch } from './hatch';
 import { baysBetween, cut, ITEM, startKit, wall, wallBox, wallSheet } from './kit';
 import type { Add, Kit, Wall } from './kit';
 import { LID_ROOF_IN, nestBox, nestOpening, type NestBox } from './nestbox';
-import { POP, ramp, roost } from './openings';
-import { framer, popTrim, type Span } from './peaked';
+import { autoDoor, POP, ramp, roost } from './openings';
+import { framer, type Span } from './peaked';
 import { DECK, plane, RISE_A, ROOF, SLOPE, TAIL, under, V, W } from './slopes';
 
 /**
@@ -115,6 +114,7 @@ export function layoutAFrame(design: Design): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: (W * D) / 144,
@@ -183,16 +183,10 @@ function frontWall(kit: Kit, w: Wall) {
   across('PANE-SILL', 'End crosspiece', BETWEEN, PANE[0] - LUMBER_T);
   across('PANE-HEAD', 'End crosspiece', BETWEEN, PANE[1]);
 
-  w.holes.push(rect(u0, u1, FLOOR + door[0], FLOOR + door[1]));
-  const slider = wallBox(
-    w,
-    [u0 - 1, u1 + 1],
-    [-D2X3 - PLY_T, -D2X3],
-    [FLOOR + door[0] - 1, FLOOR + door[1] + 1],
-  );
-  const loose = 'pop-door-front' as const;
-  add('POP-SLIDER', 'Pop door slider', loose, 'CDX-15/32', ITEM, slider, 'fixture');
-  popTrim(kit, w, MIDDLE, FLOOR);
+  const way: Span = [MIDDLE - POP.width / 2, MIDDLE + POP.width / 2];
+  const up: Span = [FLOOR + door[0], FLOOR + door[1]];
+  w.holes.push(rect(...way, ...up));
+  autoDoor(kit, w, way, up);
 
   // Clear acrylic screwed to the face of the siding, lapping the opening, with trim around it.
   const [z0, z1] = [FLOOR + PANE[0], FLOOR + PANE[1]];

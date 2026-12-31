@@ -17,6 +17,7 @@ const PATHS = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   link: 'M10 14a4 4 0 0 0 6 0l3.5-3.5a4 4 0 0 0-6-6L12 6M14 10a4 4 0 0 0-6 0l-3.5 3.5a4 4 0 0 0 6 6L12 18',
   sizes: 'M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4',
+  door: 'M6 20V4h8v16M14 6l5 2v14l-5-2M3 20h11M16.5 14v1',
 } as const;
 export type IconName = keyof typeof PATHS;
 

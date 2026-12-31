@@ -11,6 +11,12 @@ import {
   ROOF_BOARDS,
   SIDE_WALLS,
   type Draft,
+  chickenDoor,
+  DOOR_BEDDING,
+  DOOR_NEEDS,
+  seamLine,
+  DIG,
+  TIGHTEN,
 } from './shared';
 
 export function garden({ design, parts, facts }: Layout): Draft[] {
@@ -57,10 +63,11 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     from: [0.75, -1, 0.6],
     needs: ['Drill', '4 ft level', 'shovel', '3 in screws', plural(anchors, 'ground anchor')],
     how: [
-      'Call 811 a few days before you dig or put in anchors. They mark buried lines for free.',
+      DIG,
       'Set the pavers in three rows of three, flush with the ground and level with each other. Dig out the high ones; never shim under a skid.',
       'Lay a skid along each row, running front to back. The outer two are flush with the sides of the coop.',
       `Build the frame on the skids. The joists start ${marks(parts, 1, 'Deck joist', 'deck')} from the front. Put two 3 in screws through the rim into each joist end, then screw the frame down into the skids.`,
+      ...seamLine(parts),
       `${run ? `Put in four of the ${anchors} ground anchors, one` : 'Put in a ground anchor'} beside each corner, and strap it to its skid.`,
     ],
     check: `The frame is level both ways, and both diagonals measure ${inches(Math.hypot(width, depth))}, within 1/8 in of each other.`,
@@ -303,11 +310,11 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
       isIn('wall-front', 'windows-front', 'trim-front', 'doors')(p) ||
       (!run && isIn('wall-left', 'windows-left', 'trim-left')(p)) ||
       p.assembly.startsWith('run'),
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'pop door track and cord'],
+    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
     how: [
       `Screw a cleat across the studs on each side wall, with its top ${inches(roostUp)} above the floor. It starts ${marks(parts, 1, 'Roost cleat', 'roost')} from the front.`,
       'Rest the two roosts on the cleats, wide face up, and screw them down from above. Round their top edges with sandpaper first.',
-      `Fit the chicken door's track inside the ${popSide} wall, and run its cord to where you can reach it.`,
+      ...chickenDoor(`${popSide} wall`),
       'Screw the cleats to the ramp, then hook or hinge its top under the chicken door.',
     ],
     check: 'Push down hard on the middle of each roost. Nothing moves.',
@@ -344,8 +351,8 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
       'Shut everything and look for light from inside. Close any gap over 1/2 in with hardware cloth.',
       'Run your hand over the inside for screw tips and wire ends.',
       'Spray the roof, windows and nest box lid with a hose, then look for drips.',
-      'Tighten the straps on the ground anchors. Check them again after the first big wind.',
-      'Add 2 to 3 in of bedding, but keep it out of the chicken door track.',
+      TIGHTEN,
+      DOOR_BEDDING,
     ],
     check: 'Every latch takes two steps to open. Raccoons can manage one.',
   };

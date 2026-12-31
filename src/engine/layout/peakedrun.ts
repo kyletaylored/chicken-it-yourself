@@ -2,7 +2,7 @@ import { D2X4, LUMBER_T } from '../constants';
 import { braces, rect } from '../geometry';
 import type { Point } from '../types';
 import { paver } from './base';
-import { cut, hardware, ITEM, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
+import { cut, hardware, ITEM, swings, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
 import { plateOf, strapHinges, THICK, type Body, type Span } from './peaked';
 import { apron, panel } from './run';
 import { RAFTER_V, steepUnder } from './steep';
@@ -114,4 +114,12 @@ export function runGate(kit: Kit, w: Wall, [u0, u1]: Span, [z0, z1]: Span) {
       z: [z - 1, z + 1],
       v: 0.1,
     });
+  swings(
+    kit,
+    w,
+    { id: 'gate', name: 'Gate', parts: /^GATE-(STILE|RAIL|BRACE|MESH|HINGE|LATCH)/ },
+    u0,
+    1,
+    0,
+  );
 }

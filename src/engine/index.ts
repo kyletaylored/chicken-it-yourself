@@ -26,5 +26,5 @@ export {
 export type { Board, CutLine } from './takeoff/cuts';
 export { SHEET, type PieceLine, type Sheet } from './takeoff/sheets';
 export type { Message, MessageCode } from './validate';
-export type { Assembly, Layer, Layout, Part } from './types';
+export type { Assembly, Layer, Layout, Move, Part } from './types';
 export { fromParams, toParams } from './url';

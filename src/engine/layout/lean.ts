@@ -80,6 +80,20 @@ export function leanRoof({ add }: Kit, spec: LeanRoof) {
   rafters.forEach((y, i) => rafter(`RAFTER-${i + 1}`, 'Rafter', y, outline));
   for (const [i, y] of [front + TRIM_T, back - TRIM_T - LUMBER_T].entries())
     rafter(`FLY-RAFTER-${i + 1}`, 'Fly rafter', y, [at(0, 0), ...ends]);
+  // They hold up the front one, which is out past the wall.
+  const gap = [front + TRIM_T + LUMBER_T, rafters[0]!] as const;
+  for (const i of [1, 2, 3]) {
+    const s = (i * length) / 4;
+    add(
+      `LOOKOUT-${i}`,
+      'Overhang block',
+      'roof-frame',
+      'SPF-2x4',
+      cut(gap[1] - gap[0]),
+      prism('y', ...gap, slab(s - LUMBER_T / 2, s + LUMBER_T / 2, 0, D2X4)),
+      'frame',
+    );
+  }
 
   // Out to the faces of the fascia boards.
   const [s0, s1] = [-TRIM_T, length + TRIM_T];

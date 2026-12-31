@@ -1,7 +1,7 @@
 import type { Layout } from '../../engine';
 
 /**
- * The layers that keep rain out, in the order they go on (PRD section 6.4). Each one laps over the
+ * The layers that keep rain out, in the order they go on (PRD section 6.5). Each one laps over the
  * one below it on the slope.
  */
 export function rainSteps({ design, facts }: Layout): string[] {

@@ -1,9 +1,8 @@
-import { D2X4, FULL_LAP, LUMBER_T, OUT, SIDING_T, TRIM_1X2 } from '../constants';
+import { D2X4, FULL_LAP, LUMBER_T, OUT, SIDING_T } from '../constants';
 import { braces, rect } from '../geometry';
 import type { Material, Point } from '../types';
 import { cut, hardware, wallBox, wallSheet, type Kit, type Wall } from './kit';
 import { nestOpening } from './nestbox';
-import { POP } from './openings';
 import { RAFTER_V, ridgeHeights, steepUnder } from './steep';
 
 /** Parts shared by the coops with a steep roof and a peaked end that faces front. */
@@ -75,6 +74,9 @@ export function strapHinges(
   });
 }
 
+/** Everything that swings with a barn door. The casing around it stays. */
+export const BARN_DOOR = /^(WALK-IN-|DOOR-(LEAF|BATTEN|STILE|RAIL|X|HINGE|LATCH)-?)/;
+
 interface BarnFace {
   /** Edges of the door. */
   u: Span;
@@ -145,24 +147,6 @@ export function barnFace(kit: Kit, w: Wall, spec: BarnFace) {
       z: [at - 1, at + 1],
       v: OUT,
     });
-}
-
-export function popTrim({ add }: Kit, w: Wall, middle: number, floor: number) {
-  const [u0, u1] = [middle - POP.width / 2, middle + POP.width / 2];
-  const [z0, z1] = [floor + POP.sill, floor + POP.sill + POP.height];
-  const strip = (tag: string, length: number, u: Span, z: Span) =>
-    add(
-      `POP-TRIM-${tag}`,
-      'Pop door trim',
-      `trim-${w.faces}`,
-      'PINE-1x2',
-      cut(length),
-      wallBox(w, u, FACE, z),
-      'siding',
-    );
-  strip('L', POP.height, [u0 - TRIM_1X2, u0], [z0, z1]);
-  strip('R', POP.height, [u1, u1 + TRIM_1X2], [z0, z1]);
-  strip('TOP', POP.width + 2 * TRIM_1X2, [u0 - TRIM_1X2, u1 + TRIM_1X2], [z1, z1 + TRIM_1X2]);
 }
 
 interface Walls {

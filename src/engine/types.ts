@@ -1,4 +1,5 @@
 import type { Design, ModelId } from './design';
+import type { Vec3 } from './geometry';
 
 /** All dimensions are inches. X runs along the front, Y front to back, Z up from the ground. */
 export type Axis = 'x' | 'y' | 'z';
@@ -33,6 +34,7 @@ export type Material =
   | 'GLASS'
   | 'ACRYLIC'
   | 'VENT'
+  | 'AUTODOOR'
   | 'STEEL'
   | 'PAVER';
 
@@ -117,8 +119,21 @@ export interface CoopFacts {
   runInside?: readonly [number, number, number, number];
 }
 
+/** A door, lid or gate, and how it opens. */
+export interface Move {
+  id: string;
+  /** Such as "Nest box lid". */
+  name: string;
+  partIds: string[];
+  /** Turns by `degrees` around the line through `at` along `about`, by the right-hand rule. */
+  turn?: { at: Vec3; about: Vec3; degrees: number };
+  /** Or slides this far. */
+  slide?: Vec3;
+}
+
 export interface Layout {
   design: Design;
   parts: Part[];
+  moves: Move[];
   facts: CoopFacts;
 }

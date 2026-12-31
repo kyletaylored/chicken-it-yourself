@@ -7,7 +7,7 @@ import { DECK, plane, RISE_A, ROOF, SLOPE, TAIL, W } from './slopes';
 
 /**
  * The right slope of the A-frame, with a hatch hinged at its top. The hatch lies in the roof, level
- * with it (PRD section 6.5). Its panels lap over the ones beside it, like any other joint in the
+ * with it (PRD section 6.6). Its panels lap over the ones beside it, like any other joint in the
  * roof, and above it a rubber strip runs from under the roof panels onto the hatch's own.
  */
 
@@ -157,4 +157,10 @@ export function hatch(kit: Kit, { opening, floor }: { opening: Span; floor: numb
     steel(`HATCH-LATCH-${i + 1}`, 'Latch', [y - 2, y + 2], [low, low + 0.2], [0.75, 2.25]);
   for (const [i, y] of [y0 + 0.9, y1 - 1.4].entries())
     steel(`HATCH-STRUT-${i + 1}`, 'Gas strut', [y, y + 0.5], [s0 + 12, s0 + 32], [1, 1.5]);
+
+  // Hinged on top of the plywood. Turning the other way from +y lifts its low edge.
+  const [x, z] = at(s0, DECK);
+  const parts = /^HATCH(-(RIB|EDGE|PANEL|LATCH|STRUT)|$)/;
+  const turn = { at: [x, 0, z], about: [0, -1, 0], degrees: 80 } as const;
+  kit.move({ id: 'hatch', name: 'Roof hatch', parts }, { turn });
 }

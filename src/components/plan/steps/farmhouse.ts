@@ -11,6 +11,11 @@ import {
   ROOF_BOARDS,
   SIDE_WALLS,
   type Draft,
+  chickenDoor,
+  DOOR_BEDDING,
+  DOOR_NEEDS,
+  DIG,
+  TIGHTEN,
 } from './shared';
 
 export function farmhouse({ design, parts, facts }: Layout): Draft[] {
@@ -55,7 +60,7 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
     from: [0.75, -1, 0.35],
     needs: ['Drill', '4 ft level', 'shovel', '3 in screws', plural(anchors, 'ground anchor')],
     how: [
-      'Call 811 a few days before you dig or put in anchors. They mark buried lines for free.',
+      DIG,
       `Lay the frame upside down on flat ground. The joists start ${marks(parts, 1, 'Deck joist', 'deck')} from the front. Put two 3 in screws through the rim into each end.`,
       'Stand a leg in each corner and one in the middle of each long side, tight against the frame. Use four screws each.',
       'Screw the braces between the corner legs and the frame, two on each side of the coop.',
@@ -301,11 +306,11 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
       overhead(p) ||
       isIn('wall-front', 'wall-left', 'windows-left', 'trim-left', 'trim-front', 'doors')(p) ||
       p.assembly.startsWith('run'),
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'pop door track and cord'],
+    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
     how: [
       `Screw a cleat across the studs at each end, with its top ${inches(24)} above the floor. The short one goes on the front wall, on the two studs left of the door, and sticks out 5-1/2 in into the doorway. The long one goes on the back wall.`,
       'Rest the roost on them, wide face up, and screw it down from above. Round its top edges with sandpaper first.',
-      "Fit the chicken door's track inside the back wall, and run its cord to where you can reach it.",
+      ...chickenDoor('back wall'),
       'Screw the cleats to the ramp, then hook or hinge its top under the chicken door.',
     ],
     check: 'Push down hard on the middle of the roost. Nothing moves.',
@@ -342,8 +347,8 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
       'Shut everything and look for light from inside. Close any gap over 1/2 in with hardware cloth.',
       'Run your hand over the inside for screw tips and wire ends.',
       'Spray the roof, windows and nest box lid with a hose, then look for drips.',
-      'Tighten the straps on the ground anchors. Check them again after the first big wind.',
-      'Add 2 to 3 in of bedding, but keep it out of the chicken door track.',
+      TIGHTEN,
+      DOOR_BEDDING,
     ],
     check: 'Every latch takes two steps to open. Raccoons can manage one.',
   };

@@ -10,6 +10,12 @@ import {
   ROOF_BOARDS,
   SIDE_WALLS,
   type Draft,
+  chickenDoor,
+  DOOR_BEDDING,
+  DOOR_NEEDS,
+  seamLine,
+  DIG,
+  TIGHTEN,
 } from './shared';
 
 export function modern({ design, parts, facts }: Layout): Draft[] {
@@ -26,7 +32,7 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
   const backWindow = parts.some((p) => p.assembly === 'windows-back');
   const shutters = named('Shutter').length > 0;
   const overhead = isIn('roof', 'roof-frame');
-  const fly = (p: { name: string }) => p.name === 'Fly rafter';
+  const fly = (p: { name: string }) => p.name === 'Fly rafter' || p.name === 'Overhang block';
   const anchors = facts.anchors ?? 0;
   const [upper, lower] = notches.map(
     (n) =>
@@ -58,10 +64,11 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     from: [0.75, -1, 0.6],
     needs: ['Drill', '4 ft level', 'shovel', '3 in screws', plural(anchors, 'ground anchor')],
     how: [
-      'Call 811 a few days before you dig or put in anchors. They mark buried lines for free.',
+      DIG,
       'Set the pavers in three rows of three, flush with the ground and level with each other. Dig out the high ones; never shim under a skid.',
       'Lay a skid along each row, running front to back. The outer two are flush with the sides of the coop.',
       `Build the frame on the skids. The joists start ${marks(parts, 1, 'Deck joist', 'deck')} from the front. Put two 3 in screws through the rim into each joist end, then screw the frame down into the skids.`,
+      ...seamLine(parts),
       'Put in a ground anchor beside each corner, and strap it to its skid.',
     ],
     check: `The frame is level both ways, and both diagonals measure ${inches(Math.hypot(width, depth))}, within 1/8 in of each other.`,
@@ -161,7 +168,8 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     needs: ['A helper', 'ladder', 'drill', '1-5/8 in screws', '3 in screws'],
     how: [
       'Screw the fascia boards to both ends of the rafters, letting them run past the front and back.',
-      'Fit the fly rafters between the fascia boards near their ends, and screw through the fascia into them.',
+      'Screw the three overhang blocks to the outside of the front rafter, square to it. The front fly rafter goes on their ends, with two 3 in screws into each block.',
+      'Fit both fly rafters between the fascia boards, and screw through the fascia into them.',
       'Screw the rake boards to the outside of the fly rafters.',
       'Lay the plywood with its long side across the rafters. It covers the top edges of the fascia and rake boards. Stagger the joints, each one over a rafter.',
       'Screw it down every 6 in around the edges and every 12 in along the rafters.',
@@ -251,11 +259,11 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     hides: (p) =>
       overhead(p) ||
       isIn('wall-front', 'wall-left', 'windows-left', 'trim-left', 'trim-front', 'doors')(p),
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'pop door track and cord'],
+    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
     how: [
       `Screw a cleat across the studs on each side wall, with its top ${inches(roostUp)} above the floor. It starts ${marks(parts, 1, 'Roost cleat', 'roost')} from the front.`,
       'Rest the two roosts on the cleats, wide face up, and screw them down from above. Round their top edges with sandpaper first.',
-      "Fit the chicken door's track inside the left wall, and run its cord to where you can reach it.",
+      ...chickenDoor('left wall'),
       'Screw the cleats to the ramp, then hook or hinge its top under the chicken door.',
     ],
     check: 'Push down hard on the middle of each roost. Nothing moves.',
@@ -270,8 +278,8 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
       'Shut everything and look for light from inside. Close any gap over 1/2 in with hardware cloth.',
       'Run your hand over the inside for screw tips and wire ends.',
       'Spray the roof, windows and nest box lid with a hose, then look for drips.',
-      'Tighten the straps on the ground anchors. Check them again after the first big wind.',
-      'Add 2 to 3 in of bedding, but keep it out of the chicken door track.',
+      TIGHTEN,
+      DOOR_BEDDING,
     ],
     check: 'Every latch takes two steps to open. Raccoons can manage one.',
   };

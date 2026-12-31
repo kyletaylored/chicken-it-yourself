@@ -22,44 +22,44 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 
 | Configuration | Metal | Shingle | Metal, bare floor | Lumber, trim and siding pieces | HC feet |
 |---|---:|---:|---:|---:|---:|
-| Farmhouse | 1393.30 | 1389.21 | 1330.30 | 146 | 3.5 |
-| Farmhouse + matching 4x4 run | 1863.10 | 1790.98 | 1800.10 | 183 | 43.8 |
-| Farmhouse + matching 4x6 run | 2059.90 | 1980.78 | 1996.90 | 196 | 58.3 |
-| Farmhouse + matching 4x8 run | 2109.45 | 2034.30 | 2046.45 | 199 | 60.8 |
-| Garden cottage | 2189.29 | 2107.17 | 2070.79 | 177 | 5.5 |
-| Garden cottage + matching 8 ft run | 2959.94 | 2867.70 | 2841.44 | 229 | 64.3 |
-| Garden cottage + matching 12 ft run | 3277.79 | 3101.52 | 3159.29 | 247 | 80.2 |
-| Garden cottage + matching 16 ft run | 3505.59 | 3339.26 | 3387.09 | 265 | 96.1 |
-| Modern | 1882.46 | 1897.74 | 1774.46 | 139 | 4.0 |
-| A-frame | 1512.64 | – | 1437.64 | 122 | 2.8 |
-| Bantam | 1209.56 | 1198.50 | 1161.56 | 117 | 44.1 |
-| Cottage | 1263.44 | 1252.38 | 1185.44 | 128 | 4.0 |
-| Cottage + attached 8x8 run | 1701.14 | 1690.08 | 1623.14 | 172 | 78.8 |
-| Cottage + detached 8x8 run | 1718.84 | 1707.78 | 1640.84 | 177 | 84.0 |
-| Cottage, gable roof | 1362.77 | 1301.71 | 1284.77 | 144 | 4.0 |
-| Breezeway | 1955.15 | 2064.50 | 1877.15 | 160 | 78.3 |
-| Homestead | 1976.39 | 1964.27 | 1838.39 | 125 | 4.7 |
-| Homestead, gable roof | 2007.89 | 1948.77 | 1869.89 | 137 | 4.7 |
-| Homestead + attached 8x16 run | 2606.19 | 2594.07 | 2468.19 | 186 | 117.7 |
+| Farmhouse | 1508.30 | 1504.21 | 1445.30 | 143 | 3.5 |
+| Farmhouse + matching 4x4 run | 1978.10 | 1905.98 | 1915.10 | 180 | 43.8 |
+| Farmhouse + matching 4x6 run | 2174.90 | 2095.78 | 2111.90 | 193 | 58.3 |
+| Farmhouse + matching 4x8 run | 2224.45 | 2149.30 | 2161.45 | 196 | 60.8 |
+| Garden cottage | 2306.19 | 2224.07 | 2187.69 | 178 | 5.5 |
+| Garden cottage + matching 8 ft run | 3071.94 | 2979.70 | 2953.44 | 230 | 64.3 |
+| Garden cottage + matching 12 ft run | 3389.79 | 3213.52 | 3271.29 | 248 | 80.2 |
+| Garden cottage + matching 16 ft run | 3617.59 | 3451.26 | 3499.09 | 266 | 96.1 |
+| Modern | 1997.46 | 2012.74 | 1889.46 | 143 | 4.0 |
+| A-frame | 1624.64 | – | 1549.64 | 123 | 2.8 |
+| Bantam | 1336.46 | 1325.40 | 1288.46 | 119 | 44.1 |
+| Cottage | 1414.44 | 1403.38 | 1336.44 | 130 | 4.0 |
+| Cottage + attached 8x8 run | 1870.14 | 1859.08 | 1792.14 | 175 | 78.8 |
+| Cottage + detached 8x8 run | 1892.74 | 1881.68 | 1814.74 | 180 | 84.0 |
+| Cottage, gable roof | 1518.17 | 1457.11 | 1440.17 | 146 | 4.0 |
+| Breezeway | 2124.15 | 2233.50 | 2046.15 | 162 | 78.3 |
+| Homestead | 2136.69 | 2124.57 | 1998.69 | 131 | 4.7 |
+| Homestead, gable roof | 2163.79 | 2104.67 | 2025.79 | 143 | 4.7 |
+| Homestead + attached 8x16 run | 2797.59 | 2785.47 | 2659.59 | 193 | 117.7 |
 
-Cheapest valid Cottage (shingle roof, no windows, bare floor): $1037.58 alone, $1475.28 with the attached 8x8 run.
+Cheapest valid Cottage (shingle roof, no windows, bare floor): $1188.58 alone, $1644.28 with the attached 8x8 run.
 
 ## 2. Shopping list, all configurations (metal roof)
 
 | SKU | Farmhouse | Farmhouse + matching 4x4 run | Farmhouse + matching 4x6 run | Farmhouse + matching 4x8 run | Garden cottage | Garden cottage + matching 8 ft run | Garden cottage + matching 12 ft run | Garden cottage + matching 16 ft run | Modern | A-frame | Bantam | Cottage | Cottage + attached 8x8 run | Cottage + detached 8x8 run | Cottage, gable roof | Breezeway | Homestead | Homestead, gable roof | Homestead + attached 8x16 run |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `SPF-2x3x8` | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 4 | 4 | 11 |  |  |  |  |  |  |  |  |  |
-| `SPF-2x4x8` | 28 | 32 | 33 | 33 | 44 | 52 | 56 | 60 | 42 | 16 | 18 | 26 | 26 | 26 | 28 | 27 | 37 | 52 | 37 |
+| `SPF-2x4x8` | 28 | 32 | 33 | 33 | 44 | 52 | 56 | 60 | 42 | 16 | 19 | 26 | 26 | 26 | 29 | 27 | 38 | 52 | 38 |
 | `SPF-2x4x10` |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 |  |
 | `SPF-2x6x8` |  |  |  |  |  |  | 2 |  |  | 1 |  |  |  |  |  |  | 1 | 1 | 1 |
 | `SPF-2x6x10` |  |  |  |  | 1 | 2 | 1 | 3 |  |  |  |  |  |  |  | 7 | 7 |  | 7 |
-| `PT-2x4x8` | 6 | 22 | 30 | 30 | 7 | 34 | 43 | 50 | 7 | 14 | 20 | 12 | 39 | 42 | 12 | 44 | 9 | 9 | 55 |
+| `PT-2x4x8` | 6 | 22 | 30 | 30 | 8 | 34 | 43 | 50 | 7 | 14 | 21 | 12 | 39 | 43 | 12 | 44 | 10 | 10 | 55 |
 | `PT-4x4x8` | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 4 | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 |
 | `PINE-1x4x8` | 17 | 18 | 19 | 19 | 24 | 25 | 27 | 28 | 20 | 8 | 10 | 11 | 11 | 11 | 11 | 11 | 18 | 18 | 18 |
-| `PINE-1x2x8` | 3 | 3 | 3 | 3 | 5 | 5 | 5 | 5 | 4 | 3 | 1 | 2 | 2 | 2 | 2 | 1 | 3 | 3 | 3 |
+| `PINE-1x2x8` | 3 | 3 | 3 | 3 | 4 | 4 | 4 | 4 | 4 | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 3 | 3 | 3 |
 | `T111-19/32` | 5 | 5 | 5 | 5 | 8 | 8 | 8 | 8 | 7 | 3 | 2 | 3 | 3 | 3 | 4 | 5 | 8 | 8 | 8 |
 | `PLY-23/32` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 1.5 | 1.5 | 0.5 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
-| `CDX-15/32` | 3 | 4 | 5 | 5 | 4 | 7 | 8 | 10 | 4 | 5 | 3 | 3 | 3 | 3 | 3 | 1 | 4 | 4 | 4 |
+| `CDX-15/32` | 3 | 4 | 5 | 5 | 4 | 7 | 8 | 10 | 4 | 5 | 2 | 3 | 3 | 3 | 3 | 1 | 4 | 4 | 4 |
 | `HC-24x10` | 1 |  |  |  | 2 |  |  |  | 1 | 1 |  | 1 |  |  | 1 |  | 1 | 1 |  |
 | `HC-48x25` |  |  | 1 | 1 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
 | `HC-48x50` |  | 1 | 1 | 1 |  | 1 |  |  |  |  | 1 |  |  |  |  |  |  |  |  |
@@ -90,12 +90,12 @@ Cheapest valid Cottage (shingle roof, no windows, bare floor): $1037.58 alone, $
 | `TIE` | 8 | 14 | 16 | 18 | 10 | 18 | 22 | 26 | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 14 | 10 | 10 | 10 |
 | `HINGE-PR` | 2 | 4 | 4 | 4 | 3 | 5 | 5 | 5 | 3 | 3 | 3 | 3 | 4 | 4 | 3 | 5 | 4 | 4 | 5 |
 | `LATCH` | 4 | 6 | 6 | 6 | 4 | 6 | 6 | 6 | 4 | 4 | 6 | 6 | 8 | 8 | 6 | 8 | 6 | 6 | 8 |
-| `POPKIT` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `AUTODOOR` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | `RUBBER-FT` | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 4 |
 | `CAULK` | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | `STAIN-GAL` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
 | `PAVER` | 6 | 10 | 12 | 12 | 9 | 15 | 18 | 20 | 9 | 8 | 8 | 6 | 13 | 14 | 6 | 14 | 9 | 9 | 19 |
-| `ANCHOR` | 4 | 6 | 6 | 6 | 4 | 6 | 8 | 8 | 4 | 4 |  |  |  |  |  |  |  |  |  |
+| `ANCHOR` | 4 | 6 | 6 | 6 | 4 | 6 | 8 | 8 | 4 | 4 | 4 | 4 | 6 | 6 | 4 | 6 | 4 | 4 | 8 |
 
 Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet and round up to 1 for a homeowner shopping list. The totals above use 0.5.
 
@@ -149,6 +149,7 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Roost cleat | `SPF-2x4` | 21-1/4" | 2 |  |
 | Nest lip | `PINE-1x4` | 21-3/4" | 1 |  |
 | Nest block | `SPF-2x4` | 21-3/4" | 2 |  |
+| Nest hinge block | `SPF-2x4` | 21-3/4" | 1 |  |
 | Nest shelf rail | `PT-2x4` | 23-7/8" | 2 |  |
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
 | Nest brace | `PT-2x4` | 14" | 2 | 45° both ends |
@@ -171,8 +172,9 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Gate post | `PT-2x4` | 66-1/2" | 1 |  |
 | Gate stile | `PT-2x4` | 66" | 2 |  |
 | Gate rail | `PT-2x4` | 19" | 3 |  |
+| Gate brace | `PT-2x4` | 33-5/8" | 1 | corner to corner |
 
-Offcut share by stock: `PT-2x4` 5%, `PT-4x4` 28%, `SPF-2x4` 8%, `T111-19/32` 0%, `PINE-1x2` 30%, `PINE-1x4` 15%.
+Offcut share by stock: `PT-2x4` 8%, `PT-4x4` 28%, `SPF-2x4` 12%, `T111-19/32` 0%, `PINE-1x2` 30%, `PINE-1x4` 15%.
 
 ## 5. Cottage cut list
 
@@ -215,6 +217,7 @@ Offcut share by stock: `PT-2x4` 5%, `PT-4x4` 28%, `SPF-2x4` 8%, `T111-19/32` 0%,
 | Nest lip | `PINE-1x4` | 10-1/2" | 2 |  |
 | Nest block | `SPF-2x4` | 10-1/2" | 2 |  |
 | Nest block | `SPF-2x4` | 18-1/4" | 2 |  |
+| Nest hinge block | `SPF-2x4` | 18-1/4" | 2 |  |
 | Nest side stud | `SPF-2x4` | 20-1/2" | 2 |  |
 | Nest shelf rail | `PT-2x4` | 23-7/8" | 2 |  |
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
@@ -225,7 +228,7 @@ Offcut share by stock: `PT-2x4` 5%, `PT-4x4` 28%, `SPF-2x4` 8%, `T111-19/32` 0%,
 | Fascia | `PINE-1x4` | 54" | 4 |  |
 | Rake board | `PINE-1x4` | 57-1/8" | 2 |  |
 
-Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 7%, `T111-19/32` 0%, `PINE-1x4` 5%, `PINE-1x2` 30%.
+Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 6%, `T111-19/32` 0%, `PINE-1x4` 5%, `PINE-1x2` 30%.
 
 ## 6. Breezeway cut list
 
@@ -281,12 +284,14 @@ Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 7%, `T111-19/32` 0%
 | Gate post | `PT-2x4` | 72-1/2" | 1 |  |
 | Gate stile | `PT-2x4` | 72" | 2 |  |
 | Gate rail | `PT-2x4` | 29" | 3 |  |
+| Gate brace | `PT-2x4` | 42-1/4" | 1 | corner to corner |
 | Corner trim | `PINE-1x4` | 64-13/16" | 2 |  |
 | Corner trim | `PINE-1x4` | 40-13/16" | 2 |  |
 | Roost | `SPF-2x4` | 89" | 1 |  |
 | Roost cleat | `SPF-2x4` | 21-1/4" | 2 |  |
 | Nest lip | `PINE-1x4` | 21-3/4" | 1 |  |
 | Nest block | `SPF-2x4` | 21-3/4" | 2 |  |
+| Nest hinge block | `SPF-2x4` | 21-3/4" | 1 |  |
 | Nest shelf rail | `PT-2x4` | 23-7/8" | 2 |  |
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
 | Nest brace | `PT-2x4` | 14" | 2 | 45° both ends |
@@ -299,12 +304,14 @@ Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 7%, `T111-19/32` 0%
 | Rake board | `PINE-1x4` | 47-3/16" | 2 |  |
 | Rake board | `PINE-1x4` | 69-7/8" | 2 |  |
 
-Offcut share by stock: `PT-2x4` 11%, `SPF-2x4` 8%, `PT-4x4` 0%, `T111-19/32` 31%, `PINE-1x4` 15%, `PINE-1x2` 30%, `SPF-2x6` 2%.
+Offcut share by stock: `PT-2x4` 10%, `SPF-2x4` 7%, `PT-4x4` 0%, `T111-19/32` 31%, `PINE-1x4` 15%, `PINE-1x2` 30%, `SPF-2x6` 2%.
 
 ## 7. Homestead cut list
 
 | Part | Material | Length | Qty | Note |
 |---|---|---:|---:|---|
+| Deck block | `PT-2x4` | 21-3/4" | 2 |  |
+| Deck block | `PT-2x4` | 22-1/2" | 2 |  |
 | Deck rim | `PT-2x4` | 96" | 2 |  |
 | Deck joist | `PT-2x4` | 93" | 5 |  |
 | Skid | `PT-4x4` | 96" | 3 |  |
@@ -342,6 +349,7 @@ Offcut share by stock: `PT-2x4` 11%, `SPF-2x4` 8%, `PT-4x4` 0%, `T111-19/32` 31%
 | Roost cleat | `SPF-2x4` | 45-1/4" | 2 |  |
 | Nest lip | `PINE-1x4` | 22-1/2" | 2 |  |
 | Nest block | `SPF-2x4` | 22-1/2" | 4 |  |
+| Nest hinge block | `SPF-2x4` | 22-1/2" | 2 |  |
 | Nest shelf rail | `PT-2x4` | 23-7/8" | 4 |  |
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 4 |  |
 | Nest brace | `PT-2x4` | 14" | 4 | 45° both ends |
@@ -351,7 +359,7 @@ Offcut share by stock: `PT-2x4` 11%, `SPF-2x4` 8%, `PT-4x4` 0%, `T111-19/32` 31%
 | Fascia | `PINE-1x4` | 54" | 4 |  |
 | Rake board | `PINE-1x4` | 58-9/16" | 4 |  |
 
-Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 7%, `T111-19/32` 9%, `SPF-2x6` 3%, `PINE-1x2` 35%, `PINE-1x4` 19%.
+Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 9%, `T111-19/32` 9%, `SPF-2x6` 3%, `PINE-1x2` 35%, `PINE-1x4` 19%.
 
 ## 8. Add-on 8x8 run, attached to the Cottage's 4 ft side
 
@@ -365,6 +373,7 @@ Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 7%, `T111-19/32` 9%, 
 | Gate post | `PT-2x4` | 66-1/2" | 1 |
 | Gate stile | `PT-2x4` | 66" | 2 |
 | Gate rail | `PT-2x4` | 29" | 3 |
+| Gate brace | `PT-2x4` | 40-1/8" | 1 |
 | Top joist | `PT-2x4` | 96" | 3 |
 
 ## 9. What M4 corrected
@@ -424,6 +433,7 @@ Drawing every part in place showed that some of the original numbers could not b
 | Nest lip | `PINE-1x4` | 10-1/2" | 2 |  |
 | Nest block | `SPF-2x4` | 10-1/2" | 2 |  |
 | Nest block | `SPF-2x4` | 18-1/4" | 2 |  |
+| Nest hinge block | `SPF-2x4` | 18-1/4" | 2 |  |
 | Nest side stud | `SPF-2x4` | 20-1/2" | 2 |  |
 | Nest shelf rail | `PT-2x4` | 23-7/8" | 2 |  |
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
@@ -436,12 +446,14 @@ Drawing every part in place showed that some of the original numbers could not b
 | Fascia | `PINE-1x4` | 54" | 4 |  |
 | Rake board | `PINE-1x4` | 27-3/4" | 4 | 14° at the ridge |
 
-Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 22%, `PINE-1x4` 7%, `PINE-1x2` 30%.
+Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 11%, `T111-19/32` 22%, `PINE-1x4` 7%, `PINE-1x2` 30%.
 
 ## 11. Homestead, gable roof cut list
 
 | Part | Material | Length | Qty | Note |
 |---|---|---:|---:|---|
+| Deck block | `PT-2x4` | 21-3/4" | 2 |  |
+| Deck block | `PT-2x4` | 22-1/2" | 2 |  |
 | Deck rim | `PT-2x4` | 96" | 2 |  |
 | Deck joist | `PT-2x4` | 93" | 5 |  |
 | Skid | `PT-4x4` | 96" | 3 |  |
@@ -475,6 +487,7 @@ Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 22
 | Roost cleat | `SPF-2x4` | 45-1/4" | 2 |  |
 | Nest lip | `PINE-1x4` | 22-1/2" | 2 |  |
 | Nest block | `SPF-2x4` | 22-1/2" | 4 |  |
+| Nest hinge block | `SPF-2x4` | 22-1/2" | 2 |  |
 | Nest shelf rail | `PT-2x4` | 23-7/8" | 4 |  |
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 4 |  |
 | Nest brace | `PT-2x4` | 14" | 4 | 45° both ends |
@@ -486,7 +499,7 @@ Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 22
 | Fascia | `PINE-1x4` | 54" | 4 |  |
 | Rake board | `PINE-1x4` | 57-3/4" | 4 | 14° at the ridge |
 
-Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 13%, `SPF-2x6` 12%, `T111-19/32` 6%, `PINE-1x2` 35%, `PINE-1x4` 19%.
+Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 12%, `SPF-2x6` 12%, `T111-19/32` 6%, `PINE-1x2` 35%, `PINE-1x4` 19%.
 
 ## 12. Gable roof, door trim and nest boxes
 
@@ -565,8 +578,6 @@ Nobody qualified in structures has checked any of this yet, and no unit has been
 | Back plate | `SPF-2x4` | 41" | 2 |  |
 | Back stud | `SPF-2x4` | 51" | 3 |  |
 | Pop door block | `SPF-2x4` | 18-1/4" | 2 |  |
-| Pop door trim | `PINE-1x2` | 14" | 2 |  |
-| Pop door trim | `PINE-1x2` | 15" | 1 |  |
 | Ramp cleat | `PINE-1x4` | 12" | 3 | ramp board from nest-box plywood |
 | Side siding | `T111-19/32` | 58-1/4" | 2 |  |
 | Side siding halves | `T111-19/32` | 58-1/4" | 1 | one sheet ripped down the middle |
@@ -586,7 +597,7 @@ Nobody qualified in structures has checked any of this yet, and no unit has been
 | Fascia | `PINE-1x4` | 84" | 2 |  |
 | Rake board | `PINE-1x4` | 37-1/2" | 4 | 37° at the ridge |
 
-Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 7%, `PINE-1x4` 4%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
+Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 7%, `PINE-1x4` 4%, `PINE-1x2` 35%, `SPF-2x3` 6%, `T111-19/32` 22%.
 
 ## 15. Farmhouse + matching 4x8 run cut list
 
@@ -630,8 +641,6 @@ Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 7%, `PINE-1x4` 4%, 
 | Back plate | `SPF-2x4` | 41" | 2 |  |
 | Back stud | `SPF-2x4` | 51" | 3 |  |
 | Pop door block | `SPF-2x4` | 18-1/4" | 2 |  |
-| Pop door trim | `PINE-1x2` | 14" | 2 |  |
-| Pop door trim | `PINE-1x2` | 15" | 1 |  |
 | Ramp cleat | `PINE-1x4` | 12" | 3 | ramp board from nest-box plywood |
 | Side siding | `T111-19/32` | 58-1/4" | 2 |  |
 | Side siding halves | `T111-19/32` | 58-1/4" | 1 | one sheet ripped down the middle |
@@ -666,7 +675,7 @@ Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 7%, `PINE-1x4` 4%, 
 | Base rail | `PT-2x4` | 48" | 2 |  |
 | Base tie | `PT-2x4` | 69" | 2 |  |
 
-Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 13%, `SPF-2x4` 5%, `PINE-1x4` 3%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
+Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 13%, `SPF-2x4` 5%, `PINE-1x4` 3%, `PINE-1x2` 35%, `SPF-2x3` 6%, `T111-19/32` 22%.
 
 ## 16. How the Farmhouse works
 
@@ -706,6 +715,8 @@ Before this, the roofing stopped 1/4" to 2" short of the edge boards, and the dr
 | Skid | `PT-4x4` | 96" | 3 |  |
 | Deck rim | `PT-2x4` | 96" | 2 |  |
 | Deck joist | `PT-2x4` | 77" | 5 |  |
+| Deck block | `PT-2x4` | 21-3/4" | 2 |  |
+| Deck block | `PT-2x4` | 22-1/2" | 2 |  |
 | Side plate | `SPF-2x4` | 96" | 4 |  |
 | Side stud | `SPF-2x4` | 56" | 9 |  |
 | Nest jack | `SPF-2x4` | 18" | 2 |  |
@@ -738,8 +749,6 @@ Before this, the roofing stopped 1/4" to 2" short of the edge boards, and the dr
 | Window trim | `PINE-1x2` | 19-1/2" | 10 |  |
 | Window trim | `PINE-1x2` | 16-1/2" | 10 |  |
 | Pop door block | `SPF-2x4` | 21-3/4" | 2 |  |
-| Pop door trim | `PINE-1x2` | 14" | 2 |  |
-| Pop door trim | `PINE-1x2` | 15" | 1 |  |
 | Ramp cleat | `PINE-1x4` | 12" | 2 | ramp board from nest-box plywood |
 | Door stile | `SPF-2x3` | 71-1/2" | 2 |  |
 | Door rail | `SPF-2x3` | 23" | 3 |  |
@@ -768,7 +777,7 @@ Before this, the roofing stopped 1/4" to 2" short of the edge boards, and the dr
 | Fascia | `PINE-1x4` | 54" | 2 |  |
 | Rake board | `PINE-1x4` | 57-1/2" | 4 | 37° at the ridge |
 
-Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 14%, `SPF-2x4` 15%, `PINE-1x4` 15%, `SPF-2x3` 10%, `T111-19/32` 15%, `PINE-1x2` 16%, `SPF-2x6` 6%.
+Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 13%, `SPF-2x4` 15%, `PINE-1x4` 15%, `SPF-2x3` 10%, `T111-19/32` 15%, `PINE-1x2` 6%, `SPF-2x6` 6%.
 
 ## 19. Garden cottage + matching 12 ft run cut list
 
@@ -777,6 +786,8 @@ Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 14%, `SPF-2x4` 15%, `PINE-1x4` 15%,
 | Skid | `PT-4x4` | 96" | 3 |  |
 | Deck rim | `PT-2x4` | 96" | 2 |  |
 | Deck joist | `PT-2x4` | 77" | 5 |  |
+| Deck block | `PT-2x4` | 21-3/4" | 2 |  |
+| Deck block | `PT-2x4` | 22-1/2" | 2 |  |
 | Side plate | `SPF-2x4` | 96" | 4 |  |
 | Side stud | `SPF-2x4` | 56" | 9 |  |
 | Nest jack | `SPF-2x4` | 18" | 2 |  |
@@ -809,8 +820,6 @@ Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 14%, `SPF-2x4` 15%, `PINE-1x4` 15%,
 | Window trim | `PINE-1x2` | 19-1/2" | 10 |  |
 | Window trim | `PINE-1x2` | 16-1/2" | 10 |  |
 | Pop door block | `SPF-2x4` | 22-1/2" | 2 |  |
-| Pop door trim | `PINE-1x2` | 14" | 2 |  |
-| Pop door trim | `PINE-1x2` | 15" | 1 |  |
 | Ramp cleat | `PINE-1x4` | 12" | 2 | ramp board from nest-box plywood |
 | Door stile | `SPF-2x3` | 71-1/2" | 2 |  |
 | Door rail | `SPF-2x3` | 23" | 3 |  |
@@ -858,7 +867,7 @@ Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 14%, `SPF-2x4` 15%, `PINE-1x4` 15%,
 | Gate rail | `PT-2x4` | 29" | 2 |  |
 | Gate brace | `PT-2x4` | 72-1/16" | 1 | corner to corner |
 
-Offcut share by stock: `PT-4x4` 1%, `PT-2x4` 18%, `SPF-2x4` 21%, `PINE-1x4` 14%, `SPF-2x3` 10%, `T111-19/32` 15%, `PINE-1x2` 16%, `SPF-2x6` 18%.
+Offcut share by stock: `PT-4x4` 1%, `PT-2x4` 16%, `SPF-2x4` 21%, `PINE-1x4` 14%, `SPF-2x3` 10%, `T111-19/32` 15%, `PINE-1x2` 6%, `SPF-2x6` 18%.
 
 ## 20. How the Garden cottage works
 
@@ -892,6 +901,8 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 | Skid | `PT-4x4` | 96" | 3 |  |
 | Deck rim | `PT-2x4` | 96" | 2 |  |
 | Deck joist | `PT-2x4` | 69" | 5 |  |
+| Deck block | `PT-2x4` | 21-3/4" | 2 |  |
+| Deck block | `PT-2x4` | 22-1/2" | 2 |  |
 | Low wall plate | `SPF-2x4` | 96" | 2 |  |
 | Low wall stud | `SPF-2x4` | 63-3/8" | 5 |  |
 | High wall plate | `SPF-2x4` | 96" | 2 |  |
@@ -933,8 +944,6 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 | Window trim | `PINE-1x2` | 24-1/2" | 4 |  |
 | Window trim | `PINE-1x2` | 22-1/2" | 4 |  |
 | Pop door block | `SPF-2x4` | 21-3/4" | 2 |  |
-| Pop door trim | `PINE-1x2` | 14" | 2 |  |
-| Pop door trim | `PINE-1x2` | 15" | 1 |  |
 | Ramp cleat | `PINE-1x4` | 12" | 2 | ramp board from nest-box plywood |
 | Door stile | `SPF-2x3` | 71-1/2" | 2 |  |
 | Door rail | `SPF-2x3` | 23" | 3 |  |
@@ -953,11 +962,12 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 | Roost cleat | `SPF-2x4` | 35" | 2 |  |
 | Rafter | `SPF-2x4` | 93-1/8" | 5 |  |
 | Fly rafter | `SPF-2x4` | 93-1/8" | 2 |  |
+| Overhang block | `SPF-2x4` | 9-3/4" | 3 |  |
 | Fascia | `PINE-1x4` | 60" | 2 |  |
 | Fascia | `PINE-1x4` | 54" | 2 |  |
 | Rake board | `PINE-1x4` | 93-1/8" | 2 |  |
 
-Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 20%, `SPF-2x4` 9%, `PINE-1x4` 12%, `SPF-2x3` 10%, `T111-19/32` 6%, `PINE-1x2` 13%.
+Offcut share by stock: `PT-4x4` 0%, `PT-2x4` 7%, `SPF-2x4` 8%, `PINE-1x4` 12%, `SPF-2x3` 10%, `T111-19/32` 6%, `PINE-1x2` 24%.
 
 ## 22. How the Modern works
 
@@ -986,6 +996,10 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 | Leg brace | `PT-2x4` | 16" | 8 | 45° both ends |
 | Deck rim | `PT-2x4` | 72" | 2 |  |
 | Deck joist | `PT-2x4` | 57" | 5 |  |
+| Deck block | `PT-2x4` | 14-3/4" | 1 |  |
+| Deck block | `PT-2x4` | 15" | 1 |  |
+| Deck block | `PT-2x4` | 17-3/4" | 1 |  |
+| Deck block | `PT-2x4` | 17" | 1 |  |
 | End plate | `SPF-2x3` | 67-1/2" | 2 |  |
 | End stud, at the siding joint | `SPF-2x3` | 21" | 4 | 63° top, along the rafter |
 | End stud, long | `SPF-2x3` | 55-1/2" | 2 | 63° top, along the rafter |
@@ -993,8 +1007,6 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 | End stud, beside the nests | `SPF-2x3` | 37" | 2 | 63° top, along the rafter |
 | Nest crosspiece | `SPF-2x3` | 30-7/16" | 2 |  |
 | End stud, over the nests | `SPF-2x3` | 39" | 2 | 63° top, along the rafter |
-| Pop door trim | `PINE-1x2` | 14" | 2 |  |
-| Pop door trim | `PINE-1x2` | 15" | 1 |  |
 | Window trim | `PINE-1x2` | 13-1/2" | 2 |  |
 | Window trim | `PINE-1x2` | 16-1/2" | 2 |  |
 | Nest lip | `PINE-1x4` | 30-7/16" | 1 |  |
@@ -1031,7 +1043,7 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 | Hatch rib | `SPF-2x3` | 41-1/4" | 4 |  |
 | Hatch edge board | `PINE-1x4` | 44" | 1 |  |
 
-Offcut share by stock: `PT-4x4` 23%, `PT-2x4` 24%, `SPF-2x3` 9%, `PINE-1x2` 31%, `PINE-1x4` 9%, `T111-19/32` 20%, `SPF-2x4` 8%, `SPF-2x6` 27%.
+Offcut share by stock: `PT-4x4` 23%, `PT-2x4` 19%, `SPF-2x3` 9%, `PINE-1x2` 19%, `PINE-1x4` 9%, `T111-19/32` 20%, `SPF-2x4` 8%, `SPF-2x6` 27%.
 
 ## 24. How the A-frame works
 

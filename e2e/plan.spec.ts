@@ -46,21 +46,21 @@ test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await openPlan(page);
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   const total = shopping.locator('.grand td');
-  await expect(total).toHaveText('$1,389.78');
+  await expect(total).toHaveText('$1,555.88');
   await shopping.getByLabel('Price of 2x4x8 stud').fill('5');
-  await expect(total).toHaveText('$1,406.94');
+  await expect(total).toHaveText('$1,573.04');
   await shopping.getByLabel('Already have: Exterior caulk').check();
-  await expect(total).toHaveText('$1,391.54');
+  await expect(total).toHaveText('$1,557.64');
   await shopping.getByLabel('Sales tax, percent').fill('8.25');
-  await expect(total).toHaveText('$1,506.35');
+  await expect(total).toHaveText('$1,686.15');
 
   await page.reload();
-  await expect(total).toHaveText('$1,506.35');
+  await expect(total).toHaveText('$1,686.15');
   await page.goto('design/');
-  await expect(page.locator('.total')).toHaveText('About $1,510');
+  await expect(page.locator('.total')).toHaveText('About $1,690');
   await openPlan(page);
   await page.getByRole('button', { name: 'Reset my prices' }).click();
-  await expect(total).toHaveText('$1,389.78');
+  await expect(total).toHaveText('$1,555.88');
 });
 
 test('emptying a price brings ours back', async ({ page }) => {

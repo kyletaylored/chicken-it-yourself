@@ -14,6 +14,7 @@ test('shows a part picked from the list', async ({ page }) => {
 
 test('shows a part picked by clicking the coop', async ({ page }) => {
   await openDesign(page);
+  await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: 'Front', exact: true }).click();
   await page.waitForTimeout(1500); // The camera glides into place.
   const box = (await canvas(page).boundingBox())!;
@@ -83,7 +84,7 @@ test('works without 3D', async ({ page }) => {
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
   await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
   await choose(page, 'Roof', /Asphalt shingles/);
-  await expect(page.locator('.total')).toHaveText('About $1,380');
+  await expect(page.locator('.total')).toHaveText('About $1,540');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter/ }).click();
   await expect(page.locator('.picked')).toContainText('cut to 57-1/8 in');
@@ -107,4 +108,34 @@ test('the home page and style guide fit, and their pictures load', async ({ page
         .toBeGreaterThan(0);
     }
   }
+});
+
+test('doors open and close, one by one or all together', async ({ page }) => {
+  const errors = await openDesign(page);
+  await page.getByRole('button', { name: 'Front', exact: true }).click();
+  await page.waitForTimeout(1500); // The camera glides into place.
+  const tools = page.getByRole('button', { name: 'Open doors' });
+  await changesPicture(page, () => tools.click());
+  await page.getByRole('button', { name: 'Close doors' }).click();
+  await page.waitForTimeout(1500);
+
+  await page.getByRole('button', { name: 'Look closer' }).click();
+  const chicken = page.getByLabel('Chicken door');
+  await expect(chicken).not.toBeChecked();
+  await changesPicture(page, () => page.getByLabel('Left door').check());
+  await expect(page.getByRole('button', { name: 'Close doors' })).toBeVisible();
+  await chicken.check();
+  await page.getByRole('button', { name: 'Close doors' }).click();
+  await expect(chicken).not.toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test('clicking a door opens it', async ({ page }) => {
+  await openDesign(page);
+  await page.getByRole('button', { name: 'Front', exact: true }).click();
+  await page.waitForTimeout(1500);
+  const box = (await canvas(page).boundingBox())!;
+  await canvas(page).click({ position: { x: box.width / 2 - 20, y: box.height / 2 } });
+  await expect(page.getByRole('button', { name: 'Close doors' })).toBeVisible();
+  await expect(page.locator('.picked')).toBeEmpty();
 });

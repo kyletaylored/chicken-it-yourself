@@ -3,7 +3,7 @@ import { D2X4, D2X6, DECK_PLY_T, LUMBER_T, OUT, SIDING_T, SPACING } from '../con
 import { box, rect } from '../geometry';
 import type { Layout } from '../types';
 import { deck, paver, vinyl } from './base';
-import { baysBetween, center, cut, startKit, wall, wallSheet, type Kit, type Wall } from './kit';
+import { baysBetween, cut, startKit, wall, wallSheet, type Kit, type Wall } from './kit';
 import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
 import {
   innerWindow,
@@ -22,7 +22,6 @@ import {
   peakedOutline,
   peakedTrim,
   plateOf,
-  popTrim,
   SKIRT,
   THICK,
   type Body,
@@ -178,7 +177,6 @@ export function layoutGarden(design: Design): Layout {
   const popWall = run ? back : left;
   const popBay = run ? BACK_BAYS[1]! : BAYS[3]!;
   popDoor(kit, popWall, popBay, FLOOR);
-  popTrim(kit, popWall, center(popBay), FLOOR);
   ramp(kit, popWall, popBay, FLOOR, RAMP);
   const skirt = BOTTOM + SKIRT;
   walkInDoor(kit, front, { opening: OPENING, floor: FLOOR, head: HEAD, skirt, x: true });
@@ -233,6 +231,7 @@ export function layoutGarden(design: Design): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,

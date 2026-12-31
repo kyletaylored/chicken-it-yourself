@@ -142,6 +142,7 @@ export function layoutBreezeway(design: Design): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: (COOP * D) / 144,
@@ -152,6 +153,7 @@ export function layoutBreezeway(design: Design): Layout {
       runInside: [COOP + SIDING_T, W - D2X4, D2X4, D - D2X4],
       roostInches: roostLength,
       nestBoxes: 2 * design.nestBanks,
+      anchors: 6,
       // Two front and two back panels, the far end, four panels under the coop, and the apron.
       hardwareClothFt:
         (2 * 94.5 + 2 * 71.375 + 92 + 80 + 4 * FLOOR) / 12 +

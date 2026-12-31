@@ -1,9 +1,9 @@
 import type { Design } from '../design';
 import { COS, D2X4, LUMBER_T, OUT } from '../constants';
-import { box, prism, rect } from '../geometry';
+import { box, braces, prism, rect } from '../geometry';
 import type { Point } from '../types';
 import { paver } from './base';
-import { cut, ITEM, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
+import { cut, ITEM, swings, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
 import type { Slope } from './walls';
 
 const MESH = [0, 0.1] as const;
@@ -68,7 +68,8 @@ export function panel(kit: Kit, w: Wall, spec: Panel) {
 }
 
 /** A gate with flat 2x4 stiles and rails, hung on a post inside its panel. */
-function swingGate({ add }: Kit, w: Wall, { width, height }: Gate, u: number, header: number) {
+function swingGate(kit: Kit, w: Wall, { width, height }: Gate, u: number, header: number) {
+  const { add } = kit;
   const post = u + width + 2 * GATE_GAP;
   add(
     'GATE-POST',
@@ -92,7 +93,8 @@ function swingGate({ add }: Kit, w: Wall, { width, height }: Gate, u: number, he
       wallBox(w, [at, at + D2X4], flat, [z0, z1]),
       'frame',
     );
-  for (const [i, z] of [z0, (z0 + z1 - D2X4) / 2, z1 - D2X4].entries())
+  const middle = (z0 + z1 - D2X4) / 2;
+  for (const [i, z] of [z0, middle, z1 - D2X4].entries())
     add(
       `GATE-RAIL-${i + 1}`,
       'Gate rail',
@@ -102,9 +104,27 @@ function swingGate({ add }: Kit, w: Wall, { width, height }: Gate, u: number, he
       wallBox(w, [u0 + D2X4, u1 - D2X4], flat, [z, z + D2X4]),
       'frame',
     );
+  // In the lower half, mirrored so it starts at the hinges, which are on the post.
+  const [brace] = braces([-(u1 - D2X4), -(u0 + D2X4)], [z0 + D2X4, middle], D2X4, false);
+  add(
+    'GATE-BRACE',
+    'Gate brace',
+    'gate',
+    'PT-2x4',
+    cut(brace!.length),
+    wallSheet(
+      w,
+      flat,
+      brace!.outline.map(([at, z]) => [-at, z] as const),
+    ),
+    'frame',
+    { note: 'from the bottom hinge up to the latch side' },
+  );
   add('GATE-MESH', 'Gate mesh', 'gate', 'HC', ITEM, wallBox(w, [u0, u1], MESH, [z0, z1]), 'mesh', {
     solid: false,
   });
+  const parts = /^GATE-(STILE|RAIL|BRACE|MESH)/;
+  swings(kit, w, { id: 'gate', name: 'Gate', parts }, u1, -1, 0);
 }
 
 interface SlopedPanel {
@@ -297,3 +317,7 @@ const DETACHED_GAP = 96;
 /** Left end of an add-on run: against the coop's corner trim, or a path away. */
 export const runStart = (kind: 'attached' | 'detached', W: number) =>
   W + OUT + (kind === 'attached' ? 0 : DETACHED_GAP + D2X4);
+
+/** Ground anchors for an add-on run: two for every 8 ft. */
+export const runAnchors = (run: Design['run']) =>
+  run.kind === 'none' ? 0 : 2 * Math.ceil(run.length / 96);

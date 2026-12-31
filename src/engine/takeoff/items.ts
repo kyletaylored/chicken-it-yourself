@@ -99,7 +99,7 @@ export function areaAndCountItems(
   const gatePairs = tallGate ? 2 * gates : gates;
   buy('HINGE-PR', doors + 2 * (walkIn + hatches) + gatePairs + design.nestBanks + shutters);
   buy('LATCH', 2 * (doors + walkIn + hatches + gates + design.nestBanks) + shutters);
-  buy('POPKIT', 1);
+  buy('AUTODOOR', 1);
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));

@@ -1,6 +1,6 @@
 import { LUMBER_T, OUT, SIDING_T } from '../constants';
-import { box, prism } from '../geometry';
-import type { Assembly, Layer, Material, Part, Point, Prism, Source } from '../types';
+import { box, prism, type Vec3 } from '../geometry';
+import type { Assembly, Layer, Material, Move, Part, Point, Prism, Source } from '../types';
 
 export interface Bay {
   from: number;
@@ -75,6 +75,32 @@ export const wallRun = (w: Wall, u0: number, u1: number, outline: readonly Point
     outline.map(([v, z]) => [w.at + outward(w) * v, z]),
   );
 
+/** A direction in a wall's own terms: along it, outward and up. */
+const direction = (w: Wall, u: number, v: number, z: number): Vec3 =>
+  alongX(w) ? [u, outward(w) * v, z] : [outward(w) * v, u, z];
+
+/** Swings a door around its upright edge at `u`, outward. `reach` points from there to its other
+ * edge, and `v` is how far out from the framing its hinges turn: at the face of its trim, if any. */
+export function swings(kit: Kit, w: Wall, opens: Opens, u: number, reach: 1 | -1, v = SIDING_T) {
+  const [x, y] = alongX(w) ? [u, across(w, v, v)[0]] : [across(w, v, v)[0], u];
+  const about = cross(direction(w, reach, 0, 0), direction(w, 0, 1, 0));
+  kit.move(opens, { turn: { at: [x, y, 0], about, degrees: 105 } });
+}
+
+/** Lifts a lid that is hinged against the wall at height `z`. */
+export function lifts(kit: Kit, w: Wall, opens: Opens, z: number, degrees = 70) {
+  const [at] = across(w, SIDING_T, SIDING_T);
+  const about = cross(direction(w, 0, 1, 0), [0, 0, 1]);
+  kit.move(opens, { turn: { at: alongX(w) ? [0, at, z] : [at, 0, z], about, degrees } });
+}
+
+/** Turning around this takes `a` toward `b`. */
+const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+
 export const cut = (length: number): Source => ({ kind: 'cut', length });
 export const ITEM: Source = { kind: 'item' };
 
@@ -128,9 +154,19 @@ export type Add = (
   extra?: { solid?: boolean; note?: string; unit?: string },
 ) => void;
 
+/** Something that opens: the parts it takes with it, and how it moves. */
+interface Opens {
+  id: string;
+  name: string;
+  /** Tests an id without the coop's prefix, such as DOOR-L-LEAF. */
+  parts: RegExp;
+}
+
 export interface Kit {
   parts: Part[];
+  moves: Move[];
   add: Add;
+  move(opens: Opens, how: Pick<Move, 'turn' | 'slide'>): void;
   /** Full id of a part, such as COT-RAFTER-1. */
   id(tag: string): string;
 }
@@ -143,7 +179,12 @@ export function startKit(prefix: string): Kit {
     const part = { id: id(tag), name, assembly, material, source, shape, layer, solid };
     parts.push({ ...part, ...(note ? { note } : {}), ...(unit ? { unit: id(unit) } : {}) });
   };
-  return { parts, add, id };
+  const moves: Move[] = [];
+  const move: Kit['move'] = ({ id: tag, name, parts: test }, how) => {
+    const partIds = parts.map((p) => p.id).filter((p) => test.test(p.slice(prefix.length + 1)));
+    moves.push({ id: tag, name, partIds, ...how });
+  };
+  return { parts, moves, add, move, id };
 }
 
 const QUARTER_TURN: Record<Side, Side> = {
@@ -168,8 +209,18 @@ export function turned(kit: Kit, size: number): Kit {
   };
   const move = (assembly: Assembly) =>
     assembly.replace(/(?<=-)(front|back|left|right)$/, (s) => QUARTER_TURN[s as Side]) as Assembly;
+  const spin = ([x, y, z]: Vec3): Vec3 => [-y, x, z];
   return {
     ...kit,
+    move: (opens, { turn: hinge, slide }) => {
+      const at = hinge && spin(hinge.at);
+      kit.move(opens, {
+        ...(at && {
+          turn: { ...hinge, at: [at[0] + size, at[1], at[2]], about: spin(hinge.about) },
+        }),
+        ...(slide && { slide: spin(slide) }),
+      });
+    },
     add: (tag, name, assembly, material, source, shape, layer, extra) =>
       kit.add(tag, name, move(assembly), material, source, turn(shape), layer, extra),
   };

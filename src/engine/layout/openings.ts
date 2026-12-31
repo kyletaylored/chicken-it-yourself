@@ -17,6 +17,8 @@ import {
   cut,
   ITEM,
   lidSeal,
+  lifts,
+  swings,
   wallBox,
   wallRun,
   wallSheet,
@@ -31,7 +33,12 @@ export const DOOR = { sill: 6, head: 42, lap: 0.75 };
 /** Top of the board that keeps litter in under a pair of doors: a 2x4 on edge on the wall plate. */
 const CURB = LUMBER_T + D2X4;
 export const NEST = { floor: 18, width: 11.25, depth: 12, height: 12 };
-export const POP = { width: 12, height: 14, sill: 3 };
+/** Opening for the chicken door. The makers of the common battery-powered kind ask for this size. */
+export const POP = { width: 8, height: 10, sill: 3 };
+/** The door itself: a flat frame on the siding, with its motor above the opening. */
+export const AUTO_DOOR = { width: 9.5, below: 1, above: 3 };
+/** The ramp is wider than the door, so hens can turn on it. */
+const RAMP_WIDTH = 12;
 
 /**
  * Ready-made flush-mount shed windows. `opening` is the hole the maker asks for, and the flange
@@ -82,6 +89,8 @@ export function accessDoor(
       'frame',
       { note: 'cleats on cut-out siding' },
     );
+  const parts = new RegExp(`^${tag}-(LEAF|BATTEN)`);
+  swings(kit, w, { id: tag, name: 'Access door', parts }, u1, -1);
 }
 
 /** Edges of a pair of doors that takes up two inner bays, along the wall. */
@@ -169,9 +178,13 @@ export function doubleDoors(kit: Kit, w: Wall, { floor, head, drip }: DoorPair) 
     );
   // The middle strip is fixed to one door and covers the joint, so the other closes behind it.
   strip('M', joint - D2X4 / 2);
+  if (drip !== undefined) {
+    strip('L', u0);
+    strip('R', u1 - D2X4);
+  }
+  swings(kit, w, { id: 'DOOR-L', name: 'Left door', parts: /^DOOR-(L-|TRIM-[LM]$)/ }, u0, 1, OUT);
+  swings(kit, w, { id: 'DOOR-R', name: 'Right door', parts: /^DOOR-(R-|TRIM-R$)/ }, u1, -1, OUT);
   if (drip === undefined) return;
-  strip('L', u0);
-  strip('R', u1 - D2X4);
   add(
     'DOOR-TRIM-TOP',
     'Door trim',
@@ -255,6 +268,8 @@ export function windows(
       kit.add(`${tag}-SHUTTER`, 'Shutter', assembly, 'T111-19/32', source, shape, 'siding');
       const mesh = wallBox(w, [u0 - 1, u1 + 1], [-0.1, 0], [z0 - 1, z1 + 1]);
       kit.add(`${tag}-MESH`, 'Window mesh', assembly, 'HC', ITEM, mesh, 'mesh', { solid: false });
+      const opens = { id: tag, name: 'Shutter', parts: new RegExp(`^${tag}-SHUTTER$`) };
+      swings(kit, w, opens, u0, 1);
     }
 
     windowTrim(kit, w, tag, name, [u0, u1], [z0, z1], slot.room);
@@ -362,33 +377,59 @@ function windowUnit(
 export const windowMeshFt = ({ count, type, size }: Design['windows']) =>
   count * (type === 'shutter' && size === '18x23' ? 1 : 0.5);
 
-/** Pop door with a slider on the inside face of the studs. */
+/** An automatic chicken door, with a block above and below its opening. */
 export function popDoor(kit: Kit, w: Wall, bay: Bay, floor: number) {
   const u0 = center(bay) - POP.width / 2;
   const [z0, z1] = [floor + POP.sill, floor + POP.sill + POP.height];
   w.holes.push(rect(u0, u0 + POP.width, z0, z1));
   blocks(kit, w, 'POP', 'Pop door block', bay, z0, z1);
-  kit.add(
-    'POP-SLIDER',
-    'Pop door slider',
-    `pop-door-${w.faces}`,
-    'CDX-15/32',
-    ITEM,
-    wallBox(w, [u0 - 1, u0 + POP.width + 1], [-D2X4 - PLY_T, -D2X4], [z0 - 1, z1 + 1]),
-    'fixture',
-  );
+  autoDoor(kit, w, [u0, u0 + POP.width], [z0, z1]);
+}
+
+/** Its panel slides up past the top of the frame, so that much of the wall has to be clear. */
+export function autoDoor(
+  kit: Kit,
+  w: Wall,
+  [u0, u1]: readonly [number, number],
+  [z0, z1]: readonly [number, number],
+) {
+  const part = (id: string, shape: ReturnType<typeof wallBox>, extra = {}) =>
+    kit.add(
+      id,
+      'Automatic chicken door',
+      `pop-door-${w.faces}`,
+      'AUTODOOR',
+      ITEM,
+      shape,
+      'fixture',
+      extra,
+    );
+  const { width, below, above } = AUTO_DOOR;
+  const side = (width - POP.width) / 2;
+  const [a0, a1] = [u0 - side, u1 + side];
+  const [b0, b1] = [z0 - below, z1 + above];
+  const face = SIDING_T;
+  const opening = rect(u0, u1, z0, z1);
+  part('POP-DOOR', wallSheet(w, [face, face + 0.25], rect(a0, a1, b0, b1), [opening]));
+  const unit = { unit: 'POP-DOOR' };
+  const motor = wallBox(w, [a0, a1], [face + 0.25, face + 1.5], [z1 + 0.4, b1]);
+  part('POP-DOOR-MOTOR', motor, unit);
+  const panel = wallBox(w, [u0 - 0.3, u1 + 0.3], [face + 0.05, face + 0.15], [z0 - 0.3, b1 - 0.1]);
+  part('POP-DOOR-PANEL', panel, { ...unit, solid: false });
+  const opens = { id: 'chicken-door', name: 'Chicken door', parts: /^POP-DOOR-PANEL$/ };
+  kit.move(opens, { slide: [0, 0, POP.height] });
 }
 
 /** Ramp from a pop door, down to the ground. It starts at the outside of the coop's trim. */
 export function ramp({ add }: Kit, w: Wall, bay: Bay, floor: number, length: number) {
-  const u0 = center(bay) - POP.width / 2;
+  const u0 = center(bay) - RAMP_WIDTH / 2;
   const top: Point = [OUT, floor + POP.sill];
   const run = Math.sqrt(length ** 2 - top[1] ** 2);
   const [rc, rs] = [run / length, top[1] / length];
   /** Point at distance s down the ramp and t above its lower face. */
   const at = (s: number, t: number): Point => [top[0] + s * rc + t * rs, top[1] - s * rs + t * rc];
   const slab = (s0: number, s1: number, t0: number, t1: number) =>
-    wallRun(w, u0, u0 + POP.width, [at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)]);
+    wallRun(w, u0, u0 + RAMP_WIDTH, [at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)]);
   add('RAMP', 'Ramp board', 'ramp', 'CDX-15/32', ITEM, slab(0, length, 0, PLY_T), 'fixture');
   for (let i = 0; 6 + i * 11 + D2X4 <= length; i++) {
     const s = 6 + i * 11;
@@ -397,7 +438,7 @@ export function ramp({ add }: Kit, w: Wall, bay: Bay, floor: number, length: num
       'Ramp cleat',
       'ramp',
       'PINE-1x4',
-      cut(POP.width),
+      cut(RAMP_WIDTH),
       slab(s, s + D2X4, PLY_T, PLY_T + TRIM_T),
       'fixture',
       { note: 'ramp board from nest-box plywood' },
@@ -405,6 +446,10 @@ export function ramp({ add }: Kit, w: Wall, bay: Bay, floor: number, length: num
   }
 }
 
+/** Height of the board a lid is hinged to, for boxes whose floor is at `z`. */
+const hingeBoard = (z: number) => [z + 14 + PLY_T, z + 14 + PLY_T + D2X4] as const;
+/** Lies flat behind the siding, for the hinge board's screws. */
+const HINGE_BLOCK = 'Nest hinge block';
 const NEST_WIDTH = 2 * NEST.width + 3 * PLY_T;
 /** Nest braces are 14 in 2x4s with 45° ends, so one 8 ft board makes the whole shelf. */
 const BRACE = { length: 14, reach: 14 * Math.SQRT1_2 };
@@ -414,6 +459,9 @@ export function nestBank(kit: Kit, w: Wall, label: string, bay: Bay, floor: numb
   const z = floor + NEST.floor;
   const tag = `NEST-${label}`;
   blocks(kit, w, tag, 'Nest block', bay, z, z + NEST.height);
+  const length = bay.to - bay.from;
+  const block = wallBox(w, [bay.from, bay.to], [-LUMBER_T, 0], hingeBoard(z));
+  kit.add(`${tag}-BLOCK-HINGE`, HINGE_BLOCK, w.assembly, 'SPF-2x4', cut(length), block, 'frame');
   nestOpening(kit, w, `${tag}-LIP`, [bay.from, bay.to], z);
   nestBoxes(kit, w, tag, nestCenter(bay), z);
 }
@@ -433,14 +481,21 @@ export function splitNestBank(
   const tag = `NEST-${label}`;
   const z = floor + height;
   const middle = (bays[0].to + bays[1].from) / 2;
-  const block = (id: string, [u0, u1]: readonly [number, number], z0: number, z1: number) =>
+  const block = (
+    id: string,
+    [u0, u1]: readonly [number, number],
+    z0: number,
+    z1: number,
+    name = u1 - u0 > LUMBER_T ? 'Nest block' : 'Nest side stud',
+    depth: number = D2X4,
+  ) =>
     kit.add(
       `${tag}-${id}`,
-      u1 - u0 > LUMBER_T ? 'Nest block' : 'Nest side stud',
+      name,
       w.assembly,
       'SPF-2x4',
       cut(Math.max(u1 - u0, z1 - z0)),
-      wallBox(w, [u0, u1], [-D2X4, 0], [z0, z1]),
+      wallBox(w, [u0, u1], [-depth, 0], [z0, z1]),
       'frame',
     );
   const top = z + NEST.height;
@@ -451,6 +506,8 @@ export function splitNestBank(
     block(`STUD-${i + 1}`, stud, floor + LUMBER_T, top);
     block(`BLOCK-SILL-${i + 1}`, hole, z - LUMBER_T, z);
     block(`BLOCK-HEAD-${i + 1}`, [bay.from, bay.to], top, top + LUMBER_T);
+    const behind = [bay.from, bay.to] as const;
+    block(`BLOCK-HINGE-${i + 1}`, behind, ...hingeBoard(z), HINGE_BLOCK, LUMBER_T);
     nestOpening(kit, w, `${tag}-LIP-${i + 1}`, hole, z);
   });
   nestBoxes(kit, w, tag, middle, z);
@@ -541,17 +598,19 @@ function nestBoxes(kit: Kit, w: Wall, tag: string, middle: number, z: number) {
     ]),
   );
   // Gives the lid's hinges solid wood to hold on to, above the joint where rain could get in.
-  const hinge = lid(v0) + PLY_T;
+  const [hinge, hingeTop] = hingeBoard(z);
   kit.add(
     `${tag}-HINGE-BOARD`,
     'Nest hinge board',
     assembly,
     'PINE-1x4',
     cut(NEST_WIDTH),
-    wallBox(w, [u0, u1], [SIDING_T, OUT], [hinge, hinge + D2X4]),
+    wallBox(w, [u0, u1], [SIDING_T, OUT], [hinge, hingeTop]),
     'siding',
   );
   lidSeal(kit, w, `${tag}-LID-SEAL`, assembly, [u0, u1], { z: hinge + 0.05, drop: 2 / NEST.depth });
+  const parts = new RegExp(`^${tag}-LID$`);
+  lifts(kit, w, { id: `${tag}-lid`, name: 'Nest box lid', parts }, hinge, 60);
 }
 
 /** Middle of the 24 in grid space a bay is in. */

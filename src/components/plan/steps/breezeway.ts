@@ -11,7 +11,16 @@ import {
   roofSteps,
   trimStep,
 } from './cottage';
-import { FRONT, isIn, list, ROOF_BOARDS, type Draft, type Steps } from './shared';
+import {
+  FRONT,
+  isIn,
+  list,
+  ROOF_BOARDS,
+  type Draft,
+  type Steps,
+  DIG,
+  HINGE_BLOCKS,
+} from './shared';
 
 /** Snapped first, so a size a hair under a sixteenth isn't rounded down to the one below. */
 const inches = (n: number) => formatInches(Math.round(n * 16) / 16);
@@ -95,7 +104,7 @@ export const breezeway: Steps = (layout) => {
     from: [0.75, -1, 0.6],
     needs: ['A helper', 'drill', '4 ft level', 'string line', 'shovel', '3 in screws'],
     how: [
-      'Call 811 a few days before you dig. They mark buried lines for free.',
+      DIG,
       `Set all ${pavers} pavers flush with the ground and level with each other. Dig out the high ones; never shim under a leg.`,
       `Lay the floor frame upside down. The joists start ${joists} in from the front. Put two 3 in screws through the rim into each end.`,
       `Screw the ${legs} legs tight inside the frame, three along each long side, four screws each.`,
@@ -131,12 +140,13 @@ export const breezeway: Steps = (layout) => {
     title: 'Stand the panels',
     places: isPanel,
     adds: (p) => p.name === 'Tie plate',
-    needs: ['Two helpers', 'level', 'clamps', 'ladder', '3 in screws'],
+    needs: ['Two helpers', 'level', 'clamps', 'ladder', '3 in screws', '6 ground anchors'],
     how: [
       'Stand the front panels on their pavers, outside the floor frame, and brace them. Then do the back.',
       'Fit the end panels between the front and back ones. Screw every panel to its neighbors, every 12 in.',
       `Screw the mid rails around the coop into the floor frame. Their tops are level with the floor, ${inches(floor)} above the ground.`,
       'Screw the tie plates along the tops of the front and back panels. Counting from the left, their joint sits over the second panel joint in front and the first at the back.',
+      'Put in a ground anchor at each corner, and one in the middle of the front and the back. Strap them to the bottom rails.',
     ],
     check: 'Every upright is plumb, and the tie plates are straight along a string line.',
   };
@@ -158,6 +168,7 @@ export const breezeway: Steps = (layout) => {
       ...(parts.some((p) => p.name === 'Nest block')
         ? [
             'Fit the nest blocks between the studs of the left wall, one above and one below each opening.',
+            HINGE_BLOCKS,
           ]
         : []),
     ],
@@ -178,7 +189,7 @@ export const breezeway: Steps = (layout) => {
       '2 latches',
     ],
     how: [
-      'Screw the gate together flat: two stiles and three rails.',
+      'Screw the gate together flat: two stiles, three rails and the brace, which runs from the bottom hinge up to the latch side.',
       'Check that both diagonals match, then cover it with hardware cloth.',
       'Set it in the opening with a 1/4 in gap on each side. Hang it on two pairs of hinges.',
       'Add both latches.',

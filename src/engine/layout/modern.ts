@@ -3,7 +3,7 @@ import { D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T } from '../co
 import { box, rect } from '../geometry';
 import type { Layout, Point, Source } from '../types';
 import { deck, paver, vinyl } from './base';
-import { baysBetween, center, cut, startKit, wall, wallBox, wallSheet } from './kit';
+import { baysBetween, cut, startKit, wall, wallBox, wallSheet } from './kit';
 import type { Kit, Wall } from './kit';
 import { LEAN, leanEaveMeshFt, leanRoof, leanRoofSize, leanUnder } from './lean';
 import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
@@ -18,7 +18,7 @@ import {
   windowMeshFt,
   windows,
 } from './openings';
-import { framer, popTrim, THICK, type Span } from './peaked';
+import { framer, THICK, type Span } from './peaked';
 import { walkInDoor } from './walkin';
 import { longSiding, longWall } from './walls';
 
@@ -112,7 +112,6 @@ export function layoutModern(design: Design): Layout {
   );
   const popBay = BAYS[3]!;
   popDoor(kit, left, popBay, FLOOR);
-  popTrim(kit, left, center(popBay), FLOOR);
   ramp(kit, left, popBay, FLOOR, RAMP);
   walkInDoor(kit, front, { opening: OPENING, floor: FLOOR, head: HEAD, skirt: BOTTOM, x: false });
 
@@ -152,6 +151,7 @@ export function layoutModern(design: Design): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,

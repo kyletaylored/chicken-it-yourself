@@ -19,7 +19,7 @@ function signedDistance([x, y]: Point, polygon: readonly Point[]): number {
 }
 
 /** How far a point is inside a part. Changes by at most 1 per inch moved. */
-function depth(shape: Prism, p: readonly number[]): number {
+export function depth(shape: Prism, p: readonly number[]): number {
   const k = 'xyz'.indexOf(shape.axis);
   const flat = p.filter((_, i) => i !== k) as unknown as Point;
   return Math.min(

@@ -1,8 +1,8 @@
-import { D2X3, D2X4, LUMBER_T, SIDING_T } from '../constants';
+import { D2X3, D2X4, LUMBER_T, SIDING_T, OUT } from '../constants';
 import { rect } from '../geometry';
-import { wallSheet, type Kit, type Wall } from './kit';
+import { swings, wallSheet, type Kit, type Wall } from './kit';
 import { DOOR } from './openings';
-import { barnFace, framer, type Span } from './peaked';
+import { BARN_DOOR, barnFace, framer, type Span } from './peaked';
 
 interface WalkIn {
   /** Edges of the doorway, which starts at the floor. */
@@ -51,4 +51,5 @@ export function walkInDoor(kit: Kit, w: Wall, { opening, floor, head, skirt, x }
     hinges: [z0, middle, z1 - D2X4].map((z) => z + D2X4 / 2),
     latches: [z0 + 24, z0 + 42],
   });
+  swings(kit, w, { id: 'door', name: 'Door', parts: BARN_DOOR }, u0, 1, OUT);
 }

@@ -19,6 +19,7 @@ export type Finish =
   | 'mesh'
   | 'vinyl'
   | 'paver'
+  | 'autoDoor'
   | 'hardware';
 
 const PAINTED = new Set([
@@ -29,7 +30,6 @@ const PAINTED = new Set([
   'Fascia',
   'Rake board',
   'Skirt board',
-  'Pop door trim',
   'Nest box trim',
   'Hatch edge board',
 ]);
@@ -41,7 +41,7 @@ const DOORS = new Set(['Access door', 'Walk-in door']);
 /** Boards on the face of a barn door, a shade lighter than the door. */
 const DOOR_FACE = /^Barn door /;
 
-export function finishOf({ name, material }: Part): Finish {
+export function finishOf({ id, name, material }: Part): Finish {
   if (PAINTED.has(name)) return 'trim';
   if (NESTS.has(name)) return 'stained';
   if (DOORS.has(name)) return 'doors';
@@ -74,6 +74,8 @@ export function finishOf({ name, material }: Part): Finish {
       return 'mesh';
     case 'VINYL':
       return 'vinyl';
+    case 'AUTODOOR':
+      return id.endsWith('-MOTOR') ? 'hardware' : 'autoDoor';
     case 'STEEL':
       return 'hardware';
     case 'PAVER':
@@ -158,6 +160,7 @@ export function colorsFor(color: Design['color'], model: ModelId): Record<Finish
     mesh: '#8a9296',
     vinyl: '#c9c2b4',
     paver: '#a9a59d',
+    autoDoor: '#73787b',
     hardware: '#26282a',
     ...STYLE[model]?.others,
     ...(color === 'natural-cedar' && STYLE[model] ? ALL_CEDAR.others : {}),

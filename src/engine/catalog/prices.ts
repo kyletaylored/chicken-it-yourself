@@ -91,7 +91,7 @@ export const PRICE_BOOK = {
   TIE: item('Rafter tie', 'Fasteners', 0.9),
   'HINGE-PR': item('Exterior hinges, pair', 'Doors and windows', 8),
   LATCH: item('Two-step predator-resistant latch', 'Doors and windows', 8),
-  POPKIT: item('Pop door track and cord', 'Doors and windows', 15),
+  AUTODOOR: item('Automatic chicken door', 'Doors and windows', 130),
   'RUBBER-FT': item('EPDM rubber strip, 6 in wide, per ft', 'Finish', 2),
   CAULK: item('Exterior caulk', 'Finish', 7),
   'STAIN-GAL': item('Exterior stain, gallon', 'Finish', 38),

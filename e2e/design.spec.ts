@@ -10,14 +10,14 @@ test('the home page leads to the designer', async ({ page }) => {
 
 test('A2: changing the roof changes the picture, cost and shopping list', async ({ page }) => {
   const errors = await openDesign(page);
-  await expect(page.locator('.total')).toHaveText('About $1,390');
+  await expect(page.locator('.total')).toHaveText('About $1,560');
   await changesPicture(page, () => choose(page, 'Roof', /Asphalt shingles/));
-  await expect(page.locator('.total')).toHaveText('About $1,380');
+  await expect(page.locator('.total')).toHaveText('About $1,540');
   await page.getByRole('link', { name: 'Get the plan' }).click();
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   await expect(shopping).toContainText('Architectural shingles');
   await expect(shopping).not.toContainText('Corrugated metal panel');
-  await expect(shopping).toContainText('$1,377.62');
+  await expect(shopping).toContainText('$1,543.72');
   expect(errors).toEqual([]);
 });
 
@@ -82,7 +82,7 @@ test('a gable roof is offered where it fits, and is dropped where it does not', 
   await openDesign(page);
   await changesPicture(page, () => choose(page, 'Roof', /^Gable/));
   await expect(page).toHaveURL(/s=gable/);
-  await expect(page.locator('.total')).toHaveText('About $1,500');
+  await expect(page.locator('.total')).toHaveText('About $1,670');
   await expect(page.getByText('expect drips by the doors')).toBeVisible();
   await changesPicture(page, () => choose(page, 'Coop', /Homestead/));
   await expect(await choice(page, 'Roof', /^Gable/)).toBeChecked();
@@ -98,7 +98,7 @@ test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
   await expect(length).toBeDisabled();
   await expect(page.getByText('Add a run to choose its length.')).toBeVisible();
   await changesPicture(page, () => choose(page, 'Run', /Attached to the coop/));
-  await expect(page.locator('.total')).toHaveText('About $1,870');
+  await expect(page.locator('.total')).toHaveText('About $2,060');
   await expect(page.getByText('Snow can pile up on a wire mesh top.')).toBeVisible();
   await changesPicture(page, () => choose(page, 'Run', /^12 ft/));
   await expect(page).toHaveURL(/run=attached-144/);
@@ -123,7 +123,7 @@ test('the Modern always has its long window', async ({ page }) => {
   await openDesign(page);
   await changesPicture(page, () => choose(page, 'Coop', /Modern/));
   await expect(page).toHaveURL(/m=modern.*s=slant.*w=slider-18x23-2.*c=/);
-  await expect(page.locator('.total')).toHaveText('About $2,070');
+  await expect(page.locator('.total')).toHaveText('About $2,200');
   await open(page, 'Windows');
   await expect(page.getByText('The long window over the nest boxes always comes')).toBeVisible();
   await page.getByRole('link', { name: 'Get the plan' }).click();
@@ -135,7 +135,7 @@ test('the A-frame comes with a metal roof and one square window', async ({ page 
   await choose(page, 'Roof', /Asphalt shingles/);
   await changesPicture(page, () => choose(page, 'Coop', /A-frame/));
   await expect(page).toHaveURL(/m=aframe&r=metal.*w=slider-18x23-0/);
-  await expect(page.locator('.total')).toHaveText('About $1,660');
+  await expect(page.locator('.total')).toHaveText('About $1,790');
   await expect(await choice(page, 'Roof', /Asphalt shingles/)).toBeDisabled();
   // Going on to another coop brings its windows back.
   await choose(page, 'Coop', /Farmhouse/);
@@ -152,7 +152,7 @@ test('the Garden cottage takes a run under its own roof', async ({ page }) => {
   await expect(page).toHaveURL(/m=garden.*run=attached-144/);
   await expect(lengths).toHaveCount(3);
   await expect(lengths.first()).toBeEnabled();
-  await expect(page.locator('.total')).toHaveText('About $3,610');
+  await expect(page.locator('.total')).toHaveText('About $3,730');
   await expect(page.getByText('A full flock of 12 needs the 16 ft one.')).toBeVisible();
 });
 
@@ -160,7 +160,7 @@ test('the Farmhouse takes a run under its own roof', async ({ page }) => {
   const errors = await openDesign(page, '?m=cottage&run=detached-192');
   await changesPicture(page, () => choose(page, 'Coop', /Farmhouse/));
   await expect(page).toHaveURL(/m=farmhouse.*s=gable.*run=attached-96/);
-  await expect(page.locator('.total')).toHaveText('About $2,320');
+  await expect(page.locator('.total')).toHaveText('About $2,450');
   await open(page, 'Run');
   const lengths = page.getByRole('group', { name: 'Run length' }).getByRole('radio');
   await expect(lengths).toHaveCount(3);

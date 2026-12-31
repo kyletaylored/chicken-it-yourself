@@ -37,6 +37,7 @@ import {
   apron,
   underMesh,
   panel,
+  runAnchors,
   runStart,
   slopedPanel,
 } from './run';
@@ -250,6 +251,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,
@@ -260,6 +262,7 @@ function layoutRaised(design: Design, shape: Shape): Layout {
       sidingSqFt: W === 48 ? 64 : ridge === undefined ? 96 : 128,
       roostInches: roostLength,
       nestBoxes: 2 * design.nestBanks,
+      anchors: 4 + runAnchors(run),
       hardwareClothFt: meshFt,
       ...(runInside ? { runInside } : {}),
     },

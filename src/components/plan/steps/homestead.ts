@@ -14,7 +14,18 @@ import {
   underSteps,
   type Walls,
 } from './cottage';
-import { BACK, FRONT, isIn, list, marks, type Draft, type Steps } from './shared';
+import {
+  BACK,
+  FRONT,
+  isIn,
+  list,
+  marks,
+  type Draft,
+  type Steps,
+  DIG,
+  HINGE_BLOCKS,
+  seamLine,
+} from './shared';
 
 const inches = formatInches;
 const num = (n: number) => formatInches(n).replace(' in', '');
@@ -101,6 +112,7 @@ export const homestead: Steps = (layout: Layout) => {
               .join(' '),
           ]
         : []),
+      ...(nests.length ? [HINGE_BLOCKS] : []),
       open
         ? 'Screw the siding on, then turn each wall over and cut those openings out, following the framing.'
         : 'Screw the siding on every 6 in around the edges and every 12 in along the studs.',
@@ -134,13 +146,15 @@ export const homestead: Steps = (layout: Layout) => {
       (p.assembly === 'base' && p.layer !== 'mesh') ||
       (p.assembly === 'deck' && p.layer === 'frame'),
     from: [0.75, -1, 0.6],
-    needs: ['A helper', 'drill', '4 ft level', 'shovel', '3 in screws'],
+    needs: ['A helper', 'drill', '4 ft level', 'shovel', '3 in screws', '4 ground anchors'],
     how: [
-      'Call 811 a few days before you dig. They mark buried lines for free.',
+      DIG,
       `Set the ${pavers} pavers flush with the ground and level with each other, in three rows.`,
       `Lay the ${skids} skids on them, running ${gable ? 'front to back' : 'side to side'}.`,
       `Screw the floor frame together. The joists start ${marks(parts, gable ? 1 : 0, 'Deck joist', 'deck')} from the ${gable ? 'front' : 'left'}, with two 3 in screws through the rim into each end.`,
+      ...seamLine(parts),
       'Set the frame on the skids, joists running across them. Square it, then screw it to every skid with angled 3 in screws.',
+      'Put in a ground anchor beside each corner, and strap it to its skid.',
     ],
     check: `The top is level both ways, and both diagonals measure ${inches(Math.hypot(...size))}, within 1/8 in of each other.`,
   };

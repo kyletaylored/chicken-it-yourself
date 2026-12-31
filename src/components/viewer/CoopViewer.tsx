@@ -66,6 +66,7 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
   const [hens, setHens] = useState(true);
   const [chosen, setChosen] = useState<{ key: string; part?: Part }>();
   const [looking, setLooking] = useState(false);
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const camera = useRef<CameraHandle>(null);
   const list = useRef<HTMLUListElement>(null);
 
@@ -75,6 +76,8 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
   // New paint must not rebuild every shape, so the parts stay the same object.
   const shape = JSON.stringify({ ...design, color: undefined });
   const parts = useMemo(() => built.parts, [shape]);
+  const moves = useMemo(() => built.moves, [shape]);
+  const anyOpen = moves.some((m) => opened.has(m.id));
   const groups = useMemo(() => partGroups(parts), [parts]);
   const group = groups.find((g) => g.key === chosen?.key);
   const visible = useMemo(
@@ -104,6 +107,12 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
     },
     [groups],
   );
+  const swing = (id: string) =>
+    setOpened((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const show = (id: ViewId) => {
     setView(id);
     camera.current?.show(id);
@@ -118,6 +127,7 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
     setHidden(new Set());
     setExploded(0);
     setChosen(undefined);
+    setOpened(new Set());
     show('corner');
   };
 
@@ -172,6 +182,10 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
                     person={person}
                     hens={hens}
                     camera={camera}
+                    moves={moves}
+                    open={opened}
+                    opens={!looking}
+                    onOpen={swing}
                     onSelect={select}
                   />
                 </Suspense>
@@ -223,6 +237,16 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
             <Icon name="sizes" />
             Sizes
           </button>
+          {mode !== 'flat' && (
+            <button
+              type="button"
+              className="sizes-button"
+              onClick={() => setOpened(new Set(anyOpen ? [] : moves.map((m) => m.id)))}
+            >
+              <Icon name="door" />
+              {anyOpen ? 'Close doors' : 'Open doors'}
+            </button>
+          )}
           {share}
         </div>
         {mode !== 'flat' && (
@@ -285,6 +309,18 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
                   <input type="checkbox" checked={person} onChange={() => setPerson(!person)} />
                   Person, 5 ft 8 in
                 </label>
+              </fieldset>
+              <fieldset>
+                <legend>Open</legend>
+                {moves.map(({ id, name }, i) => {
+                  const same = moves.filter((m) => m.name === name);
+                  return (
+                    <label key={id}>
+                      <input type="checkbox" checked={opened.has(id)} onChange={() => swing(id)} />
+                      {same.length > 1 ? `${name} ${same.indexOf(moves[i]!) + 1}` : name}
+                    </label>
+                  );
+                })}
               </fieldset>
               <label className="slider">
                 Pull the coop apart

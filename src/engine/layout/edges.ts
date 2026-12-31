@@ -34,7 +34,7 @@ export interface EdgeSpec {
 }
 
 /**
- * The bent metal that keeps rain off the edge boards (PRD section 6.4). Drip edge goes under the
+ * The bent metal that keeps rain off the edge boards (PRD section 6.5). Drip edge goes under the
  * roofing along the low edges, and under shingles at the sloping ends. Metal roofing has a trim
  * over its sloping ends instead. The high edge of a one-slope roof gets a cap over the roofing
  * that covers the whole board, because the board leans out at the bottom.

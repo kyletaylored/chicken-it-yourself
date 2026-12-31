@@ -3,7 +3,7 @@ import { D2X4, D2X6, DECK_PLY_T, FULL_LAP, LUMBER_T, OUT, SIDING_T } from '../co
 import { box, rect } from '../geometry';
 import type { CoopFacts, Layout, Point } from '../types';
 import { deck, paver, vinyl } from './base';
-import { baysBetween, cut, startKit, turned, wall, wallBox, wallSheet } from './kit';
+import { baysBetween, cut, startKit, turned, wall, wallBox, wallSheet, swings } from './kit';
 import type { Kit, Wall } from './kit';
 import {
   DOOR,
@@ -19,7 +19,15 @@ import {
 } from './openings';
 import type { WindowSlot } from './openings';
 import { eaveMeshFt, roof, roofSize } from './roof';
-import { addOnInside, addOnRun, addOnRunMeshFt, addOnRunSqFt, underMesh, runStart } from './run';
+import {
+  addOnInside,
+  addOnRun,
+  addOnRunMeshFt,
+  addOnRunSqFt,
+  runAnchors,
+  runStart,
+  underMesh,
+} from './run';
 import { cornerTrim, longSiding, longWall, slopedWall, wallShell } from './walls';
 
 /**
@@ -266,6 +274,7 @@ export function layoutHomestead(design: Design): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,
@@ -275,6 +284,7 @@ export function layoutHomestead(design: Design): Layout {
       sidingSqFt: ridge === undefined ? 216 : 232,
       roostInches: 2 * roostLength,
       nestBoxes: 2 * design.nestBanks,
+      anchors: 4 + runAnchors(run),
       hardwareClothFt: meshFt,
       ...(runInside ? { runInside } : {}),
     },
@@ -285,7 +295,8 @@ const OPENING = [50.25, 86.5] as const;
 const LEAF_FRAME = { width: 35.75, brace: 43.5 };
 
 /** The door takes up two bays. Its skin is cut out of one siding sheet. */
-function walkInDoor({ add, id }: Kit, w: Wall, { jack, jacks, header }: DoorSpot) {
+function walkInDoor(kit: Kit, w: Wall, { jack, jacks, header }: DoorSpot) {
+  const { add, id } = kit;
   const wood = (
     tag: string,
     name: string,
@@ -367,6 +378,8 @@ function walkInDoor({ add, id }: Kit, w: Wall, { jack, jacks, header }: DoorSpot
       wallBox(w, [x, x + D2X4], out, [z0, z1]),
       'siding',
     );
+  const parts = /^WALK-IN-(LEAF|STILE|RAIL|BRACE|TRIM-\d)/;
+  swings(kit, w, { id: 'door', name: 'Door', parts }, u0, 1, OUT);
   const middle = (u0 + u1) / 2;
   add(
     'WALK-IN-TRIM-TOP',

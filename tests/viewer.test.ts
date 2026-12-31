@@ -67,7 +67,7 @@ describe('views', () => {
         [...names].some((n) => n.startsWith(gone)),
         gone,
       ).toBe(false);
-    for (const kept of ['Back stud', 'Roost', 'Nest side', 'Side siding', 'Pop door slider'])
+    for (const kept of ['Back stud', 'Roost', 'Nest side', 'Side siding', 'Automatic chicken door'])
       expect(names, kept).toContain(kept);
   });
 

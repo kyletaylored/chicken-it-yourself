@@ -94,3 +94,22 @@ export function flatRafter(parts: readonly Part[]) {
 
 /** Writes one coop's steps from its parts, so every size in them follows the design. */
 export type Steps = (layout: Layout) => Draft[];
+
+/** Fitting the bought door, in the "inside" step. */
+export const DOOR_NEEDS = 'the automatic chicken door, its screws and batteries';
+export const chickenDoor = (wall: string) => [
+  `Screw the automatic chicken door to the outside of the ${wall}, square over its opening, with the motor at the top. If the maker's paper asks for a different opening, follow the paper.`,
+  'Put its batteries in and set it to open and close by light or by time.',
+];
+export const DOOR_BEDDING = 'Add 2 to 3 in of bedding, but keep it away from the chicken door.';
+export const HINGE_BLOCKS =
+  'Lay the nest hinge block flat against the back of the siding, above each opening. The screws of the lid hinge board go into it.';
+export const DIG =
+  'Call 811 a few days before you dig or put in anchors. They mark buried lines for free.';
+export const TIGHTEN =
+  'Tighten the straps on the ground anchors. Check them again after the first big wind.';
+/** Said where a floor's plywood has a joint across the joists. */
+export const seamLine = (parts: readonly Part[]) =>
+  parts.some((p) => p.name === 'Deck block')
+    ? ['Screw a block between the joists all along where the plywood joint goes.']
+    : [];

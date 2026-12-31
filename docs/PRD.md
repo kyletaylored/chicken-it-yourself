@@ -30,7 +30,7 @@ The site is also the owner's production tool. Every design is made from one smal
 - Live retailer pricing. Prices come from a file the owner updates.
 - Free-form drawing. People choose from valid options and cannot create an unbuildable coop.
 - Stamped engineering, permit drawings or a guarantee of code compliance.
-- Electrical, automatic doors, plumbing, insulation and heaters.
+- Wiring, plumbing, insulation and heaters. The chicken door is automatic, but runs on batteries.
 - A-frame roofs, and gable roofs on Bantam and Breezeway, whose roofs also cover their runs.
 
 ### 2.3 How we will know it works
@@ -133,11 +133,15 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 ### 6.2 Four choices that make it fast to build
 
 1. **Nested sides.** On 4 ft deep coops the front is 53-15/16 in and the back is 41-15/16 in. Together with a saw cut they use exactly one 96 in sheet. The two sloped sides also come from one sheet with a single diagonal cut. The whole 4x8 shell takes **three sheets of siding with no waste beyond the saw cuts.**
-2. **Openings fit between studs.** Windows, single doors, pop doors and nest banks each fit in one stud bay or on either side of a stud, so only the walk-in door and the double doors need a header.
+2. **Openings fit between studs.** Windows, single doors, chicken doors and nest banks each fit in one stud bay or on either side of a stud, so only the walk-in door and the double doors need a header.
 3. **Doors are the cut-outs.** The siding removed for an access door becomes the door.
 4. **One roof length.** 8 ft deep roofs use a full 10 ft metal panel. 4 ft deep roofs use half of one.
 
-### 6.3 Stud bays
+### 6.3 The chicken door
+
+Every coop has the common battery-powered kind, bought ready to mount. The opening is 8 in wide and 10 in tall, with its sill 3 in above the floor. The frame is 9-1/2 x 14 in and goes on the outside of the siding. Its panel slides up past the frame, so 12 in above it stays clear of trim, roof and windows. No brand is named.
+
+### 6.4 Stud bays
 
 A bay is the clear space between two studs. The configurator places openings in bays, never at arbitrary positions.
 
@@ -145,13 +149,13 @@ A bay is the clear space between two studs. The configurator places openings in 
 |---|---:|---|
 | Inner bay on a front or back wall; middle bays on an 8 ft side | 22-1/2 | Any opening |
 | End bay on a front or back wall | 21-3/4 | Any opening |
-| Bay on a 4 ft side; end bay on an 8 ft side | 18-1/4 | 12x18 window or pop door only |
+| Bay on a 4 ft side; end bay on an 8 ft side | 18-1/4 | 12x18 window or chicken door only |
 
 Breezeway's end wall is built from two panels, so its middle bays (L2, L3) are 21-3/4.
 
 An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does not fit the narrow bays. A two-box nest bank is 23.9 in wide outside, so banks can sit in neighboring bays. On Cottage a bank sits across a stud instead, with one box on each side.
 
-### 6.4 Framing rules
+### 6.5 Framing rules
 
 `W` is wall length along X, `D` is depth, `hi` and `lo` are framed heights of the front and back walls. For 4 ft deep raised coops `hi` = 49.6875 and `lo` = 37.6875. For Homestead `hi` = 91.75 and `lo` = 67.75.
 
@@ -216,10 +220,10 @@ The space between rafters is left open at both eaves and covered with hardware c
 **A-frame** is all roof, so it has no side walls. Section 24 of the reference take-off explains it:
 
 - Rafters from 8 ft 2x4s sit on the edge of a raised 6x5 ft floor and hang past it. Whole 8 ft panels cover each side.
-- It has a porch, and one square acrylic window that always comes with it. The window's trim starts more than twice as high as the top of the chicken door, so the door can open under it.
+- It has a porch, and one square acrylic window that always comes with it. The window's trim starts more than 12 in above the chicken door, so the door can open under it.
 - It comes only with a metal roof.
 
-### 6.5 Roof hatch
+### 6.6 Roof hatch
 
 Part of A-frame's right slope lifts up for cleaning. It lies in the roof, level with it. Rain is kept out in four places:
 
@@ -283,7 +287,7 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 
 Bays are numbered left to right on the front and back, and front to back on the sides. F front, B back, L left, R right, P the Breezeway partition.
 
-| Model | Access | Pop door | Nest banks, in order | Windows, in order | Default windows |
+| Model | Access | Chicken door | Nest banks, in order | Windows, in order | Default windows |
 |---|---|---|---|---|---:|
 | Farmhouse | Middle of the front | Right bay of the back | Middle of the right side | L2, R2 above the nest box | 2 |
 | Garden cottage | Middle of the front | L4, or the middle of the back with a run | Middle of the right side | L2, both ends of the right side, both sides of the door | 5 |
@@ -331,7 +335,7 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 |---|---|
 | Deck plywood | Floor area / 32, rounded up to half sheets |
 | Roof sheathing (shingle; metal on every model but Breezeway) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
-| Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came out one sheet over on Homestead |
+| Nest bank and ramp plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came out one sheet over on Homestead |
 | Purlins (metal on Breezeway) | 6 rows, no sheathing |
 | Farmhouse roofing | Both sides are 40 in, so three pieces come from a 10 ft panel. The nest box lid takes one more piece, or 14 sq ft of shingles |
 | Modern roofing | One 8 ft panel per 24 in of roof width, rounded up, plus one for the lid |
@@ -361,9 +365,9 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Latches | 2 per door, hatch, gate and nest bank; 1 per shutter |
 | Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
 | Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So does a Garden cottage run, plus 1 under the ridge post of a 12 or 16 ft one |
-| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage: 4, plus 2 for an 8 ft run or 4 for a longer one. Modern and A-frame: 4 |
+| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage: 4, plus 2 for an 8 ft run or 4 for a longer one. Modern and A-frame: 4. Breezeway: 6. Bantam, Cottage and Homestead: 4, plus 2 for every 8 ft of add-on run |
 | 3 in screws | 1 box for Farmhouse, A-frame, Bantam and Cottage, 2 for Garden cottage, Modern, Breezeway and Homestead, 1 more per add-on run |
-| Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 pop door kit; 1 box of mesh screws per 50 ft of hardware cloth |
+| Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 automatic chicken door; 1 box of mesh screws per 50 ft of hardware cloth |
 | Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
 
 A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
@@ -443,7 +447,7 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `TIE` | Rafter tie | 0.90 | Assumed |
 | `HINGE-PR` | Exterior hinge pair | 8.00 | Assumed |
 | `LATCH` | Two-step predator-resistant latch | 8.00 | Assumed |
-| `POPKIT` | Pop door track and cord | 15.00 | Assumed |
+| `AUTODOOR` | Automatic chicken door | 130.00 | Common battery models sold for $109 to $139 in December 2026 |
 | `RUBBER-FT` | EPDM rubber strip, 6 in wide, per ft | 2.00 | Assumed |
 | `CAULK` | Exterior caulk | 7.00 | Assumed |
 | `STAIN-GAL` | Exterior stain, gallon | 38.00 | Assumed |
@@ -522,6 +526,7 @@ Both lead to the same configurator with choices filled in.
 - **Layers:** show or hide roof, siding, framing and hardware cloth. "Inside" hides the roof and the front wall.
 - **Exploded view** slider that separates the assemblies.
 - Select a part to see its name, material and cut length, and highlight its line in the cut list.
+- **Open doors** button that opens every door, lid, gate and hatch the way it really opens. Clicking a door opens that one. "Look closer" has a checkbox for each, and there a click tells what a part is instead.
 - A hen model and a 5 ft 8 in person for scale, both optional.
 - **Sizes** button that draws width, depth, height and floor height around the coop. They are measured from the parts, so they can't disagree with the plan.
 - Built from the engine's parts as simple boxes and extruded shapes. No downloaded coop model files.
@@ -767,14 +772,14 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 |---|---|---|
 | V1 | Rafter sizes and spacing against the current IRC or AWC span tables for the owner's snow load, especially 2x6 at 24 in over 8 ft | Structural. Research did not find a usable table |
 | V2 | 2x4 deck joists at 24 in, legs and bracing with birds, bedding and a person's weight | Structural |
-| V3 | The rain edges in 6.4 against the makers' own instructions for the shingles, panels and trim bought | Only search summaries could be read. Also decide whether Breezeway's metal roof needs plywood over the coop |
+| V3 | The rain edges in 6.5 against the makers' own instructions for the shingles, panels and trim bought | Only search summaries could be read. Also decide whether Breezeway's metal roof needs plywood over the coop |
 | V4 | Window rough openings against the exact product bought | Listings vary by seller |
-| V5 | Wind anchoring for every raised coop and mesh run | Only Farmhouse, Garden cottage, Modern and A-frame have anchors so far, and nobody has checked their number or strength. Tall light coops can tip |
+| V5 | Wind anchoring for every raised coop and mesh run | Every coop and run has anchors now, but nobody has checked their number or strength. Tall light coops can tip |
 | V9 | Farmhouse's 9:12 roof framing, front header and nest box brackets | Structural |
 | V10 | Garden cottage's 2x6 ridge beam (8 ft spans, no ties, over the run too), how the rafters are fastened to it, and the header under its front post | Structural |
 | V11 | Modern's 2x4 rafters (5 ft 5 in between walls, 24 in apart, notched 1-1/8 in at the walls) against local snow, and the header over its long window | Structural |
 | V12 | A-frame's frame: how the rafters are held at the floor and ridge, the opening in the right slope, wind on such tall sides, the struts, and whether the hatch stays dry | Structural, and a hose test on the first build |
-| V13 | Small framing gaps found while writing the build steps: gates on Bantam, Breezeway and the add-on runs have no diagonal brace; the nest hinge board on the four older coops meets the studs only; some floor plywood joints cross the joists with no block under them; the front fly rafters on Modern are held only by the roof boards around them | Not decided yet |
+| V13 | Small framing fixes: a brace in every gate, a block behind every nest hinge board, blocks under floor plywood joints, and three blocks that hold Modern's front overhang | In the plans, but not checked by anyone qualified |
 | V6 | Every price marked "Assumed" | 33 of the 43 items in the price book |
 | V7 | GitHub Pages terms, read in full by the owner | See 12.5 |
 | V8 | Extension figures in 5.1 against the original pages | See 5.4 |

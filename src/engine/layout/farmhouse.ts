@@ -5,7 +5,6 @@ import type { Layout } from '../types';
 import { baseFrame, deck, legBraces, legs, vinyl } from './base';
 import {
   baysBetween,
-  center,
   cut,
   startKit,
   wall,
@@ -13,6 +12,7 @@ import {
   wallSheet,
   type Kit,
   type Wall,
+  swings,
 } from './kit';
 import { LID_ROOF_IN, nestBox, nestFrame, type NestBox } from './nestbox';
 import {
@@ -28,11 +28,11 @@ import {
 import { runEndMesh, runGate, runPanels, runPeak, runSides } from './peakedrun';
 import { apron, underMesh } from './run';
 import {
+  BARN_DOOR,
   barnFace,
   peakedHeight,
   peakedOutline,
   peakedTrim,
-  popTrim,
   THICK,
   type Body,
   type Span,
@@ -127,7 +127,6 @@ export function layoutFarmhouse(design: Design): Layout {
   endPlate(kit, back, 'BACK-PLATE-TOP', 'Back plate', [HEIGHT - LUMBER_T, HEIGHT]);
   const popBay = baysBetween(backStuds)[1]!;
   popDoor(kit, back, popBay, FLOOR);
-  popTrim(kit, back, center(popBay), FLOOR);
   ramp(kit, back, popBay, FLOOR, RAMP);
 
   sideSiding(kit, left, right);
@@ -165,6 +164,7 @@ export function layoutFarmhouse(design: Design): Layout {
   return {
     design,
     parts: kit.parts,
+    moves: kit.moves,
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,
@@ -263,6 +263,7 @@ function barnDoor(kit: Kit, w: Wall) {
     hinges: [z0 + D2X4 / 2, z1 - D2X4 / 2],
     latches: [z0 + 22, z0 + 34],
   });
+  swings(kit, w, { id: 'door', name: 'Door', parts: BARN_DOOR }, u0, 1, OUT);
 }
 
 /** One full sheet and half of another on each side. The two halves come from one sheet. */

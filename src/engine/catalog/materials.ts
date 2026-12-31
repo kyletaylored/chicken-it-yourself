@@ -22,6 +22,7 @@ export const MATERIAL_NAMES: Record<Material, string> = {
   GLASS: 'Window glass',
   ACRYLIC: 'Clear acrylic sheet, 1/4 in',
   VENT: 'ready-made louvered vent',
+  AUTODOOR: 'ready-made door that opens and closes by itself',
   STEEL: 'Black steel hardware',
   PAVER: 'Concrete paver, 12 x 12 in',
 };

@@ -1,20 +1,22 @@
 import { CameraControls } from '@react-three/drei';
-import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useImperativeHandle, useMemo, useRef, type ReactNode, type Ref } from 'react';
 import {
   BackSide,
   BufferAttribute,
   CanvasTexture,
   Color,
   EdgesGeometry,
+  type Group,
   Object3D,
   RepeatWrapping,
   RingGeometry,
   SRGBColorSpace,
   type BufferGeometry,
   type PerspectiveCamera,
+  Vector3,
 } from 'three';
-import type { Design, Layout, ModelId, Part } from '../../engine';
+import type { Design, Layout, ModelId, Move, Part } from '../../engine';
 import type { Vec3 } from '../../engine/geometry';
 import { colorsFor, finishOf, INK, type Finish } from '../appearance';
 import { explodeOffset, framing, VIEWS, type ViewId, henSpots } from './arrange';
@@ -40,6 +42,12 @@ interface Props {
   person: boolean;
   hens: boolean;
   camera: Ref<CameraHandle>;
+  moves: readonly Move[];
+  /** Ids of the doors that are open. */
+  open: ReadonlySet<string>;
+  /** Clicking a door opens it, instead of telling what the part is. */
+  opens: boolean;
+  onOpen(id: string): void;
   onSelect(part: Part | null): void;
 }
 
@@ -129,8 +137,6 @@ function Camera({ model, parts, exploded, view, sizes, camera }: Props) {
     const horizontal = Math.atan(Math.tan(vertical) * aspect);
     return (radius * 0.92) / Math.sin(Math.min(vertical, horizontal));
   };
-  const smooth = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const show = (id: ViewId, animate: boolean) => {
     const { from } = VIEWS[id];
     const scale = distance(reach.radius) / Math.hypot(...from);
@@ -171,6 +177,41 @@ function Camera({ model, parts, exploded, view, sizes, camera }: Props) {
   );
 }
 
+const smooth = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Seconds a door takes to open. */
+const OPENING_TIME = 0.8;
+
+/** Turns or slides what is inside it to where it is when open. */
+function Moving({ move, open, children }: { move: Move; open: boolean; children: ReactNode }) {
+  const group = useRef<Group>(null);
+  const share = useRef(open ? 1 : 0);
+  const { turn, slide } = move;
+  const about = useMemo(() => new Vector3(...(turn?.about ?? [0, 0, 1])), [turn]);
+  useFrame(({ invalidate }, delta) => {
+    const g = group.current;
+    if (!g) return;
+    const goal = open ? 1 : 0;
+    // After a rest, the first frame counts all the time since the last one.
+    const step = smooth() ? Math.min(delta, 1 / 30) / OPENING_TIME : 1;
+    const now = share.current;
+    share.current = goal > now ? Math.min(goal, now + step) : Math.max(goal, now - step);
+    const at = share.current;
+    const eased = at * at * (3 - 2 * at);
+    if (turn) g.quaternion.setFromAxisAngle(about, (eased * turn.degrees * Math.PI) / 180);
+    if (slide) g.position.set(...slide).multiplyScalar(eased);
+    if (at !== goal) invalidate();
+  });
+  const at = turn?.at ?? ([0, 0, 0] as const);
+  return (
+    <group position={at}>
+      <group ref={group}>
+        <group position={at.map((v) => -v) as unknown as Vec3}>{children}</group>
+      </group>
+    </group>
+  );
+}
+
 interface Solid {
   part: Part;
   finish: Finish;
@@ -178,7 +219,14 @@ interface Solid {
   edges: BufferGeometry;
 }
 
-function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Props) {
+function Coop(props: Props) {
+  const { model, parts, visible, selected, color, exploded, moves, open, opens } = props;
+  const doors = useMemo(
+    () => new Map(moves.flatMap((m) => m.partIds.map((id) => [id, m] as const))),
+    [moves],
+  );
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => () => void (canvas.style.cursor = ''), [canvas, opens]);
   const solids = useMemo<Solid[]>(
     () =>
       parts.map((part) => {
@@ -206,7 +254,9 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
   const click = (event: ThreeEvent<MouseEvent>, part: Part) => {
     if (event.delta > CLICK_SLOP) return;
     event.stopPropagation();
-    onSelect(part);
+    const door = opens && doors.get(part.id);
+    if (door) props.onOpen(door.id);
+    else props.onSelect(part);
   };
 
   return solids.map(({ part, finish, geometry, edges }) => {
@@ -214,14 +264,21 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
     if (!chosen && !visible.has(part.id)) return null;
     const texture = chosen ? undefined : textures[finish];
     const seeThrough = finish === 'mesh' || finish === 'glass';
-    return (
-      <group key={part.id} position={explodeOffset(model, part.assembly, exploded)}>
+    const door = doors.get(part.id);
+    const solid = (
+      <>
         <mesh
           geometry={geometry}
           castShadow={!seeThrough}
           receiveShadow
           renderOrder={chosen ? 2 : 0}
           onClick={(e) => click(e, part)}
+          onPointerOver={(e) => {
+            // Only what is in front counts, not a door behind it.
+            e.stopPropagation();
+            canvas.style.cursor = opens && door ? 'pointer' : '';
+          }}
+          onPointerOut={() => (canvas.style.cursor = '')}
         >
           <meshLambertMaterial
             // three.js only picks up a texture being added or removed on a new material.
@@ -243,6 +300,17 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
             depthTest={!chosen}
           />
         </lineSegments>
+      </>
+    );
+    return (
+      <group key={part.id} position={explodeOffset(model, part.assembly, exploded)}>
+        {door ? (
+          <Moving move={door} open={open.has(door.id)}>
+            {solid}
+          </Moving>
+        ) : (
+          solid
+        )}
       </group>
     );
   });

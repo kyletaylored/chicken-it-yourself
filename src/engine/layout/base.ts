@@ -110,6 +110,23 @@ export function deck({ add }: Kit, { x, y, rims, joists, top, sheets }: DeckSpec
       'frame',
     ),
   );
+  // Joints that cross the joists need something under them between one joist and the next.
+  const starts = sheets.map((s) => (rims === 'x' ? s[2] : s[0]));
+  const seams = [...new Set(starts)].filter((o) => o > over[0]);
+  const inner = joists.slice(1).map((a, i) => [joists[i]! + LUMBER_T, a] as const);
+  seams.forEach((o) =>
+    inner.forEach(([a0, a1], i) =>
+      add(
+        `DECK-BLOCK-${i + 1}`,
+        'Deck block',
+        'deck',
+        'PT-2x4',
+        cut(a1 - a0),
+        board(a0, a1, o - LUMBER_T / 2, o + LUMBER_T / 2),
+        'frame',
+      ),
+    ),
+  );
   sheets.forEach(([x0, x1, y0, y1], i) =>
     add(
       sheets.length > 1 ? `DECK-PLY-${i + 1}` : 'DECK-PLY',

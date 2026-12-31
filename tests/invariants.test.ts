@@ -4,10 +4,10 @@ import { layout, MODELS, takeoff, UnsupportedDesignError } from '../src/engine';
 import { KERF } from '../src/engine/constants';
 import { bounds, box, polygonArea, prism, type Bounds } from '../src/engine/geometry';
 import { MODEL_IDS, ROOFS, type Design } from '../src/engine/design';
-import type { Part, Point } from '../src/engine/types';
+import type { Move, Part, Point } from '../src/engine/types';
 import { flatSize } from '../src/engine/takeoff/sheets';
 import { allDesigns, allRuns, coop, cottage, label, SEED_PRICES } from './helpers';
-import { overlap, overlappingParts } from './overlap';
+import { depth, overlap, overlappingParts } from './overlap';
 
 const GROUPS: [string, Design[]][] = [
   ...MODEL_IDS.map((id): [string, Design[]] => [id, allDesigns(id)]),
@@ -579,7 +579,6 @@ describe('A-frame geometry', () => {
   const { parts } = layout(coop('aframe'));
   const find = (id: string) => parts.find((p) => p.id === `AF-${id}`)!;
   const named = (name: string) => parts.filter((p) => p.name === name);
-  const floor = Math.max(...named('Deck plywood').map((p) => bounds(p.shape).max[2]));
   /** Turns parts drawn along the hinge around it. */
   const swing = (moving: Part[], [a, b]: Point, degrees: number) => {
     const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
@@ -594,7 +593,7 @@ describe('A-frame geometry', () => {
       still.filter((p) => p.solid && overlap(m.shape, p.shape)).map((p) => `${m.id} ${p.id}`),
     );
 
-  it('opens the hatch without hitting anything', () => {
+  it('opens the hatch without hitting anything', { timeout: 20_000 }, () => {
     const moving = parts.filter((p) => p.assembly === 'hatch' && p.name !== 'Gas strut' && p.solid);
     const still = parts.filter((p) => p.assembly !== 'hatch');
     // On its outer face, at the top.
@@ -615,12 +614,6 @@ describe('A-frame geometry', () => {
     const drop = (Math.atan2(4, 14) * 180) / Math.PI;
     for (let a = 0; a <= 70; a += 5)
       expect(hits(swing(wider, hinge, a + drop), still), `${a}°`).toEqual([]);
-  });
-
-  it('keeps the window clear of the open chicken door', () => {
-    const top = Math.max(...named('Pop door trim').map((p) => bounds(p.shape).min[2]));
-    const sill = Math.min(...named('Window trim').map((p) => bounds(p.shape).min[2]));
-    expect(sill - floor).toBeGreaterThan(2 * (top - floor));
   });
 
   it('sets the hatch level with the roof, under panels that lap its joints', () => {
@@ -753,4 +746,135 @@ it('refuses designs that cannot be built', () => {
     coop('aframe', { windows: { ...windows, count: 1 } }),
   ])
     expect(() => layout(design)).toThrow(UnsupportedDesignError);
+});
+
+/** Where a point ends up when a door has turned that share of the way. */
+function turning({ at, about: [kx, ky, kz], degrees }: NonNullable<Move['turn']>, share: number) {
+  const angle = (share * degrees * Math.PI) / 180;
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return (p: readonly number[]) => {
+    const [x, y, z] = p.map((v, i) => v - at[i]!) as [number, number, number];
+    const along = (kx * x + ky * y + kz * z) * (1 - c);
+    return [
+      at[0] + x * c + (ky * z - kz * y) * s + kx * along,
+      at[1] + y * c + (kz * x - kx * z) * s + ky * along,
+      at[2] + z * c + (kx * y - ky * x) * s + kz * along,
+    ];
+  };
+}
+
+/** Points inside a part, no more than 2 in apart. */
+function samples({ shape }: Part) {
+  const { min, max } = bounds(shape);
+  const steps = [0, 1, 2].map((i) => {
+    const size = max[i]! - min[i]!;
+    const n = Math.ceil(size / 2);
+    return Array.from({ length: n + 1 }, (_, k) => min[i]! + 0.05 + ((size - 0.1) * k) / n);
+  });
+  return steps[0]!
+    .flatMap((x) => steps[1]!.flatMap((y) => steps[2]!.map((z) => [x, y, z])))
+    .filter((p) => depth(shape, p) > 0);
+}
+
+describe('doors that open', () => {
+  const all = [...MODEL_IDS.flatMap((m) => ROOFS.map((roof) => ({ ...MODELS[m].defaults, roof })))]
+    .filter((d) => MODELS[d.model].roofs.includes(d.roof))
+    .concat(allRuns());
+
+  it('leaves the makers’ 12 in above the chicken door clear, for its panel', () => {
+    for (const d of all) {
+      const { parts } = layout(d);
+      const { min, max } = bounds(parts.find((p) => p.id.endsWith('POP-DOOR'))!.shape);
+      const way = box(min[0], max[0], min[1], max[1], max[2], max[2] + 12);
+      const hit = parts.filter((p) => !p.id.includes('POP-DOOR') && overlap(way, p.shape));
+      expect(
+        hit.map((p) => p.id),
+        label(d),
+      ).toEqual([]);
+    }
+  });
+
+  it('gives every door, lid and gate parts of its own and a way to open', () => {
+    for (const d of all) {
+      const { moves, parts } = layout(d);
+      const moved = moves.flatMap((m) => m.partIds);
+      expect(new Set(moved).size, label(d)).toBe(moved.length);
+      for (const m of moves) {
+        expect(m.partIds.length, `${label(d)} ${m.id}`).toBeGreaterThan(0);
+        expect(Boolean(m.turn) !== Boolean(m.slide)).toBe(true);
+      }
+      const names = moves.map((m) => m.name);
+      expect(names.filter((n) => n === 'Chicken door')).toHaveLength(1);
+      const doors = parts.filter((p) => /^(Access|Walk-in) door$/.test(p.name)).map((p) => p.id);
+      const gate = parts.filter((p) => p.assembly === 'gate').map((p) => p.id);
+      const lids = parts.filter((p) => p.name === 'Nest lid').map((p) => p.id);
+      expect(moved).toEqual(expect.arrayContaining([...doors, ...gate, ...lids]));
+    }
+  });
+
+  it('opens them without hitting anything', { timeout: 20_000 }, () => {
+    for (const d of all.filter((x) => x.nestBanks > 0)) {
+      const { moves, parts } = layout(d);
+      const solid = parts.filter((p) => p.solid);
+      for (const { id, partIds, turn } of moves) {
+        if (!turn) continue;
+        const moving = solid.filter((p) => partIds.includes(p.id));
+        const still = solid
+          .filter((p) => !partIds.includes(p.id))
+          .map((p) => ({ ...p, ...bounds(p.shape) }));
+        const points = moving.flatMap((p) => samples(p).map((point) => ({ id: p.id, point })));
+        for (const share of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) {
+          const at = turning(turn, share);
+          const hit = points.flatMap(({ id: mover, point }) => {
+            const p = at(point);
+            return still
+              .filter(
+                ({ min, max, shape }) =>
+                  p.every((v, i) => v > min[i]! + 0.13 && v < max[i]! - 0.13) &&
+                  depth(shape, p) > 0.13,
+              )
+              .map((q) => `${mover} x ${q.id}`);
+          });
+          expect([...new Set(hit)], `${label(d)} ${id} ${share}`).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it('holds up every joint in the floor plywood', () => {
+    for (const m of MODEL_IDS) {
+      const { parts } = layout(MODELS[m].defaults);
+      const deck = parts.filter((p) => p.assembly === 'deck');
+      const wood = deck.filter((p) => p.layer === 'frame').map((p) => bounds(p.shape));
+      const sheets = deck.filter((p) => p.name === 'Deck plywood').map((p) => bounds(p.shape));
+      for (const { min, max } of sheets)
+        for (const axis of [0, 1] as const) {
+          const along = axis ? 0 : 1;
+          for (let at = min[along] + 0.5; at < max[along]; at += 1) {
+            const held = wood.some(
+              (w) =>
+                w.min[along] <= at &&
+                w.max[along] >= at &&
+                w.min[axis] <= min[axis] + 0.01 &&
+                w.max[axis] > min[axis] + 0.01,
+            );
+            expect(held, `${m} ${axis} at ${at}`).toBe(true);
+          }
+        }
+    }
+  });
+
+  it('braces every gate from its bottom hinge', () => {
+    for (const d of all) {
+      const { parts, moves } = layout(d);
+      const gate = moves.find((m) => m.id === 'gate');
+      if (!gate) continue;
+      const brace = parts.find((p) => p.name === 'Gate brace')!;
+      const at = brace.shape.axis === 'x' ? 1 : 0;
+      const lowest = brace.shape.profile.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+      const { min, max } = bounds(brace.shape);
+      const hinge = gate.turn!.at[at];
+      expect(Math.abs(lowest - hinge), label(d)).toBeLessThan((max[at] - min[at]) / 2);
+    }
+  });
 });

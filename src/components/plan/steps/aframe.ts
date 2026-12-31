@@ -1,7 +1,22 @@
 import { formatInches, type Layout, type Part } from '../../../engine';
 import { bounds, type Vec3 } from '../../../engine/geometry';
 import { plural } from '../../text';
-import { BACK, END_WALLS, flatRafter, FRONT, isIn, marks, ROOF_BOARDS, type Draft } from './shared';
+import {
+  BACK,
+  END_WALLS,
+  flatRafter,
+  FRONT,
+  isIn,
+  marks,
+  ROOF_BOARDS,
+  type Draft,
+  chickenDoor,
+  DOOR_BEDDING,
+  DOOR_NEEDS,
+  seamLine,
+  DIG,
+  TIGHTEN,
+} from './shared';
 
 const porchPaver = (p: Part) => /-PAVER-P\d$/.test(p.id);
 const HATCH_FRAME = new Set(['Short rafter', 'Hatch crosspiece', 'Hatch stop']);
@@ -48,8 +63,9 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
         plural(facts.anchors ?? 0, 'ground anchor'),
       ],
       how: [
-        'Call 811 a few days before you dig or put in anchors. They mark buried lines for free.',
+        DIG,
         `Lay the frame upside down on flat ground. The joists run front to back and start ${marks(parts, 0, 'Deck joist', 'deck')} from the left. Put two 3 in screws through the rim into each end.`,
+        ...seamLine(parts),
         'Stand a leg in each corner and one in the middle of the front and back, tight against the frame. Use four screws each.',
         'Screw the braces between the corner legs and the frame, two on each side of the coop.',
         'Set the pavers flush with the ground and level with each other. Dig out the high ones; never shim under a leg.',
@@ -211,7 +227,7 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
       how: [
         'Stain the siding, bottom edges and cut edges first. Let it dry.',
         'Drill the holes in the acrylic a little bigger than the screws, because it grows in the sun. Run caulk around the opening, then screw it on.',
-        'Put the trim around the window and the chicken door.',
+        'Put the trim around the window.',
         'On the back, screw the vent over its opening, with caulk along the top and sides.',
       ],
       check: 'Water from a hose runs off the window and the vent, and none gets inside.',
@@ -261,14 +277,15 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
       from: [0.8, -1, 0.7],
       hides: (p) =>
         isIn('roof', 'roof-frame', 'hatch', 'wall-front', 'windows-front', 'trim-front')(p),
-      needs: ['Drill', '3 in screws', '1-5/8 in screws', 'pop door track and cord'],
+      needs: ['Drill', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
       how: [
         `Screw two ${inches(roostTop)} legs under each roost, 2 in from its ends, with the wide face of the roost up. Round its top edges with sandpaper first.`,
         'Stand one roost near the front and one near the back. They are not fastened, so they lift out through the hatch for cleaning.',
-        "Fit the chicken door's track inside the front wall, and run its cord to where you can reach it.",
+        ...chickenDoor('front wall'),
         'Screw the cleats to the ramp, then hook or hinge its top to the front of the porch.',
       ],
-      check: 'The chicken door slides all the way up, and both roosts stand steady.',
+      check:
+        'The chicken door opens all the way, clear of the window trim, and both roosts stand steady.',
     },
     {
       id: 'last',
@@ -279,8 +296,8 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
         'Shut everything and look for light from inside. Close any gap over 1/2 in with hardware cloth.',
         'Run your hand over the inside for screw tips and wire ends.',
         'Spray the roof, the joint above the hatch and both sides of it with a hose, then look for drips.',
-        'Tighten the straps on the ground anchors. Check them again after the first big wind.',
-        'Add 2 to 3 in of bedding, but keep it out of the chicken door track.',
+        TIGHTEN,
+        DOOR_BEDDING,
       ],
       check: 'Every latch takes two steps to open. Raccoons can manage one.',
     },
