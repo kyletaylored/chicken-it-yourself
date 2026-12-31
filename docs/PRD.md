@@ -120,7 +120,7 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 
 | Name | Value | Note |
 |---|---:|---|
-| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, Modern (72 x 96) and A-frame (72 x 60) |
+| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, Modern (72 x 96) with its run and A-frame (72 x 60) |
 | Stud, joist and rafter spacing | 24 | On center |
 | Actual 2x3 / 2x4 / 2x6 / 4x4 | 1.5 x 2.5 / 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
 | Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse and Garden cottage are 9:12: cos = 0.8, 37° cuts. Modern is 4:12: cos = 0.948683, 18° cuts. A-frame is 2 up for 1 across: cos = 0.447214, 63° cuts with a circular saw |
@@ -215,7 +215,8 @@ The space between rafters is left open at both eaves and covered with hardware c
 - One roof slope falls from the right wall to the left one, on notched 2x4 rafters. Whole 8 ft panels cover it.
 - The door is at the tall end of the front, and has no X.
 - A fixed 10x35 window is always there, high on the right, under a doubled header on its own jacks.
-- The corner boards are painted like the siding, and there are no skirt boards.
+- The corner boards are painted like the siding, and there are no skirt boards, so the ramp hinges to a block of its own.
+- With a run, the roof carries on over it. Its low side is 6 ft 2 in tall and its high side 8 ft 1 in, so there are no posts inside, and its gate is at the tall side.
 
 **A-frame** is all roof, so it has no side walls. Section 24 of the reference take-off explains it:
 
@@ -244,7 +245,7 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 |---|---|---|---|---|---|
 | **Farmhouse** | Raised 4x6 coop with a steep roof and a barn door in the peaked end, optional run behind it under the same roof | 4x6, or 4 ft wide with the run | 4 / 6 | Legs | Raised coop with a covered run |
 | **Garden cottage** | Walk-in coop with a steep roof, a barn door in the peaked end and an outside nest box, optional run behind it under the same roof | 6 ft 8 in x 8 ft, plus run | 10 / 12 | Skids | Garden shed coop |
-| **Modern** | Walk-in coop with one roof slope, a tall wood door and a long high window. No run yet | 6x8 | 9 / 12 | Skids | Modern shed coop |
+| **Modern** | Walk-in coop with one roof slope, a tall wood door and a long high window, optional run behind it under the same roof | 6x8, plus run | 9 / 12 | Skids | Modern shed coop |
 | **A-frame** | Small raised coop that is all roof, with a porch and a roof hatch for cleaning. No run yet | 6x5 plus porch | 5 / 6 | 18-1/2 in legs | A-frame coop |
 | **Bantam** | Raised 4x4 coop, run below and beside, one roof | 4x8 | 3 / 4 | Legs | Small starter coop |
 | **Cottage** | Raised 4x8 coop, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
@@ -261,6 +262,7 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 - Cottage and Homestead can have no run, an **attached** run or a **detached** run. Bantam and Breezeway include theirs.
 - **Farmhouse** can have a run behind it, 4 ft wide and 4, 6 or 8 ft long, under its own roof. The space below the coop is closed in with mesh and counts as part of the run. A 4 ft run holds 5 hens at most, and the longer ones 6. The rest of this list is about the other runs.
 - **Garden cottage** can have a run behind it, as wide as the coop and 8, 12 or 16 ft long, under its own roof. They hold 6, 10 and 12 hens at most. Its chicken door then moves to the back wall. The other runs are taller than its eaves, so they don't fit.
+- **Modern** can have the same three lengths behind it, 6 ft wide, under its own roof. They hold 6, 9 and 12 hens at most. Its chicken door moves to the low end of the back wall.
 - Other runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Cottage, 8x16 for Homestead.
 - **Attached:** the coop's side wall replaces one run panel on Cottage and two on Homestead. On Cottage the run lines up with the back wall and extends 4 ft past the front.
 - Panel count is `(2 x length + 2 x width - shared side) / 48`. The first front panel carries the gate, which hangs in a 36-1/2 in opening between one upright and a gate post, under the panel's mid rail.
@@ -291,7 +293,7 @@ Bays are numbered left to right on the front and back, and front to back on the 
 |---|---|---|---|---|---:|
 | Farmhouse | Middle of the front | Right bay of the back | Middle of the right side | L2, R2 above the nest box | 2 |
 | Garden cottage | Middle of the front | L4, or the middle of the back with a run | Middle of the right side | L2, both ends of the right side, both sides of the door | 5 |
-| Modern | Right side of the front | L4 | Middle of the right side | L2, middle of the back, and always the long one over the nest box | 2 |
+| Modern | Right side of the front | L4, or the low end of the back with a run | Middle of the right side | L2, middle of the back, and always the long one over the nest box | 2 |
 | A-frame | Roof hatch on the right | Middle of the front, onto the porch | Middle of the back | One square one over the chicken door, always | 0 |
 | Bantam | F1 | Run-side wall, bay 2 | B1 | F2, B2 | 1 |
 | Cottage | F2 and F3 together | R2 | Middle of the left end, middle of the back | F1, F4, B1, B4 | 2 |
@@ -360,12 +362,13 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Hardware cloth, built-in run | Bantam: strips of 85, 74 and 85 in, three of 33 in under the coop, 12 ft of apron. Breezeway: 94.5 and 71.4 in twice each, 92 and 80 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
 | Hardware cloth, Farmhouse run | Each side panel's height, the end up to its peak, 16 in under three sides of the coop, and half the whole outside perimeter for the apron |
 | Hardware cloth, Garden cottage run | Each side panel's height, two strips up to the peak at the end, the gate's height, half the length of the apron on three sides, and 1 ft for the strip behind the skids |
+| Hardware cloth, Modern run | The same, with one full strip and one half strip up to the roof at the end |
 | Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
-| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door, a roof hatch and the Breezeway, Farmhouse and Garden cottage gates |
+| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door, a roof hatch and the Breezeway, Farmhouse, Garden cottage and Modern gates |
 | Latches | 2 per door, hatch, gate and nest bank; 1 per shutter |
 | Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
-| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So does a Garden cottage run, plus 1 under the ridge post of a 12 or 16 ft one |
-| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage: 4, plus 2 for an 8 ft run or 4 for a longer one. Modern and A-frame: 4. Breezeway: 6. Bantam, Cottage and Homestead: 4, plus 2 for every 8 ft of add-on run |
+| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So do Garden cottage and Modern runs, plus 1 under the ridge post of a 12 or 16 ft Garden cottage one |
+| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage and Modern: 4, plus 2 for an 8 ft run or 4 for a longer one. A-frame: 4. Breezeway: 6. Bantam, Cottage and Homestead: 4, plus 2 for every 8 ft of add-on run |
 | 3 in screws | 1 box for Farmhouse, A-frame, Bantam and Cottage, 2 for Garden cottage, Modern, Breezeway and Homestead, 1 more per add-on run |
 | Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 automatic chicken door; 1 box of mesh screws per 50 ft of hardware cloth |
 | Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
@@ -460,28 +463,31 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
-| Farmhouse | $1,393 | $1,533 |
-| Farmhouse + matching 4x4 run | $1,859 | $2,045 |
-| Farmhouse + matching 4x6 run | $2,060 | $2,266 |
-| Farmhouse + matching 4x8 run | $2,109 | $2,320 |
-| Garden cottage | $2,189 | $2,408 |
-| Garden cottage + matching 8 ft run | $2,960 | $3,256 |
-| Garden cottage + matching 12 ft run | $3,278 | $3,606 |
-| Garden cottage + matching 16 ft run | $3,506 | $3,856 |
-| Modern | $1,882 | $2,071 |
-| A-frame | $1,535 | $1,688 |
-| Bantam | $1,210 | $1,331 |
-| Cottage | $1,259 | $1,385 |
-| Cottage, gable roof | $1,363 | $1,499 |
-| Cottage + attached 8x8 run | $1,697 | $1,866 |
-| Breezeway | $1,955 | $2,151 |
-| Homestead | $1,972 | $2,169 |
-| Homestead, gable roof | $2,003 | $2,204 |
-| Homestead + attached 8x16 run | $2,602 | $2,862 |
+| Farmhouse | $1,508 | $1,659 |
+| Farmhouse + matching 4x4 run | $1,978 | $2,176 |
+| Farmhouse + matching 4x6 run | $2,175 | $2,392 |
+| Farmhouse + matching 4x8 run | $2,224 | $2,447 |
+| Garden cottage | $2,306 | $2,537 |
+| Garden cottage + matching 8 ft run | $3,072 | $3,379 |
+| Garden cottage + matching 12 ft run | $3,390 | $3,729 |
+| Garden cottage + matching 16 ft run | $3,618 | $3,979 |
+| Modern | $1,997 | $2,197 |
+| Modern + matching 8 ft run | $2,701 | $2,971 |
+| Modern + matching 12 ft run | $2,941 | $3,235 |
+| Modern + matching 16 ft run | $3,190 | $3,510 |
+| A-frame | $1,625 | $1,787 |
+| Bantam | $1,336 | $1,470 |
+| Cottage | $1,414 | $1,556 |
+| Cottage, gable roof | $1,518 | $1,670 |
+| Cottage + attached 8x8 run | $1,870 | $2,057 |
+| Breezeway | $2,124 | $2,337 |
+| Homestead | $2,137 | $2,350 |
+| Homestead, gable roof | $2,164 | $2,380 |
+| Homestead + attached 8x16 run | $2,798 | $3,077 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
 - Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, shingles instead of metal -$12.
-- Offer "ways to save". Cottage with a shingle roof, bare floor and no windows drops to about $1,033 before contingency.
+- Offer "ways to save". Cottage with a shingle roof, bare floor and no windows drops to about $1,189 before contingency.
 - Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
 - Tools are listed separately and are not in the estimate.
 
@@ -755,7 +761,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. The owner chose to do M4 first. **Revised after M4** against a video of a similar coop being built: clear double doors, tied and braced legs, framed nest box shelves, trimmed roof ends, siding over the floor frame, and fully framed ready-made windows. Section 13 of the reference take-off lists each change. The owner has not confirmed it as buildable yet. The other models share this framing in code (`src/engine/layout/walls.ts`, `base.ts`, `roof.ts`), so a change there reaches all of them** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
-| M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 24 of the reference take-off |
+| M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 25 of the reference take-off |
 | M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Steps for all eight coops are built** and follow the roof, floor, windows and run. The shop packet comes next |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
@@ -778,7 +784,7 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 | V5 | Wind anchoring for every raised coop and mesh run | Every coop and run has anchors now, but nobody has checked their number or strength. Tall light coops can tip |
 | V9 | Farmhouse's 9:12 roof framing, front header and nest box brackets | Structural |
 | V10 | Garden cottage's 2x6 ridge beam (8 ft spans, no ties, over the run too), how the rafters are fastened to it, and the header under its front post | Structural |
-| V11 | Modern's 2x4 rafters (5 ft 5 in between walls, 24 in apart, notched 1-1/8 in at the walls) against local snow, and the header over its long window | Structural |
+| V11 | Modern's 2x4 rafters (5 ft 5 in between walls, 24 in apart, notched 1-1/8 in at the walls) against local snow, over the coop and its run, and the header over its long window | Structural |
 | V12 | A-frame's frame: how the rafters are held at the floor and ridge, the opening in the right slope, wind on such tall sides, the struts, and whether the hatch stays dry | Structural, and a hose test on the first build |
 | V13 | Small framing fixes: a brace in every gate, a block behind every nest hinge board, blocks under floor plywood joints, and three blocks that hold Modern's front overhang | In the plans, but not checked by anyone qualified |
 | V6 | Every price marked "Assumed" | 33 of the 43 items in the price book |

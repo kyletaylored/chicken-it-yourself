@@ -7,7 +7,7 @@ import { plateOf, strapHinges, THICK, type Body, type Span } from './peaked';
 import { apron, panel } from './run';
 import { RAFTER_V, steepUnder } from './steep';
 
-/** Runs that carry on behind a coop with a steep roof, as wide as the coop. */
+/** Runs that carry on behind a coop under the same roof, as wide as the coop. */
 
 const MESH = [0, 0.1] as const;
 const LOOSE = { solid: false };
@@ -17,6 +17,10 @@ const STOCK = 96;
 export const runPanels = (length: number) => Math.ceil(length / 48);
 
 interface RunSides {
+  /** Outside width. */
+  W: number;
+  /** Tops of the left and right plates. */
+  plates: Span;
   /** Front and back of the run. */
   y: Span;
   panels: number;
@@ -25,14 +29,12 @@ interface RunSides {
 }
 
 /** Mesh panels along both sides under a plate that carries the rafters, with pavers and an apron. */
-export function runSides(kit: Kit, body: Body, { y, panels, apronFrom }: RunSides) {
-  const { W } = body;
-  const plate = plateOf(body);
+export function runSides(kit: Kit, { W, plates, y, panels, apronFrom }: RunSides) {
   const [from, end] = y;
   const width = (end - from) / panels;
-  for (const [tag, faces, at, x] of [
-    ['L', 'left', 0, D2X4 / 2],
-    ['R', 'right', W, W - D2X4 / 2],
+  for (const [tag, faces, at, x, plate] of [
+    ['L', 'left', 0, D2X4 / 2, plates[0]],
+    ['R', 'right', W, W - D2X4 / 2, plates[1]],
   ] as const) {
     const w = wall(faces, at, `run-${faces}`);
     for (let i = 0; i < panels; i++)
@@ -62,18 +64,28 @@ export function runSides(kit: Kit, body: Body, { y, panels, apronFrom }: RunSide
   }
 }
 
-/** Mesh on the peaked end of a run, around the gate's opening. */
-export function runEndMesh({ add }: Kit, w: Wall, body: Body, opening: Span, head: number) {
+/** Outline of the peaked end of a run, up to the roof. */
+export function peakedEnd(body: Body): Point[] {
   const { W } = body;
   const under = steepUnder(W, plateOf(body));
   const roof = (x: number) => under(x) + RAFTER_V;
-  const outline: Point[] = [
+  return [
     [0, 0],
     [W, 0],
     [W, roof(W)],
     [W / 2, roof(W / 2)],
     [0, roof(0)],
   ];
+}
+
+/** Mesh on the end of a run, around the gate's opening. */
+export function runEndMesh(
+  { add }: Kit,
+  w: Wall,
+  outline: readonly Point[],
+  opening: Span,
+  head: number,
+) {
   const hole = rect(...opening, LUMBER_T, head);
   const face = wallSheet(w, MESH, outline, [hole]);
   add('RUN-END-MESH', 'Run end mesh', w.assembly, 'HC', ITEM, face, 'mesh', LOOSE);

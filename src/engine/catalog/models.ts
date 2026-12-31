@@ -127,6 +127,13 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     longWindow: true,
     maxNestBanks: 1,
     nestsPerBank: 3,
+    addOnRun: {
+      kinds: ['attached'],
+      lengths: [96, 144, 192],
+      suggested: 144,
+      help: 'The run is as wide as the coop, under the same roof. A full flock of 12 needs the 16 ft one.',
+      roofed: true,
+    },
     roofs: ANY_ROOF,
     roofShapes: SLANT,
     defaults: {

@@ -108,7 +108,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 8, 48, 320, 160, 896, 30]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 8, 48, 320, 160, 896, 33]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -520,6 +520,64 @@ describe.each([96, 144, 192] as const)('Garden cottage with a %i in run', (lengt
   });
 });
 
+describe.each([96, 144, 192] as const)('Modern with a %i in run', (length) => {
+  const { parts, facts } = layout(coop('modern', { run: { kind: 'attached', length } }));
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+  const back = 96 + length;
+  const joints = (boxes: ReturnType<typeof named>) => [
+    ...new Set(boxes.flatMap((b) => [b.min[1], b.max[1]]).filter((y) => y > -10 && y < back + 4)),
+  ];
+
+  it('joins roof plywood and fascia over rafters, and staggers the plywood', () => {
+    const rafters = named('Rafter').map((b) => (b.min[1] + b.max[1]) / 2);
+    const sheets = named('Roof sheathing');
+    for (const y of joints([...sheets, ...named('Fascia')]))
+      expect(Math.min(...rafters.map((r) => Math.abs(r - y))), String(y)).toBeLessThan(0.01);
+    const [high, low] = [true, false].map((right) =>
+      sheets.filter((b) => b.min[0] + b.max[0] > 72 === right),
+    );
+    expect(high!.length * low!.length).toBeGreaterThan(0);
+    expect(joints(high!).filter((y) => joints(low!).includes(y))).toEqual([]);
+  });
+
+  it('carries every rafter on a plate at both sides', () => {
+    const plates = [...named('Low wall plate'), ...named('High wall plate')];
+    const tops = [...plates, ...named('Run top plate')];
+    for (const r of named('Rafter'))
+      for (const right of [true, false]) {
+        const middle = (r.min[1] + r.max[1]) / 2;
+        const under = tops.filter(
+          (b) => b.min[0] > 36 === right && b.min[1] <= middle && b.max[1] >= middle,
+        );
+        expect(under.length, `rafter at ${middle}`).toBeGreaterThan(0);
+      }
+  });
+
+  it('keeps the run plates level with the coop on each side', () => {
+    for (const [name, right] of [
+      ['Low wall plate', false],
+      ['High wall plate', true],
+    ] as const) {
+      const top = Math.max(...named(name).map((b) => b.max[2]));
+      const run = named('Run top plate').filter((b) => b.min[0] > 36 === right);
+      expect(run.length).toBeGreaterThan(0);
+      for (const b of run) expect(b.max[2]).toBeCloseTo(top);
+    }
+  });
+
+  it('opens the chicken door into the run, on the low side', () => {
+    const [ramp] = named('Ramp board');
+    expect(ramp!.min[1]).toBeGreaterThan(96);
+    expect(ramp!.max[1]).toBeLessThan(back);
+    expect(ramp!.max[0]).toBeLessThan(36);
+  });
+
+  it('counts only the run behind the coop', () => {
+    expect(facts.runSqFt).toBeCloseTo((72 * length) / 144);
+    expect(facts.footprintSqFt).toBeCloseTo((72 * back) / 144);
+  });
+});
+
 describe('Modern geometry', () => {
   const { parts } = layout(coop('modern'));
   const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
@@ -739,7 +797,8 @@ it('refuses designs that cannot be built', () => {
     cottage({ nestBanks: 3 }),
     coop('garden', { run: { kind: 'detached', length: 96 } }),
     coop('garden', { windows }),
-    coop('modern', { run }),
+    coop('modern', { run: { kind: 'detached', length: 96 } }),
+    coop('modern', { run: { kind: 'attached', length: 48 } }),
     coop('modern', { roofShape: 'gable' }),
     coop('aframe', { roof: 'shingle' }),
     coop('aframe', { run }),

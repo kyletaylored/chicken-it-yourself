@@ -140,6 +140,7 @@ const EXPLODE_BY_MODEL: Partial<Record<ModelId, Partial<Record<Assembly, Vec3>>>
   farmhouse: { ...BEHIND, apron: [0, 0, 0] },
   // The ramp is on the left, or behind the coop with a run.
   garden: { ...BEHIND, ramp: [-30, 56, 0] },
+  modern: { ...BEHIND, ramp: [-30, 56, 0] },
   // The ramp leads down from the porch.
   aframe: { ramp: [0, -104, 0] },
   // Its apron goes around the coop as well.

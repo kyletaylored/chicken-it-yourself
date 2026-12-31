@@ -27,7 +27,7 @@ import {
   type Body,
   type Span,
 } from './peaked';
-import { runEndMesh, runGate, runPanels, runPeak, runSides } from './peakedrun';
+import { runEndMesh, runGate, runPanels, runPeak, runSides, peakedEnd } from './peakedrun';
 import { apron, underMesh } from './run';
 import {
   ridgeHeights,
@@ -391,7 +391,13 @@ const runPosts = (length: number) => (length > 96 ? [(BACK_POST + D + length) / 
 /** As wide as the coop and under the same roof, with a gate at the far end. */
 function roofedRun(kit: Kit, length: number) {
   const end = D + length;
-  runSides(kit, BODY, { y: [RUN, end], panels: runPanels(length), apronFrom: RUN });
+  runSides(kit, {
+    W,
+    plates: [PLATE, PLATE],
+    y: [RUN, end],
+    panels: runPanels(length),
+    apronFrom: RUN,
+  });
   const far = wall('back', end, 'run-back');
   runEnd(kit, far);
   apron(kit, far, 'BACK', [0, W]);
@@ -440,7 +446,7 @@ function runEnd(kit: Kit, w: Wall) {
   const ridge = ridgeHeights(W, PLATE, D2X6)[0];
   wood('POST', 'Run end post', [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2], [head + D2X4, ridge]);
   runGate(kit, w, [o0 + gap, o1 - gap], [base + gap, head - gap]);
-  runEndMesh(kit, w, BODY, opening, head);
+  runEndMesh(kit, w, peakedEnd(BODY), opening, head);
 }
 
 /** Panels, two strips up to the peak at the end, the gate, the apron, and a strip under the coop. */

@@ -25,16 +25,16 @@ export interface LeanRoof {
   /** Near face of each rafter. */
   rafters: readonly number[];
   /** Where sheets of plywood meet, by row from the top. */
-  rows: readonly [number, number];
+  rows: readonly (readonly number[])[];
   /** Where the fascia boards meet. */
-  joint: number;
+  joints: readonly number[];
 }
 
 /** Underside of the rafters at a distance from the left face of the framing. */
 export const leanUnder = (low: number) => (x: number) => low + LEAN.rise * x;
 
 export function leanRoof({ add }: Kit, spec: LeanRoof) {
-  const { roof, W, D, low, rafters, rows, joint } = spec;
+  const { roof, W, D, low, rafters, rows, joints } = spec;
   const { cos, sin } = LEAN;
   const under = leanUnder(low);
   const [front, back] = [-OVERHANG.front, D + OVERHANG.back];
@@ -47,6 +47,9 @@ export function leanRoof({ add }: Kit, spec: LeanRoof) {
     x0 - s * cos - t * sin,
     under(x0) - s * sin + t * cos,
   ];
+  /** Lengths of board or sheet from front to back, with these joints. */
+  const spans = (at: readonly number[]) =>
+    [front, ...at].map((y, i) => [y, at[i] ?? back] as const);
   const slab = (s0: number, s1: number, t0: number, t1: number) => [
     at(s0, t0),
     at(s1, t0),
@@ -97,11 +100,12 @@ export function leanRoof({ add }: Kit, spec: LeanRoof) {
 
   // Out to the faces of the fascia boards.
   const [s0, s1] = [-TRIM_T, length + TRIM_T];
-  rows.forEach((y, row) => {
+  let sheets = 0;
+  rows.forEach((at, row) => {
     const s = [s0 + row * GRID, Math.min(s0 + (row + 1) * GRID, s1)] as const;
-    for (const [k, [a, b]] of [[front, y] as const, [y, back] as const].entries())
+    for (const [a, b] of spans(at))
       add(
-        `SHEATHING-${2 * row + k + 1}`,
+        `SHEATHING-${++sheets}`,
         'Roof sheathing',
         'roof',
         'CDX-15/32',
@@ -134,7 +138,7 @@ export function leanRoof({ add }: Kit, spec: LeanRoof) {
     ['HIGH', -TRIM_T],
     ['LOW', length],
   ] as const)
-    for (const [k, [a, b]] of [[front, joint] as const, [joint, back] as const].entries())
+    for (const [k, [a, b]] of spans(joints).entries())
       add(
         `FASCIA-${tag}-${k + 1}`,
         'Fascia',

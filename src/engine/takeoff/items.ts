@@ -95,7 +95,7 @@ export function areaAndCountItems(
   for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'EPDM-5x5'] as const) buy(sku, hatches);
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
-  const tallGate = ['breezeway', 'farmhouse', 'garden'].includes(design.model);
+  const tallGate = ['breezeway', 'farmhouse', 'garden', 'modern'].includes(design.model);
   const gatePairs = tallGate ? 2 * gates : gates;
   buy('HINGE-PR', doors + 2 * (walkIn + hatches) + gatePairs + design.nestBanks + shutters);
   buy('LATCH', 2 * (doors + walkIn + hatches + gates + design.nestBanks) + shutters);

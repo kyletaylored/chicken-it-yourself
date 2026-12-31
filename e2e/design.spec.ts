@@ -156,6 +156,16 @@ test('the Garden cottage takes a run under its own roof', async ({ page }) => {
   await expect(page.getByText('A full flock of 12 needs the 16 ft one.')).toBeVisible();
 });
 
+test('the Modern takes a run under its own roof', async ({ page }) => {
+  await openDesign(page, '?m=modern');
+  await open(page, 'Run');
+  await expect(await choice(page, 'Run', 'No run')).toBeChecked();
+  await changesPicture(page, () => choose(page, 'Run', /^Attached/));
+  await expect(page).toHaveURL(/m=modern.*run=attached-144/);
+  await expect(page.getByRole('group', { name: 'Run length' }).getByRole('radio')).toHaveCount(3);
+  await expect(page.locator('.total')).toHaveText('About $3,240');
+});
+
 test('the Farmhouse takes a run under its own roof', async ({ page }) => {
   const errors = await openDesign(page, '?m=cottage&run=detached-192');
   await changesPicture(page, () => choose(page, 'Coop', /Farmhouse/));

@@ -446,6 +446,14 @@ export function ramp({ add }: Kit, w: Wall, bay: Bay, floor: number, length: num
   }
 }
 
+/** Under the chicken door's frame, screwed into the wall and floor framing. The ramp hinges to it. */
+export function rampBlock({ add }: Kit, w: Wall, bay: Bay, floor: number) {
+  const u0 = center(bay) - RAMP_WIDTH / 2;
+  const top = floor + POP.sill - AUTO_DOOR.below;
+  const shape = wallBox(w, [u0, u0 + RAMP_WIDTH], [SIDING_T, OUT], [top - D2X4, top]);
+  add('RAMP-BLOCK', 'Ramp block', 'ramp', 'PINE-1x4', cut(RAMP_WIDTH), shape, 'fixture');
+}
+
 /** Height of the board a lid is hinged to, for boxes whose floor is at `z`. */
 const hingeBoard = (z: number) => [z + 14 + PLY_T, z + 14 + PLY_T + D2X4] as const;
 /** Lies flat behind the siding, for the hinge board's screws. */

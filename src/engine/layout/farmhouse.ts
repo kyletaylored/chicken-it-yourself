@@ -25,7 +25,7 @@ import {
   windowMeshFt,
   windows,
 } from './openings';
-import { runEndMesh, runGate, runPanels, runPeak, runSides } from './peakedrun';
+import { runEndMesh, runGate, runPanels, runPeak, runSides, peakedEnd } from './peakedrun';
 import { apron, underMesh } from './run';
 import {
   BARN_DOOR,
@@ -314,7 +314,13 @@ function runRafters(length: number): number[] {
 /** As wide as the coop and under the same roof, with a gate at the far end. */
 function roofedRun(kit: Kit, length: number, coop: Record<'front' | 'left' | 'right', Wall>) {
   const end = RUN + length;
-  runSides(kit, BODY, { y: [RUN, end], panels: runPanels(length), apronFrom: 0 });
+  runSides(kit, {
+    W,
+    plates: [PLATE, PLATE],
+    y: [RUN, end],
+    panels: runPanels(length),
+    apronFrom: 0,
+  });
   runEnd(kit, wall('back', end, 'run-back'));
   apron(kit, coop.front, 'FRONT', [0, W]);
   apron(kit, wall('back', end, 'run-back'), 'BACK', [0, W]);
@@ -343,7 +349,7 @@ function runEnd(kit: Kit, w: Wall) {
   // The gate fills the space between the uprights.
   const opening = [i0 + LUMBER_T, i1 - LUMBER_T] as const;
   runGate(kit, w, [opening[0] + GAP, opening[1] - GAP], [LUMBER_T + GAP, head - GAP]);
-  runEndMesh(kit, w, BODY, opening, head);
+  runEndMesh(kit, w, peakedEnd(BODY), opening, head);
 }
 
 /** Panels, the peaked end, three sides under the coop, and an apron all the way around. */

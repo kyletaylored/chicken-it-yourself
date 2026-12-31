@@ -1,5 +1,5 @@
 import type { Design } from '../design';
-import { D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T } from '../constants';
+import { D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T, SPACING } from '../constants';
 import { box, rect } from '../geometry';
 import type { Layout, Point, Source } from '../types';
 import { deck, paver, vinyl } from './base';
@@ -13,19 +13,23 @@ import {
   innerWindow,
   popDoor,
   ramp,
+  rampBlock,
   roost,
   roostCleats,
   windowMeshFt,
   windows,
 } from './openings';
 import { framer, THICK, type Span } from './peaked';
+import { runEndMesh, runGate, runPanels, runSides } from './peakedrun';
+import { apron, underMesh } from './run';
 import { walkInDoor } from './walkin';
 import { longSiding, longWall } from './walls';
 
 /**
  * A walk-in coop on skids with one roof slope, falling from the tall right wall to the left one. It
  * is 6 ft wide, so whole 8 ft panels cover it. The door is at the tall end of the front, and one
- * long window sits high on the right, over the nest box.
+ * long window sits high on the right, over the nest box. A run can carry on behind it, under the same
+ * roof.
  */
 const [W, D] = [72, 96] as const;
 const DECK_TOP = 2 * D2X4;
@@ -56,8 +60,41 @@ const NESTS = { middle: D / 2, count: 3, z: FLOOR + 7.5, bottom: BOTTOM };
 const RAMP = 30;
 const ROOSTS = [62.75, 78.75] as const;
 
+/** The run starts at the outside of the coop's corner boards. Its length counts from the wall. */
+const RUN = D + OUT;
+const GATE = { width: 36, height: 73, gap: 0.25 };
+/**
+ * Joints in the roof plywood by length of run, from the top row down, and in the fascia. They are
+ * over rafters, staggered, and need the fewest sheets. Rafters are 24 in apart all the way back.
+ */
+const ROOF: Record<number, { rows: readonly (readonly number[])[]; joints: readonly number[] }> = {
+  0: { rows: [[72], [48]], joints: [48] },
+  96: {
+    rows: [
+      [72, 167.25],
+      [48, 143.25],
+    ],
+    joints: [72, 167.25],
+  },
+  144: {
+    rows: [
+      [72, 167.25],
+      [48, 143.25, 215.25],
+    ],
+    joints: [72, 167.25],
+  },
+  192: {
+    rows: [
+      [72, 167.25, 263.25],
+      [48, 143.25, 239.25],
+    ],
+    joints: [72, 167.25, 239.25],
+  },
+};
+
 export function layoutModern(design: Design): Layout {
   const kit = startKit('MOD');
+  const run = design.run.kind === 'none' ? 0 : design.run.length;
   const end = (tag: string) => (u: number) => `${tag}-SIDING-${u < SEAM ? 1 : 2}`;
   const front = wall('front', 0, 'wall-front', end('FRONT'));
   const back = wall('back', D, 'wall-back', end('BACK'));
@@ -110,9 +147,13 @@ export function layoutModern(design: Design): Layout {
     design.windows,
     FLOOR,
   );
-  const popBay = BAYS[3]!;
-  popDoor(kit, left, popBay, FLOOR);
-  ramp(kit, left, popBay, FLOOR, RAMP);
+  // The chicken door opens into the run if there is one, on the low side, out of the way.
+  const popWall = run ? back : left;
+  const popBay = run ? baysBetween(BACK_STUDS)[0]! : BAYS[3]!;
+  popDoor(kit, popWall, popBay, FLOOR);
+  ramp(kit, popWall, popBay, FLOOR, RAMP);
+  // There is no skirt board to hang the ramp from.
+  rampBlock(kit, popWall, popBay, FLOOR);
   walkInDoor(kit, front, { opening: OPENING, floor: FLOOR, head: HEAD, skirt: BOTTOM, x: false });
 
   const lap = FLOOR - BOTTOM;
@@ -140,14 +181,18 @@ export function layoutModern(design: Design): Layout {
   leanRoof(kit, {
     roof: design.roof,
     W,
-    D,
+    D: D + run,
     low: FLOOR + EAVE,
-    rafters: STUDS,
-    rows: [72, 48],
-    joint: 48,
+    rafters: [
+      ...STUDS,
+      ...Array.from({ length: run / SPACING }, (_, i) => STUDS[4] + (i + 1) * SPACING),
+    ],
+    ...ROOF[run]!,
   });
+  if (run) roofedRun(kit, run);
 
   const coopSqFt = (W * D) / 144;
+  const runSqFt = (W * run) / 144;
   return {
     design,
     parts: kit.parts,
@@ -155,15 +200,17 @@ export function layoutModern(design: Design): Layout {
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,
-      footprintSqFt: coopSqFt,
-      runSqFt: 0,
-      ...leanRoofSize(D),
+      footprintSqFt: coopSqFt + runSqFt,
+      runSqFt,
+      ...leanRoofSize(D + run),
       lidRoofIn: LID_ROOF_IN,
       sidingSqFt: 190,
       roostInches: 2 * roostLength,
       nestBoxes: NESTS.count,
-      anchors: 4,
-      hardwareClothFt: leanEaveMeshFt(D) + windowMeshFt(design.windows) + 1,
+      anchors: 4 + 2 * Math.ceil(run / 96),
+      hardwareClothFt:
+        leanEaveMeshFt(D + run) + windowMeshFt(design.windows) + 1 + (run ? runMeshFt(run) : 0),
+      ...(run ? { runInside: [D2X4, W - D2X4, RUN, D + run - D2X4] as const } : {}),
     },
   };
 }
@@ -196,7 +243,15 @@ function longWindow(kit: Kit, w: Wall, from: number) {
 }
 
 /** A stud that reaches the sloping top plate. */
-function slopedStud({ add }: Kit, w: Wall, tag: string, name: string, u: number, from: number) {
+function slopedStud(
+  { add }: Kit,
+  w: Wall,
+  tag: string,
+  name: string,
+  u: number,
+  from: number,
+  wood: 'SPF-2x4' | 'PT-2x4' = 'SPF-2x4',
+) {
   const top = (x: number) => under(x) - PLATE_V;
   const shape = wallSheet(w, THICK, [
     [u, from],
@@ -205,10 +260,16 @@ function slopedStud({ add }: Kit, w: Wall, tag: string, name: string, u: number,
     [u, top(u)],
   ]);
   const extra = { note: '18° top' };
-  add(tag, name, w.assembly, 'SPF-2x4', cut(top(u + LUMBER_T) - from), shape, 'frame', extra);
+  add(tag, name, w.assembly, wood, cut(top(u + LUMBER_T) - from), shape, 'frame', extra);
 }
 
-function topPlate({ add }: Kit, w: Wall, tag: string, name: string) {
+function topPlate(
+  { add }: Kit,
+  w: Wall,
+  tag: string,
+  name: string,
+  wood: 'SPF-2x4' | 'PT-2x4' = 'SPF-2x4',
+) {
   const [a, b] = INNER;
   const shape = wallSheet(w, THICK, [
     [a, under(a) - PLATE_V],
@@ -217,7 +278,7 @@ function topPlate({ add }: Kit, w: Wall, tag: string, name: string) {
     [a, under(a)],
   ]);
   const extra = { note: '18° ends' };
-  add(tag, name, w.assembly, 'SPF-2x4', cut((b - a) / LEAN.cos), shape, 'frame', extra);
+  add(tag, name, w.assembly, wood, cut((b - a) / LEAN.cos), shape, 'frame', extra);
 }
 
 function frontWall(kit: Kit, w: Wall) {
@@ -305,3 +366,66 @@ function cornerBoards({ add }: Kit, walls: Record<'front' | 'back' | 'left' | 'r
     board(w, `${tag}B`, D + SIDING_T - D2X4, height);
   }
 }
+
+/** As wide as the coop and under the same roof, with a gate at the far end. */
+function roofedRun(kit: Kit, length: number) {
+  const end = D + length;
+  const plates: Span = [FLOOR + LOW, FLOOR + HIGH];
+  runSides(kit, { W, plates, y: [RUN, end], panels: runPanels(length), apronFrom: RUN });
+  const far = wall('back', end, 'run-back');
+  runEnd(kit, far);
+  apron(kit, far, 'BACK', [0, W]);
+  // Keeps the flock, and anything that digs, out of the space between the skids.
+  underMesh(kit, wall('back', D, 'base'), 'UNDER-MESH-B', [0, W], [0, BOTTOM + 1.5]);
+}
+
+/** Top of the mesh on the end, level with the rafters. */
+const meshTop = (x: number) => under(x) + D2X4 / LEAN.cos;
+
+/** Framed like the coop's front, with the gate at its tall end too. */
+function runEnd(kit: Kit, w: Wall) {
+  const board = framer(kit, w);
+  const wood = (tag: string, name: string, u: Span, z: Span, v: Span = THICK) =>
+    board(`RUN-END-${tag}`, name, u, z, v, 'PT-2x4');
+  const { width, height, gap } = GATE;
+  const base = LUMBER_T;
+  const head = base + height + 2 * gap;
+  const [i0, i1] = INNER;
+  const o1 = i1 - 2 * LUMBER_T;
+  const o0 = o1 - width - 2 * gap;
+  const king = o0 - 2 * LUMBER_T;
+  wood('BOTTOM', 'Run end rail', INNER, [0, base]);
+  topPlate(kit, w, 'RUN-END-TOP', 'Run end top plate', 'PT-2x4');
+  const stud = (tag: string, name: string, u: number, from: number) =>
+    slopedStud(kit, w, `RUN-END-${tag}`, name, u, from, 'PT-2x4');
+  stud('UPRIGHT-1', 'Run end upright, low corner', i0, base);
+  stud('UPRIGHT-2', 'Run end upright, high corner', i1 - LUMBER_T, base);
+  stud('KING', 'Gate stud', king, base);
+  for (const [i, u] of [o0 - LUMBER_T, o1].entries())
+    wood(`JACK-${i + 1}`, 'Gate jack', [u, u + LUMBER_T], [base, head]);
+  const over: Span = [o0 - LUMBER_T, o1 + LUMBER_T];
+  for (const [i, v] of [-LUMBER_T, -D2X4].entries())
+    wood(`HEADER-${i + 1}`, 'Gate header', over, [head, head + D2X4], [v, v + LUMBER_T]);
+  stud('CRIPPLE', 'Gate cripple', (o0 + o1 - LUMBER_T) / 2, head + D2X4);
+  const middle = (FLOOR + LOW - LUMBER_T) / 2;
+  wood('MID', 'Run end mid rail', [i0 + LUMBER_T, king], [middle, middle + LUMBER_T]);
+
+  runGate(kit, w, [o0 + gap, o1 - gap], [base + gap, head - gap]);
+  const outline: Point[] = [
+    [0, 0],
+    [W, 0],
+    [W, meshTop(W)],
+    [0, meshTop(0)],
+  ];
+  runEndMesh(kit, w, outline, [o0, o1], head);
+}
+
+/** Panels, a full strip and a half one at the end, the gate, the apron, and one under the coop. */
+const runMeshFt = (length: number) =>
+  (runPanels(length) * (2 * FLOOR + LOW + HIGH - 2 * LUMBER_T) +
+    meshTop(W) +
+    meshTop(24) +
+    GATE.height +
+    (2 * length + W) / 2) /
+    12 +
+  1;

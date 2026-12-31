@@ -2,6 +2,7 @@ import { formatInches, type Layout } from '../../../engine';
 import { bounds } from '../../../engine/geometry';
 import { plural } from '../../text';
 import {
+  BACK,
   END_WALLS,
   FRONT,
   flatRafter,
@@ -20,6 +21,10 @@ import {
 
 export function modern({ design, parts, facts }: Layout): Draft[] {
   const { roof, floor } = design;
+  const run = design.run.kind !== 'none';
+  const popSide = run ? 'back' : 'left';
+  /** With a run, the coop's back is finished before the run closes it in. */
+  const backTrim = isIn('trim-back');
   const notches = flatRafter(parts).notches;
   const inches = formatInches;
   const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
@@ -48,7 +53,7 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
       'Make one rafter and use it as the pattern for the rest. Both ends are square. It has two notches, one for each side wall.',
       `Measure along the lower edge from the high end. For the first notch, ${upper}. For the second, ${lower}.`,
       'The two fly rafters are the same, without the notches.',
-      'Cut the tops of the front and back studs at 18°, and both ends of the two sloped top plates.',
+      `Cut the tops of the ${run ? 'front, back and run end studs' : 'front and back studs'} at 18°, and both ends of the ${run ? 'three' : 'two'} sloped top plates.`,
       'Stain or paint the trim boards on every side while they lie flat.',
     ],
     check:
@@ -69,7 +74,7 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
       'Lay a skid along each row, running front to back. The outer two are flush with the sides of the coop.',
       `Build the frame on the skids. The joists start ${marks(parts, 1, 'Deck joist', 'deck')} from the front. Put two 3 in screws through the rim into each joist end, then screw the frame down into the skids.`,
       ...seamLine(parts),
-      'Put in a ground anchor beside each corner, and strap it to its skid.',
+      `${run ? `Put in four of the ${anchors} ground anchors, one` : 'Put in a ground anchor'} beside each corner, and strap it to its skid.`,
     ],
     check: `The frame is level both ways, and both diagonals measure ${inches(Math.hypot(width, depth))}, within 1/8 in of each other.`,
   };
@@ -123,11 +128,13 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     how: [
       `For the front, put a stud at each end, one ${marks(parts, 0, 'End stud, at the siding joint', 'wall-front')} and the door stud ${marks(parts, 0, 'Door stud', 'wall-front')} from the left edge of the floor. The sloped top plate goes across all of them.`,
       'A jack goes on each side of the doorway, with the doubled header on the jacks and the short stud above it. The bottom plate stops at the doorway.',
-      `For the back, looking from the front, the middle studs start ${marks(parts, 0, 'End stud, at the siding joint', 'wall-back')} and ${marks(parts, 0, 'End stud, middle', 'wall-back')} from the left edge of the floor, with one more at each end.`,
+      `For the back, looking from the front, the middle studs start ${marks(parts, 0, 'End stud, at the siding joint', 'wall-back')} and ${marks(parts, 0, 'End stud, middle', 'wall-back')} from the left edge of the floor, with one more at each end.${run ? ' Fit the blocks above and below the chicken door in the bay at the low end.' : ''}`,
       'Rip the narrow end sheet down the middle. Before the front siding goes on, cut the door out of the wide front sheet in one careful piece, 3/4 in bigger than the doorway on the sides and top.',
       `Lay the siding on, cut edges at the low corners. It sticks out 3-1/2 in past the frame on both sides, hangs ${inches(lap)} below it and follows the slope on top.`,
-      ...(backWindow
-        ? ['Turn the back wall over and cut the window out of the siding, following the framing.']
+      ...(backWindow || run
+        ? [
+            `Turn the back wall over and cut the ${[backWindow && 'window', run && 'chicken door'].filter(Boolean).join(' and the ')} out of the siding, following the framing.`,
+          ]
         : []),
     ],
     check: 'The studs sit flat against the sloped top plates, with no gaps.',
@@ -145,6 +152,37 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
       'At each corner, screw the two studs together every 12 in. Then screw the front and back siding to the side walls, and the bottom edge of all the siding to the floor frame.',
     ],
     check: `The walls are plumb, and the side walls are ${inches(width)} apart, outside to outside, at both ends and the middle.`,
+  };
+
+  const runFrame: Draft = {
+    id: 'run',
+    title: 'Build the run',
+    adds: (p) =>
+      backTrim(p) ||
+      isIn('run', 'run-left', 'run-right')(p) ||
+      (p.assembly === 'run-back' && p.layer !== 'mesh'),
+    from: BACK,
+    needs: [
+      'A helper',
+      'drill',
+      'level',
+      'string line',
+      'tin snips',
+      'gloves',
+      '3 in screws',
+      'mesh screws and washers',
+      plural(anchors - 4, 'ground anchor'),
+    ],
+    how: [
+      'Stain the back wall and put up its corner boards first. The run starts against those boards.',
+      'Set the pavers for the run level with the ones under the coop, along a string line.',
+      'Screw the side panels together flat on the ground, with the middle rail between the uprights. The tall ones go on the right. Cover the outside with hardware cloth, with a screw and washer every 4 in.',
+      'Stand the panels on the pavers and brace them. Screw the first ones to the back corners of the coop and the rest to each other, then screw the top plate along them.',
+      'Frame the end flat: a sloped top plate like the ones on the coop, and the gate opening beside the tall corner, with a doubled header on two jacks. Stand it between the sides and screw it to them.',
+      `Put in the other ${anchors - 4} ground anchors along the run, the last two at the far corners, and strap them to the frame.`,
+    ],
+    check:
+      'The top plates of the run are level with the top plates of the coop on both sides, end to end.',
   };
 
   const roofFrame: Draft = {
@@ -204,14 +242,14 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
   const trim: Draft = {
     id: 'trim',
     title: 'Stain the siding, then fit the windows and trim',
-    adds: (p) => /^(windows|trim)-/.test(p.assembly),
+    adds: (p) => /^(windows|trim)-/.test(p.assembly) && !(run && backTrim(p)),
     needs: ['Brush or roller', 'stain', 'caulk gun', 'drill', '1-5/8 in screws'],
     how: [
       'Stain the siding, bottom edges and cut edges first. Let it dry.',
       "Screw hardware cloth over each window opening from the inside, the long one too. A window screen won't stop a raccoon.",
       "Run caulk behind each window's flange along the top and sides, not the bottom. Screw the window on, then put its trim around it.",
       ...(shutters ? ['Put up the trim at the other openings, then hang the shutters.'] : []),
-      'Put up the corner boards. The ones on the front and back cover the edges of the ones on the sides. Then fit the boards around the door.',
+      `Put up the corner boards. The ones on the front${run ? '' : ' and back'} cover the edges of the ones on the sides. Then fit the boards around the door.`,
       'Caulk where trim meets siding, except along the bottom.',
     ],
     check: "Every window opens, and you can't push a finger past the mesh at any edge.",
@@ -254,25 +292,48 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
   const inside: Draft = {
     id: 'inside',
     title: 'Fit the roosts, chicken door and ramp',
-    adds: isIn('roost', 'pop-door-left', 'ramp'),
+    adds: isIn('roost', `pop-door-${popSide}`, 'ramp'),
     from: [-0.6, -1, 0.9],
     hides: (p) =>
       overhead(p) ||
+      p.assembly.startsWith('run') ||
       isIn('wall-front', 'wall-left', 'windows-left', 'trim-left', 'trim-front', 'doors')(p),
     needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
     how: [
       `Screw a cleat across the studs on each side wall, with its top ${inches(roostUp)} above the floor. It starts ${marks(parts, 1, 'Roost cleat', 'roost')} from the front.`,
       'Rest the two roosts on the cleats, wide face up, and screw them down from above. Round their top edges with sandpaper first.',
-      ...chickenDoor('left wall'),
-      'Screw the cleats to the ramp, then hook or hinge its top under the chicken door.',
+      ...chickenDoor(`${popSide} wall`),
+      'Screw the ramp block to the wall under the chicken door, into the framing. Screw the cleats to the ramp, then hinge its top to the block.',
     ],
     check: 'Push down hard on the middle of each roost. Nothing moves.',
+  };
+
+  const mesh: Draft = {
+    id: 'gate',
+    title: 'Close in the run',
+    adds: (p) => isIn('gate', 'apron')(p) || (isIn('run-back', 'base')(p) && p.layer === 'mesh'),
+    from: BACK,
+    needs: [
+      'Tin snips',
+      'gloves',
+      'drill',
+      'mesh screws and washers',
+      '2 pairs of hinges',
+      'two latches',
+    ],
+    how: [
+      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth and hang it.',
+      'Cover the end of the run with hardware cloth, up to the roof.',
+      'From inside the run, close the gap under the back of the coop with hardware cloth, from the ground up to the floor frame.',
+      'Lay a 24 in strip flat on the ground around the outside of the run. Screw its inner edge to the bottom rails, and cover it with soil or stones. It stops anything that digs.',
+    ],
+    check: 'The gate closes with no gap wider than 1/2 in.',
   };
 
   const last: Draft = {
     id: 'last',
     title: 'Check it before the hens move in',
-    from: FRONT,
+    from: run ? BACK : FRONT,
     needs: ['Flashlight', 'tape measure', 'a hose'],
     how: [
       'Shut everything and look for light from inside. Close any gap over 1/2 in with hardware cloth.',
@@ -291,6 +352,7 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     sides,
     ends,
     stand,
+    ...(run ? [runFrame] : []),
     roofFrame,
     roofBoards,
     roofing,
@@ -298,6 +360,7 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     nests,
     door,
     inside,
+    ...(run ? [mesh] : []),
     last,
   ];
 }
