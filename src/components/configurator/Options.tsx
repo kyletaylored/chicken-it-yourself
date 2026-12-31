@@ -89,18 +89,18 @@ const upTo = (from: number, to: number) =>
 
 /** Moves to another coop, keeping every choice that still applies. */
 const switchTo = (
-  { roof, roofShape, floor, color, windows, run }: Design,
+  { model, roof, roofShape, floor, color, windows, run }: Design,
   to: ModelInfo,
 ): Design => ({
   ...to.defaults,
-  roof,
+  roof: to.roofs.includes(roof) ? roof : to.defaults.roof,
   roofShape: to.roofShapes.includes(roofShape) ? roofShape : to.defaults.roofShape,
   floor,
   color,
   windows: {
     ...windows,
     size: to.windowSizes.includes(windows.size) ? windows.size : to.defaults.windows.size,
-    count: windows.count && to.defaults.windows.count,
+    count: windows.count || !MODELS[model].maxWindows ? to.defaults.windows.count : 0,
   },
   run: nearestRun(run, to),
 });
@@ -112,10 +112,12 @@ function nearestRun(run: Design['run'], to: ModelInfo): Design['run'] {
   return { kind: 'attached', length: to.addOnRun.suggested };
 }
 
-function shapeHelp({ roofShape }: Design, { roofShapes, name }: ModelInfo): string {
+function shapeHelp({ roofShape }: Design, { roofShapes, name, builtInRun }: ModelInfo): string {
   if (!roofShapes.includes('slant')) return 'Rain runs off both sides, away from the door.';
   if (!roofShapes.includes('gable'))
-    return `The ${name}'s roof also covers its run, so it only comes slanted.`;
+    return builtInRun
+      ? `The ${name}'s roof also covers its run, so it only comes slanted.`
+      : `The ${name} only comes slanted. Rain runs off the low side, away from the door.`;
   return roofShape === 'gable'
     ? 'Rain runs off the front and back, so expect drips by the doors.'
     : 'Rain runs off the back, away from the doors.';
@@ -208,7 +210,16 @@ export default function Options({ design, prices, onChange }: Props) {
         id="roof"
         title="Roof material"
         value={design.roof}
-        choices={ROOFS.map((roof) => ({ value: roof, name: ROOF_NAMES[roof], change: { roof } }))}
+        choices={ROOFS.map((roof) => ({
+          value: roof,
+          name: ROOF_NAMES[roof],
+          ...(model.roofs.includes(roof) ? { change: { roof } } : {}),
+        }))}
+        help={
+          model.roofs.length === 1
+            ? 'This roof is too steep for ordinary shingles, and they would make the hatch heavier.'
+            : undefined
+        }
       />
       <Group
         {...shared}
@@ -223,8 +234,10 @@ export default function Options({ design, prices, onChange }: Props) {
         }))}
         help={
           [
+            model.squareWindow &&
+              'It has one square window, made from clear acrylic, over the chicken door.',
             model.longWindow && 'The long window over the nest boxes always comes with this coop.',
-            !windows.count && 'Add a window to choose its type and size.',
+            !windows.count && model.maxWindows > 0 && 'Add a window to choose its type and size.',
           ]
             .filter(Boolean)
             .join(' ') || undefined
@@ -346,7 +359,10 @@ function Savings({
 }) {
   const { windows, run } = design;
   const ideas: { name: string; change: Partial<Design> }[] = [
-    ...ROOFS.map((roof) => ({ name: `${ROOF_NAMES[roof]} roof`, change: { roof } })),
+    ...MODELS[design.model].roofs.map((roof) => ({
+      name: `${ROOF_NAMES[roof]} roof`,
+      change: { roof },
+    })),
     ...(MODELS[design.model].roofShapes.includes('slant')
       ? [{ name: 'Slanted roof', change: { roofShape: 'slant' as const } }]
       : []),

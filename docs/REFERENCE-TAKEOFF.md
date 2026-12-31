@@ -12,7 +12,8 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 - **Farmhouse added** after M4, the first of a new set of designs. [How it works](#16-how-the-farmhouse-works) is at the end.
 - **Garden cottage added**, the second of the new designs. [How it works](#20-how-the-garden-cottage-works) is at the end.
 - **Modern added**, the third of the new designs. [How it works](#22-how-the-modern-works) is at the end.
-- Default configuration: slanted metal roof (gable on Farmhouse and Garden cottage), vinyl floor, 18x23 sliding windows (2 on Farmhouse, Modern, Cottage and Homestead, 1 on Bantam and Breezeway) or five 12x18 ones on Garden cottage, no add-on run.
+- **A-frame added**, the fourth of the new designs. It comes only with a metal roof. [How it works](#24-how-the-a-frame-works) is at the end.
+- Default configuration: slanted metal roof (gable on Farmhouse, Garden cottage and A-frame), vinyl floor, 18x23 sliding windows (2 on Farmhouse, Modern, Cottage and Homestead, 1 on Bantam and Breezeway) or five 12x18 ones on Garden cottage and none to choose on A-frame, no add-on run.
 - Dollar figures are the materials subtotal only: before contingency, sales tax, delivery and labor.
 - "HC feet" is linear feet of 48"-wide hardware cloth needed before rounding up to rolls.
 - Sheet-cut nest box parts and the ramp board come from the 15/32 plywood. They are laid out on sheets with the roof sheathing and the sheets are counted (PRD section 8.3), so they are not itemized as cuts here.
@@ -30,6 +31,7 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 | Garden cottage + matching 12 ft run | 3277.79 | 3101.52 | 3159.29 | 245 | 80.2 |
 | Garden cottage + matching 16 ft run | 3505.59 | 3339.26 | 3387.09 | 263 | 96.1 |
 | Modern | 1882.46 | 1897.74 | 1774.46 | 137 | 4.0 |
+| A-frame | 1534.84 | – | 1459.84 | 125 | 2.8 |
 | Bantam | 1209.56 | 1198.50 | 1161.56 | 115 | 44.1 |
 | Cottage | 1259.04 | 1247.98 | 1181.04 | 126 | 4.0 |
 | Cottage + attached 8x8 run | 1696.74 | 1685.68 | 1618.74 | 170 | 78.8 |
@@ -44,51 +46,57 @@ Cheapest valid Cottage (shingle roof, no windows, bare floor): $1033.18 alone, $
 
 ## 2. Shopping list, all configurations (metal roof)
 
-| SKU | Farmhouse | Farmhouse + matching 4x4 run | Farmhouse + matching 4x6 run | Farmhouse + matching 4x8 run | Garden cottage | Garden cottage + matching 8 ft run | Garden cottage + matching 12 ft run | Garden cottage + matching 16 ft run | Modern | Bantam | Cottage | Cottage + attached 8x8 run | Cottage + detached 8x8 run | Cottage, gable roof | Breezeway | Homestead | Homestead, gable roof | Homestead + attached 8x16 run |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `SPF-2x3x8` | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 4 | 4 |  |  |  |  |  |  |  |  |  |
-| `SPF-2x4x8` | 28 | 31 | 33 | 33 | 44 | 52 | 56 | 60 | 42 | 18 | 25 | 25 | 25 | 28 | 27 | 36 | 51 | 36 |
-| `SPF-2x4x10` |  |  |  | 1 |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 |  |
-| `SPF-2x6x8` |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 1 | 1 | 1 |
-| `SPF-2x6x10` |  |  |  |  | 1 | 2 | 1 | 3 |  |  |  |  |  |  | 7 | 7 |  | 7 |
-| `PT-2x4x8` | 6 | 22 | 30 | 30 | 7 | 34 | 43 | 50 | 7 | 20 | 12 | 39 | 42 | 12 | 44 | 9 | 9 | 55 |
-| `PT-4x4x8` | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 4 | 3 | 2 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 |
-| `PINE-1x4x8` | 17 | 18 | 19 | 19 | 24 | 25 | 27 | 28 | 20 | 10 | 11 | 11 | 11 | 11 | 11 | 18 | 18 | 18 |
-| `PINE-1x2x8` | 3 | 3 | 3 | 3 | 5 | 5 | 5 | 5 | 4 | 1 | 2 | 2 | 2 | 2 | 1 | 3 | 3 | 3 |
-| `T111-19/32` | 5 | 5 | 5 | 5 | 8 | 8 | 8 | 8 | 7 | 2 | 3 | 3 | 3 | 4 | 5 | 8 | 8 | 8 |
-| `PLY-23/32` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 1.5 | 0.5 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
-| `CDX-15/32` | 3 | 4 | 5 | 5 | 4 | 7 | 8 | 10 | 4 | 3 | 3 | 3 | 3 | 3 | 1 | 4 | 4 | 4 |
-| `HC-24x10` | 1 |  |  |  | 2 |  |  |  | 1 |  | 1 |  |  | 1 |  | 1 | 1 |  |
-| `HC-48x25` |  |  | 1 | 1 |  | 1 |  |  |  |  |  |  |  |  |  |  |  | 1 |
-| `HC-48x50` |  | 1 | 1 | 1 |  | 1 |  |  |  | 1 |  |  |  |  |  |  |  |  |
-| `HC-48x100` |  |  |  |  |  |  | 1 | 1 |  |  |  | 1 | 1 |  | 1 |  |  | 1 |
-| `UNDERLAY` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |  | 1 | 1 | 1 |
-| `DRIP-10` | 2 | 3 | 3 | 4 | 2 | 4 | 5 | 6 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 1 |
-| `METAL-26x10` | 3 | 5 | 5 | 6 | 6 | 10 | 12 | 14 |  | 3 | 3 | 3 | 3 | 3 | 7 | 5 | 5 | 5 |
-| `METAL-26x8` |  |  |  |  |  |  |  |  | 6 |  |  |  |  |  |  |  |  |  |
-| `RIDGECAP-10` | 1 | 2 | 2 | 2 | 1 | 2 | 3 | 3 |  |  |  |  |  | 1 |  |  | 1 |  |
-| `SIDETRIM-10` | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 |
-| `HIGHCAP-10` |  |  |  |  |  |  |  |  | 1 | 1 | 1 | 1 | 1 |  | 2 | 1 |  | 1 |
-| `RIDGECLOSURE` | 4 | 4 | 6 | 6 | 4 | 6 | 8 | 10 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 2 | 4 | 2 |
-| `BUTYL` | 1 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 1 | 1 | 1 | 1 | 1 | 2 | 3 | 2 | 2 | 2 |
-| `WIN-12x18` |  |  |  |  | 5 | 5 | 5 | 5 |  |  |  |  |  |  |  |  |  |  |
-| `WIN-18x23` | 2 | 2 | 2 | 2 |  |  |  |  | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
-| `WIN-10x35` |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
-| `VINYL-SF` | 30 | 30 | 30 | 30 | 67 | 67 | 67 | 67 | 60 | 20 | 40 | 40 | 40 | 40 | 40 | 80 | 80 | 80 |
-| `VINYL-ADH` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| `SCREW-3` | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 2 | 1 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 3 |
-| `SCREW-158` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| `SCREW-HC` | 1 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 1 | 1 | 3 |
-| `ROOF-FAST` | 1 | 2 | 2 | 2 | 2 | 3 | 4 | 4 | 2 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
-| `TIE` | 8 | 14 | 16 | 18 | 10 | 18 | 22 | 26 | 10 | 10 | 10 | 10 | 10 | 10 | 14 | 10 | 10 | 10 |
-| `HINGE-PR` | 2 | 4 | 4 | 4 | 3 | 5 | 5 | 5 | 3 | 3 | 3 | 4 | 4 | 3 | 5 | 4 | 4 | 5 |
-| `LATCH` | 4 | 6 | 6 | 6 | 4 | 6 | 6 | 6 | 4 | 6 | 6 | 8 | 8 | 6 | 8 | 6 | 6 | 8 |
-| `POPKIT` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| `RUBBER-FT` | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 2 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 4 |
-| `CAULK` | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| `STAIN-GAL` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
-| `PAVER` | 6 | 10 | 12 | 12 | 9 | 15 | 18 | 20 | 9 | 8 | 6 | 13 | 14 | 6 | 14 | 9 | 9 | 19 |
-| `ANCHOR` | 4 | 6 | 6 | 6 | 4 | 6 | 8 | 8 | 4 |  |  |  |  |  |  |  |  |  |
+| SKU | Farmhouse | Farmhouse + matching 4x4 run | Farmhouse + matching 4x6 run | Farmhouse + matching 4x8 run | Garden cottage | Garden cottage + matching 8 ft run | Garden cottage + matching 12 ft run | Garden cottage + matching 16 ft run | Modern | A-frame | Bantam | Cottage | Cottage + attached 8x8 run | Cottage + detached 8x8 run | Cottage, gable roof | Breezeway | Homestead | Homestead, gable roof | Homestead + attached 8x16 run |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `SPF-2x3x8` | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 4 | 4 | 10 |  |  |  |  |  |  |  |  |  |
+| `SPF-2x4x8` | 28 | 31 | 33 | 33 | 44 | 52 | 56 | 60 | 42 | 18 | 18 | 25 | 25 | 25 | 28 | 27 | 36 | 51 | 36 |
+| `SPF-2x4x10` |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 |  |
+| `SPF-2x6x8` |  |  |  |  |  |  | 2 |  |  | 1 |  |  |  |  |  |  | 1 | 1 | 1 |
+| `SPF-2x6x10` |  |  |  |  | 1 | 2 | 1 | 3 |  |  |  |  |  |  |  | 7 | 7 |  | 7 |
+| `PT-2x4x8` | 6 | 22 | 30 | 30 | 7 | 34 | 43 | 50 | 7 | 14 | 20 | 12 | 39 | 42 | 12 | 44 | 9 | 9 | 55 |
+| `PT-4x4x8` | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 4 | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 |
+| `PINE-1x4x8` | 17 | 18 | 19 | 19 | 24 | 25 | 27 | 28 | 20 | 9 | 10 | 11 | 11 | 11 | 11 | 11 | 18 | 18 | 18 |
+| `PINE-1x2x8` | 3 | 3 | 3 | 3 | 5 | 5 | 5 | 5 | 4 | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 3 | 3 | 3 |
+| `T111-19/32` | 5 | 5 | 5 | 5 | 8 | 8 | 8 | 8 | 7 | 3 | 2 | 3 | 3 | 3 | 4 | 5 | 8 | 8 | 8 |
+| `PLY-23/32` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 1.5 | 1.5 | 0.5 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
+| `CDX-15/32` | 3 | 4 | 5 | 5 | 4 | 7 | 8 | 10 | 4 | 5 | 3 | 3 | 3 | 3 | 3 | 1 | 4 | 4 | 4 |
+| `HC-24x10` | 1 |  |  |  | 2 |  |  |  | 1 | 1 |  | 1 |  |  | 1 |  | 1 | 1 |  |
+| `HC-48x25` |  |  | 1 | 1 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
+| `HC-48x50` |  | 1 | 1 | 1 |  | 1 |  |  |  |  | 1 |  |  |  |  |  |  |  |  |
+| `HC-48x100` |  |  |  |  |  |  | 1 | 1 |  |  |  |  | 1 | 1 |  | 1 |  |  | 1 |
+| `UNDERLAY` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |  | 1 | 1 | 1 |
+| `DRIP-10` | 2 | 3 | 3 | 4 | 2 | 4 | 5 | 6 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 1 |
+| `METAL-26x10` | 3 | 5 | 5 | 6 | 6 | 10 | 12 | 14 |  |  | 3 | 3 | 3 | 3 | 3 | 7 | 5 | 5 | 5 |
+| `METAL-26x8` |  |  |  |  |  |  |  |  | 6 | 7 |  |  |  |  |  |  |  |  |  |
+| `RIDGECAP-10` | 1 | 2 | 2 | 2 | 1 | 2 | 3 | 3 |  | 1 |  |  |  |  | 1 |  |  | 1 |  |
+| `SIDETRIM-10` | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 2 | 4 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 |
+| `HIGHCAP-10` |  |  |  |  |  |  |  |  | 1 |  | 1 | 1 | 1 | 1 |  | 2 | 1 |  | 1 |
+| `LFLASH-10` |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
+| `EPDM-5x5` |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
+| `RIDGECLOSURE` | 4 | 4 | 6 | 6 | 4 | 6 | 8 | 10 | 2 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 2 | 4 | 2 |
+| `BUTYL` | 1 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 3 | 2 | 2 | 2 |
+| `WIN-12x18` |  |  |  |  | 5 | 5 | 5 | 5 |  |  |  |  |  |  |  |  |  |  |  |
+| `WIN-18x23` | 2 | 2 | 2 | 2 |  |  |  |  | 2 |  | 1 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
+| `WIN-10x35` |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |
+| `ACRYLIC-18x24` |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
+| `VENT-12x12` |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
+| `STRUT-PR` |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
+| `WEATHERSTRIP` |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |
+| `VINYL-SF` | 30 | 30 | 30 | 30 | 67 | 67 | 67 | 67 | 60 | 38 | 20 | 40 | 40 | 40 | 40 | 40 | 80 | 80 | 80 |
+| `VINYL-ADH` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `SCREW-3` | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 2 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 3 |
+| `SCREW-158` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `SCREW-HC` | 1 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 1 | 1 | 3 |
+| `ROOF-FAST` | 1 | 2 | 2 | 2 | 2 | 3 | 4 | 4 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+| `TIE` | 8 | 14 | 16 | 18 | 10 | 18 | 22 | 26 | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 14 | 10 | 10 | 10 |
+| `HINGE-PR` | 2 | 4 | 4 | 4 | 3 | 5 | 5 | 5 | 3 | 3 | 3 | 3 | 4 | 4 | 3 | 5 | 4 | 4 | 5 |
+| `LATCH` | 4 | 6 | 6 | 6 | 4 | 6 | 6 | 6 | 4 | 4 | 6 | 6 | 8 | 8 | 6 | 8 | 6 | 6 | 8 |
+| `POPKIT` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `RUBBER-FT` | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 4 |
+| `CAULK` | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| `STAIN-GAL` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
+| `PAVER` | 6 | 10 | 12 | 12 | 9 | 15 | 18 | 20 | 9 | 8 | 8 | 6 | 13 | 14 | 6 | 14 | 9 | 9 | 19 |
+| `ANCHOR` | 4 | 6 | 6 | 6 | 4 | 6 | 8 | 8 | 4 | 4 |  |  |  |  |  |  |  |  |  |
 
 Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet and round up to 1 for a homeowner shopping list. The totals above use 0.5.
 
@@ -954,5 +962,89 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 - **The nest box** is the same as Farmhouse's, on the tall side. Its lid takes one more 8 ft panel.
 - **Siding** takes seven sheets: two for each side, one for each end, and one ripped down the middle for the low 2 ft of both ends.
 - **Air** comes in under the eaves through mesh, all along both sides.
+- **There is no run yet.**
+
+
+## 23. A-frame cut list
+
+| Part | Material | Length | Qty | Note |
+|---|---|---:|---:|---|
+| Leg | `PT-4x4` | 18-1/2" | 6 |  |
+| Leg brace | `PT-2x4` | 16" | 8 | 45° both ends |
+| Deck rim | `PT-2x4` | 72" | 2 |  |
+| Deck joist | `PT-2x4` | 57" | 5 |  |
+| End plate | `SPF-2x3` | 67-1/2" | 2 |  |
+| End stud, at the siding joint | `SPF-2x3` | 21" | 4 | 63° top, along the rafter |
+| End stud, long | `SPF-2x3` | 55-1/2" | 2 | 63° top, along the rafter |
+| End crosspiece | `SPF-2x3` | 12" | 6 |  |
+| End stud, beside the nests | `SPF-2x3` | 37" | 2 | 63° top, along the rafter |
+| Nest crosspiece | `SPF-2x3` | 30-7/16" | 2 |  |
+| End stud, over the nests | `SPF-2x3` | 39" | 2 | 63° top, along the rafter |
+| Pop door trim | `PINE-1x2` | 14" | 2 |  |
+| Pop door trim | `PINE-1x2` | 15" | 1 |  |
+| Window trim | `PINE-1x2` | 13-1/2" | 2 |  |
+| Window trim | `PINE-1x2` | 16-1/2" | 2 |  |
+| Nest lip | `PINE-1x4` | 30-7/16" | 1 |  |
+| Nest frame rail | `SPF-2x3` | 30-7/16" | 2 |  |
+| Nest frame arm | `SPF-2x3` | 11" | 2 |  |
+| Nest cleat | `SPF-2x3` | 5-3/4" | 2 |  |
+| Nest box end pair | `T111-19/32` | 20-3/4" | 1 | top slopes from 12 in to 8 in above the nest floor |
+| Nest box front | `T111-19/32` | 16-1/2" | 1 |  |
+| Nest hinge board | `PINE-1x4` | 31-5/8" | 1 |  |
+| Nest box trim | `PINE-1x4` | 16-1/2" | 2 |  |
+| Nest box trim | `PINE-1x4` | 24-5/8" | 2 |  |
+| End siding | `T111-19/32` | 79-9/16" | 2 | comes to a point, notched for the ridge board |
+| End siding corners | `T111-19/32` | 33-1/16" | 1 | all four from one piece |
+| Porch rim | `PT-2x4` | 60" | 2 |  |
+| Porch joist | `PT-2x4` | 15-3/4" | 3 |  |
+| Porch board | `PT-2x4` | 60" | 5 |  |
+| Porch leg | `PT-4x4` | 17-11/16" | 2 |  |
+| Ramp cleat | `PINE-1x4` | 12" | 3 | ramp board from nest-box plywood |
+| Roost | `SPF-2x4` | 46" | 2 | broad face up |
+| Roost leg | `SPF-2x3` | 21" | 4 |  |
+| Ridge board | `SPF-2x6` | 70-1/2" | 1 |  |
+| Rafter | `SPF-2x4` | 91-1/4" | 8 | 63° at the ridge |
+| Fly rafter | `SPF-2x4` | 91-1/4" | 4 | 63° at the ridge |
+| Rake board | `PINE-1x4` | 92-15/16" | 4 | 63° at the ridge |
+| Fascia | `PINE-1x4` | 72" | 1 |  |
+| Fascia | `PINE-1x4` | 15-3/8" | 1 |  |
+| Fascia | `PINE-1x4` | 12-3/8" | 1 |  |
+| Litter board | `SPF-2x4` | 18" | 3 |  |
+| Litter board | `SPF-2x4` | 4-7/8" | 2 |  |
+| Litter board | `SPF-2x4` | 44-1/4" | 1 |  |
+| Short rafter | `SPF-2x4` | 34-1/4" | 1 | 63° at the ridge, square at the hatch |
+| Hatch crosspiece | `SPF-2x4` | 44-1/4" | 2 |  |
+| Raised hatch frame | `SPF-2x4` | 47-1/4" | 1 |  |
+| Raised hatch frame | `SPF-2x4` | 51-9/16" | 2 |  |
+| Raised hatch frame | `SPF-2x4` | 44-1/4" | 1 |  |
+| Hatch rib | `SPF-2x3` | 43-1/4" | 3 |  |
+| Hatch edge board | `PINE-1x4` | 57-1/2" | 2 |  |
+| Hatch edge board | `PINE-1x4` | 49-1/2" | 1 |  |
+
+Offcut share by stock: `PT-4x4` 23%, `PT-2x4` 24%, `SPF-2x3` 4%, `PINE-1x2` 46%, `PINE-1x4` 5%, `T111-19/32` 20%, `SPF-2x4` 7%, `SPF-2x6` 27%.
+
+## 24. How the A-frame works
+
+Nobody qualified in structures has checked any of this, and no unit has been built from it.
+
+- **The floor** is 6 ft wide and 5 ft deep, on six short legs and pavers. A porch 19 in deep stands in front on two more. There is no concrete.
+- **The roof** rises 2 for every 1 across (63°). Whole 8 ft metal panels cover each side, and the rafters come from 8 ft boards. They are notched to sit on the edge of the floor and hang past it.
+- **Cutting the ridge ends.** 63° is more than a miter saw turns. Mark the line and cut it with a circular saw.
+- **The end walls** hold up nothing, so they are framed with 2x3s. A full sheet of siding covers the middle of each, and the four triangles beside them come from one more piece.
+- **Flock.** The roof comes down to the floor, so only floor with at least 9 in of headroom counts. That is 25 of the 30 sq ft, for 5 hens, or 6 at most.
+- **Roosts** are two 46 in bars from side to side, one near the front and one near the back. Each stands on its own legs, so it lifts out through the hatch.
+- **The square window** is a 13-1/2" piece of 1/4 in clear acrylic, screwed over a 12" opening with caulk behind it. Its trim starts more than twice as high as the top of the chicken door, so the door clears it when it is all the way up. Drill the acrylic with oversized holes, because it grows in the sun.
+- **The nest box** is the same kind as Farmhouse's, with two boxes. Opened to 70°, its lid still clears the edges of the roof by 3-3/4" on each side. **Fit a chain that stops it there,** because the gap shrinks to 1-1/4" just past that.
+- **Air** comes in through mesh along both sides of the floor and leaves through a louvered vent high in the back.
+- **No shingles.** Shingle makers want extra nails and cement above about 21:12, and shingles would add weight to the hatch.
+
+### The hatch
+
+- The opening is 44-1/4" wide and about 50" down the slope, on the right side. One sheet of plywood covers it.
+- **Raised frame.** 2x4s on edge stand 3-1/2" above the roof plywood on all four sides. The hatch lies on them, on foam strip, and its edge boards hang down outside, like the lid of a shoebox.
+- **Top edge.** A 6" strip of plywood ramps up from the roof to the top of that frame. A rubber sheet runs from under the upper roof panels, down the ramp and onto the hatch, over the hinges.
+- **Bottom edge.** The hatch runs past the low edge of the roof, so there is no seam there. A crosspiece against the floor's rim keeps animals out behind it.
+- **Weight.** About 60 lb by adding up its parts. Choose gas struts for the weight you measure, and use a prop as well when you lean in, because struts lose pressure with age and cold.
+- **Panels.** The right side takes four: one cut in three for above the hatch, two for the hatch, and one ripped in two for beside it. The nest lid comes from the hatch's offcuts.
 - **There is no run yet.**
 

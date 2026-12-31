@@ -4,6 +4,7 @@ export const MODEL_IDS = [
   'farmhouse',
   'garden',
   'modern',
+  'aframe',
   'bantam',
   'cottage',
   'breezeway',

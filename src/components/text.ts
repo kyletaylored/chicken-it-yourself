@@ -60,7 +60,8 @@ export const describeColor = (color: Design['color']) =>
 export const windowSize = (size: Design['windows']['size']) => `${size.replace('x', ' x ')} in`;
 
 export function describeWindows({ model, windows: { count, type, size } }: Design): string {
-  const long = MODELS[model].longWindow;
+  const { longWindow: long, squareWindow } = MODELS[model];
+  if (squareWindow) return 'One square one, 12 x 12 in, clear acrylic';
   if (!count) return long ? 'Only the long one, 10 x 35 in' : 'None';
   const others = `${count}, ${WINDOW_NAMES[type].toLowerCase()}, ${windowSize(size)}`;
   return long ? `${others}, plus a long one, 10 x 35 in` : others;

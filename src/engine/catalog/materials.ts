@@ -20,6 +20,8 @@ export const MATERIAL_NAMES: Record<Material, string> = {
   VINYL: 'Sheet vinyl',
   WINDOW: 'ready-made aluminum shed window',
   GLASS: 'Window glass',
+  ACRYLIC: 'Clear acrylic sheet, 1/4 in',
+  VENT: 'ready-made louvered vent',
   STEEL: 'Black steel hardware',
   PAVER: 'Concrete paver, 12 x 12 in',
 };

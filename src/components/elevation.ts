@@ -25,6 +25,13 @@ export function elevation(parts: readonly Part[], view: View) {
    * A slope that falls toward the viewer hides what is behind it, so it is placed by its near edge.
    * One that falls away is placed by its middle, since it runs much of the depth of the coop.
    */
+  const isPanel = (p: Part) => p.name.startsWith('Roof panel');
+  /** Panels above a hatch belong to the same slope as the ones that reach its low edge. */
+  const edges = parts.filter(isPanel).map((p) => {
+    const { min, max } = bounds(p.shape);
+    return nearIsLow ? -min[away]! : max[away]!;
+  });
+  const roofEdge = edges.length ? Math.max(...edges) : undefined;
   const near = (p: Part) => {
     const b = bounds(p.shape);
     const [lo, hi] = [b.min[away]!, b.max[away]!];
@@ -34,6 +41,8 @@ export function elevation(parts: readonly Part[], view: View) {
     const edge = nearIsLow ? lo : hi;
     // Roof plywood goes over the framing it lies on, and roofing over the plywood.
     const over = sloped && p.layer === 'roof' ? (p.solid ? 0.5 : 1) : 0;
+    if (sloped && roofEdge !== undefined && isPanel(p) && fallsToward(p.shape.profile, edge))
+      return roofEdge + over;
     const place = sloped && !fallsToward(p.shape.profile, edge) ? (lo + hi) / 2 : edge;
     return (nearIsLow ? -1 : 1) * place + over;
   };

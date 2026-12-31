@@ -34,6 +34,16 @@ export function rainSteps({ design, facts }: Layout): string[] {
         : 'Trim the last row level with the front of the high board. Lay the high-edge cap on top of the shingles and down over the board, never under them. Lap and seal its joints.',
       lids,
     ];
+  // Under the side trim, ridge cap and nest lid, but before the hatch goes on.
+  const hatch =
+    model === 'aframe'
+      ? [
+          'Frame the hatch opening with 2x4s standing on edge on top of the plywood, and screw flashing down the outside of both sides, with its flat leg over the panels beside the opening.',
+          'Above the opening, screw the ramp board from the roof plywood up to the top of that frame, and close both ends with scraps. Lay the rubber sheet from 4 in under the upper panels, down the ramp and 4 in onto the hatch. Leave it loose over the hinge, and put no screws through it there.',
+          'Put foam weatherstrip on top of the frame. The edge boards of the hatch hang down outside it, like the lid of a shoebox, so rain drips onto the roof and not into the coop.',
+          'Spray the closed hatch with a hose and look inside before any hens move in.',
+        ]
+      : [];
   return [
     ...under,
     'Set the foam strips that match the underside of the panels in butyl tape, about 1 in up from the low edge.',
@@ -45,6 +55,7 @@ export function rainSteps({ design, facts }: Layout): string[] {
       gable ? 'ridge cap' : 'high-edge cap'
     } down over them${gable ? '' : ', so it covers the front of the high board'}.`,
     'Keep bare metal roofing off pressure-treated wood, which can corrode it.',
+    ...hatch,
     lids,
   ];
 }

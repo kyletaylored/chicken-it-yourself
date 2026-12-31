@@ -48,6 +48,7 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
       result.success &&
       result.data.windows.count <= model.maxWindows &&
       model.windowSizes.includes(result.data.windows.size) &&
+      model.roofs.includes(result.data.roof) &&
       result.data.nestBanks <= model.maxNestBanks &&
       model.roofShapes.includes(result.data.roofShape) &&
       allowsRun(model, result.data.run);

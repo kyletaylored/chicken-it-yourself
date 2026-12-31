@@ -129,6 +129,19 @@ test('the Modern always has its long window', async ({ page }) => {
   await expect(page.getByText('plus a long one, 10 x 35 in')).toBeVisible();
 });
 
+test('the A-frame comes with a metal roof and one square window', async ({ page }) => {
+  const errors = await openDesign(page);
+  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
+  await changesPicture(page, () => page.getByRole('radio', { name: /A-frame/ }).check());
+  await expect(page).toHaveURL(/m=aframe&r=metal.*w=slider-18x23-0/);
+  await expect(page.locator('.total')).toHaveText('About $1,690');
+  await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeDisabled();
+  // Going on to another coop brings its windows back.
+  await page.getByRole('radio', { name: /Farmhouse/ }).check();
+  await expect(page).toHaveURL(/m=farmhouse.*w=slider-18x23-2/);
+  expect(errors).toEqual([]);
+});
+
 test('the Garden cottage takes a run under its own roof', async ({ page }) => {
   await openDesign(page, '?m=garden');
   const lengths = page.getByRole('group', { name: 'Run length' }).getByRole('radio');

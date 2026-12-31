@@ -60,8 +60,8 @@ DIY builders get the full plan for free, with no email required. The build offer
 |---|---|---|
 | Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
 | "Vinyl" roof | Corrugated PVC panels, since dropped | The owner first confirmed PVC, then agreed to drop it: the maker limits it to open, ventilated structures, and nothing under it stops a leak. It could come back as a cover for separate runs |
-| Roof shape | Single slope, 3:12, on the first four models. Cottage and Homestead also offer a gable at the same pitch. Modern has one 4:12 slope. Farmhouse and Garden cottage have a 9:12 gable | One pitch works for shingle and metal, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
-| New look | A new set of designs, one at a time: Farmhouse, Garden cottage and Modern (built), then an A-frame. The Cedar coop and run became a color of the Garden cottage, because with its run the two were almost the same. The first four models stay until the owner decides | The owner wasn't happy with the look of the first four, and approved mockups of these |
+| Roof shape | Single slope, 3:12, on the first four models. Cottage and Homestead also offer a gable at the same pitch. Modern has one 4:12 slope. Farmhouse and Garden cottage have a 9:12 gable, and A-frame a 24:12 one | One pitch works for shingle and metal, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
+| New look | A new set of designs, one at a time: Farmhouse, Garden cottage, Modern and A-frame, all built. The Cedar coop and run became a color of the Garden cottage, because with its run the two were almost the same. The first four models stay until the owner decides | The owner wasn't happy with the look of the first four, and approved mockups of these |
 | Launch models | Five on the shared kit, a mobile one later | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
 | Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
 | Service area | Within 30 miles of Denton, Texas | Owner's answer |
@@ -74,7 +74,7 @@ None of these block development. Build with the default and keep each value in `
 | # | Question | Default until answered |
 |---|---|---|
 | Q4 | Which store do you actually buy from? | Generic item names, seed prices from section 9 |
-| Q5 | Are the model names right? | Farmhouse, Garden cottage, Modern, Bantam, Cottage, Breezeway, Homestead, Rover |
+| Q5 | Are the model names right? | Farmhouse, Garden cottage, Modern, A-frame, Bantam, Cottage, Breezeway, Homestead, Rover |
 | Q6 | Which of your past builds can we photograph for the site? | 3D renders only |
 
 ## 5. Research behind the design
@@ -120,10 +120,10 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 
 | Name | Value | Note |
 |---|---:|---|
-| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, and Modern (72 x 96) |
+| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, Modern (72 x 96) and A-frame (72 x 60) |
 | Stud, joist and rafter spacing | 24 | On center |
 | Actual 2x3 / 2x4 / 2x6 / 4x4 | 1.5 x 2.5 / 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
-| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse and Garden cottage are 9:12: cos = 0.8, 37° cuts. Modern is 4:12: cos = 0.948683, 18° cuts |
+| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse and Garden cottage are 9:12: cos = 0.8, 37° cuts. Modern is 4:12: cos = 0.948683, 18° cuts. A-frame is 2 up for 1 across: cos = 0.447214, 63° cuts with a circular saw |
 | Saw kerf | 0.125 | |
 | Leg length | 34.6875 | Two from one 8 ft 4x4. 31.875 on Breezeway, three from one. 18.5 on Farmhouse, five from one |
 | Raised floor height | 35.406 | Leg plus 23/32 plywood. 32.594 on Breezeway, 19.219 on Farmhouse |
@@ -195,7 +195,7 @@ The space between rafters is left open at both eaves and covered with hardware c
 - A doubled 2x4 header takes the place of the front wall's top plate, and another carries the wall above the nest box.
 - The barn door has a 1x4 frame and an X. Its long brace runs from the bottom hinge up to the latch side.
 - One outside box holds three 15 x 14 nests, with a lid on top and no other doors.
-- 2x3s are used only for door battens and the nest box frame. Walls and roof are 2x4.
+- 2x3s are used only for door battens and the nest box frame. Walls and roof are 2x4. (A-frame's end walls hold up nothing, so they are 2x3s too.)
 - Ground anchors hold it down, without concrete.
 
 **Garden cottage** is built like Farmhouse, with these differences, explained in section 20 of the reference take-off:
@@ -213,6 +213,24 @@ The space between rafters is left open at both eaves and covered with hardware c
 - A fixed 10x35 window is always there, high on the right, under a doubled header on its own jacks.
 - The corner boards are painted like the siding, and there are no skirt boards.
 
+**A-frame** is all roof, so it has no side walls. Section 24 of the reference take-off explains it:
+
+- Rafters from 8 ft 2x4s sit on the edge of a raised 6x5 ft floor and hang past it. Whole 8 ft panels cover each side.
+- It has a porch, and one square acrylic window that always comes with it. The window's trim starts more than twice as high as the top of the chicken door, so the door can open under it.
+- It comes only with a metal roof.
+
+### 6.5 Roof hatch
+
+Part of A-frame's right slope lifts up for cleaning. Rain is kept out in five places:
+
+1. A raised frame of 2x4s on edge stands on the plywood around the opening, with flashing up the outside of its sides.
+2. The hatch lies on that frame, on foam strip, and its edge boards hang down outside it.
+3. Above the opening, a plywood ramp leads water up and over the top of the frame, while still falling away from the ridge.
+4. A rubber sheet runs from under the upper panels, over the ramp and the hinges, onto the hatch.
+5. The hatch runs past the low edge of the roof, so there is no seam at the bottom.
+
+It weighs about 60 lb, and needs gas struts, two latches and two pairs of hinges.
+
 Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md), which is the contract where a rule here is less specific.
 
 ## 7. Models and options
@@ -224,13 +242,14 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 | **Farmhouse** | Raised 4x6 coop with a steep roof and a barn door in the peaked end, optional run behind it under the same roof | 4x6, or 4 ft wide with the run | 4 / 6 | Legs | Raised coop with a covered run |
 | **Garden cottage** | Walk-in coop with a steep roof, a barn door in the peaked end and an outside nest box, optional run behind it under the same roof | 6 ft 8 in x 8 ft, plus run | 10 / 12 | Skids | Garden shed coop |
 | **Modern** | Walk-in coop with one roof slope, a tall wood door and a long high window. No run yet | 6x8 | 9 / 12 | Skids | Modern shed coop |
+| **A-frame** | Small raised coop that is all roof, with a porch and a roof hatch for cleaning. No run yet | 6x5 plus porch | 5 / 6 | 18-1/2 in legs | A-frame coop |
 | **Bantam** | Raised 4x4 coop, run below and beside, one roof | 4x8 | 3 / 4 | Legs | Small starter coop |
 | **Cottage** | Raised 4x8 coop, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
 | **Breezeway** | 4x8 coop inside an 8x12 walk-in run, one roof | 8x12 | 6 / 8 | Legs and panels | Covered walk-in run |
 | **Homestead** | 8x8 walk-in coop, optional run | 8x8 plus run | 12 / 16 | Skids | Walk-in shed coop |
 | **Rover** (after launch) | Mobile coop and run on wheels | 4x8 | To be set | Wheels | Chicken tractor |
 
-Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft for Farmhouse, 8 ft 5 in for Garden cottage, 8 ft 8 in for Modern, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
+Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft for Farmhouse, 8 ft 5 in for Garden cottage, 8 ft 8 in for Modern, 8 ft 2 in for A-frame, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
 
 A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge is as high as the front wall under a slanted roof. Section 12 of the reference take-off has the details.
 
@@ -251,15 +270,15 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 
 | Option | Choices | Default |
 |---|---|---|
-| Roof shape | Slanted; gable on Cottage and Homestead. Farmhouse and Garden cottage are always gables, and Modern is always slanted | Slanted |
-| Roof material | Metal, shingle | Metal |
+| Roof shape | Slanted; gable on Cottage and Homestead. Farmhouse, Garden cottage and A-frame are always gables, and Modern is always slanted | Slanted |
+| Roof material | Metal, shingle. A-frame: metal only | Metal |
 | Floor | Bare plywood, sheet vinyl | Vinyl |
 | Window type | Ready-made sliding window, screened opening with hinged shutter | Sliding glass |
 | Window size | 12x18, 18x23. Only 12x18 on Garden cottage | 18x23 |
 | Window count | 0 up to the free bays | Per 7.4 |
 | Nest banks (2 boxes each, 3 on Farmhouse, Garden cottage and Modern) | 1 up to the free bays | Enough for the maximum flock |
 | Run | Per 7.2 | None |
-| Siding and trim color | 6 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding. Natural cedar gives Farmhouse, Garden cottage and Modern wood trim and a brown roof. Modern has wood-colored trim with every preset. With a preset, Farmhouse, Garden cottage and Modern keep a wood-colored door | Barn red, white trim; sage on Farmhouse, slate blue on Garden cottage |
+| Siding and trim color | 6 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding. Natural cedar gives Farmhouse, Garden cottage, Modern and A-frame wood trim and a brown roof. Modern and A-frame have wood-colored trim with every preset. With a preset, Farmhouse, Garden cottage, Modern and A-frame keep a wood-colored door | Barn red, white trim; sage on Farmhouse, slate blue on Garden cottage |
 
 ### 7.4 Opening positions
 
@@ -270,6 +289,7 @@ Bays are numbered left to right on the front and back, and front to back on the 
 | Farmhouse | Middle of the front | Right bay of the back | Middle of the right side | L2, R2 above the nest box | 2 |
 | Garden cottage | Middle of the front | L4, or the middle of the back with a run | Middle of the right side | L2, both ends of the right side, both sides of the door | 5 |
 | Modern | Right side of the front | L4 | Middle of the right side | L2, middle of the back, and always the long one over the nest box | 2 |
+| A-frame | Roof hatch on the right | Middle of the front, onto the porch | Middle of the back | One square one over the chicken door, always | 0 |
 | Bantam | F1 | Run-side wall, bay 2 | B1 | F2, B2 | 1 |
 | Cottage | F2 and F3 together | R2 | Middle of the left end, middle of the back | F1, F4, B1, B4 | 2 |
 | Breezeway | P2 and P3 together | P4 | L2, L3 | F1, F2, B1, B2 | 1 |
@@ -316,6 +336,9 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Purlins (metal on Breezeway) | 6 rows, no sheathing |
 | Farmhouse roofing | Both sides are 40 in, so three pieces come from a 10 ft panel. The nest box lid takes one more piece, or 14 sq ft of shingles |
 | Modern roofing | One 8 ft panel per 24 in of roof width, rounded up, plus one for the lid |
+| A-frame roofing | Three 8 ft panels on the left and four on the right. The nest box lid comes from the hatch's offcuts |
+| Roof hatch | Gas struts, weatherstrip, L flashing and a 5x5 ft rubber sheet, 1 of each |
+| A-frame floor plywood | 1-1/2 sheets, because the pieces don't fit on one |
 | Garden cottage roofing | Both sides are 60 in, so two pieces come from a 10 ft panel. The lid is the same as Farmhouse's |
 | Metal panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth. A gable uses the same number, cut shorter |
 | Foam closure strips | 12 ft packs: the low edges, plus the same again for the ridge cap or high-edge cap |
@@ -335,14 +358,14 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Hardware cloth, Farmhouse run | Each side panel's height, the end up to its peak, 16 in under three sides of the coop, and half the whole outside perimeter for the apron |
 | Hardware cloth, Garden cottage run | Each side panel's height, two strips up to the peak at the end, the gate's height, half the length of the apron on three sides, and 1 ft for the strip behind the skids |
 | Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
-| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door and the Breezeway, Farmhouse and Garden cottage gates |
-| Latches | 2 per door, gate and nest bank; 1 per shutter |
+| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door, a roof hatch and the Breezeway, Farmhouse and Garden cottage gates |
+| Latches | 2 per door, hatch, gate and nest bank; 1 per shutter |
 | Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
 | Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So does a Garden cottage run, plus 1 under the ridge post of a 12 or 16 ft one |
-| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage: 4, plus 2 for an 8 ft run or 4 for a longer one. Modern: 4 |
-| 3 in screws | 1 box for Farmhouse, Bantam and Cottage, 2 for Garden cottage, Modern, Breezeway and Homestead, 1 more per add-on run |
+| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage: 4, plus 2 for an 8 ft run or 4 for a longer one. Modern and A-frame: 4 |
+| 3 in screws | 1 box for Farmhouse, A-frame, Bantam and Cottage, 2 for Garden cottage, Modern, Breezeway and Homestead, 1 more per add-on run |
 | Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 pop door kit; 1 box of mesh screws per 50 ft of hardware cloth |
-| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
+| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
 
 A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
 
@@ -353,7 +376,9 @@ max birds   = min(floor / 4, run / 8, roost inches / 10, nest boxes x 4)   each 
 roomy birds = min(floor / 5, run / 10, roost inches / 10, nest boxes x 4)  each rounded down
 ```
 
-Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 41 on Bantam, 89 on Cottage and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
+On A-frame, only floor with at least 9 in of headroom counts: 25 of its 30 sq ft.
+
+Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on A-frame, 41 on Bantam, 89 on Cottage and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
 
 ### 8.5 Messages to the user
 
@@ -400,11 +425,17 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `RIDGECAP-10` | Ridge cap, 10 ft | 22.00 | Assumed |
 | `SIDETRIM-10` | Metal roof side (gable) trim, 10 ft | 18.00 | Assumed |
 | `HIGHCAP-10` | High-edge cap for a one-slope roof, 10 ft | 20.00 | Assumed |
+| `LFLASH-10` | L-shaped roof flashing, 10 ft | 14.00 | Assumed |
+| `EPDM-5x5` | EPDM rubber sheet, 5 x 5 ft | 25.00 | Assumed |
 | `RIDGECLOSURE` | Foam closure strips, 12 ft pack | 8.00 | Assumed |
 | `BUTYL` | Butyl sealing tape, 50 ft roll | 12.00 | Assumed |
 | `WIN-12x18` | 12x18 flush-mount shed window with screen | 50.00 | Listing |
 | `WIN-18x23` | 18x23 flush-mount shed window with screen | 61.00 | Listing |
 | `WIN-10x35` | 10x35 flush-mount transom window, fixed, tempered | 60.00 | Assumed. Listings for a 10x29 run about $50 to $58 |
+| `ACRYLIC-18x24` | Clear acrylic sheet, 1/4 in, 18 x 24 in | 25.00 | Assumed |
+| `VENT-12x12` | Louvered gable vent, 12 x 12 in | 20.00 | Assumed |
+| `STRUT-PR` | Gas struts, pair, matched to the weight of the hatch | 40.00 | Assumed |
+| `WEATHERSTRIP` | Foam weatherstrip, 17 ft roll | 7.00 | Assumed |
 | `VINYL-SF` | Sheet vinyl, per sq ft | 1.50 | Listing range 1 to 3 |
 | `VINYL-ADH` | Vinyl adhesive and edge sealant | 18.00 | Assumed |
 | `SCREW-3` | 3 in exterior screws, 5 lb | 32.00 | Assumed |
@@ -436,6 +467,7 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 | Garden cottage + matching 12 ft run | $3,278 | $3,606 |
 | Garden cottage + matching 16 ft run | $3,506 | $3,856 |
 | Modern | $1,882 | $2,071 |
+| A-frame | $1,535 | $1,688 |
 | Bantam | $1,210 | $1,331 |
 | Cottage | $1,259 | $1,385 |
 | Cottage, gable roof | $1,363 | $1,499 |
@@ -614,7 +646,7 @@ docs/
 The code in `src/engine/types.ts` and `src/engine/design.ts` is the authority. In outline:
 
 ```ts
-type ModelId = 'farmhouse' | 'garden' | 'modern' | 'bantam' | 'cottage' | 'breezeway' | 'homestead';
+type ModelId = 'farmhouse' | 'garden' | 'modern' | 'aframe' | 'bantam' | 'cottage' | 'breezeway' | 'homestead';
 
 interface Design {
   v: 1;
@@ -714,7 +746,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M2 | 3D view for Cottage, from engine parts | Owner confirms it looks buildable. **Built. The owner looked on 2026-12-29: not quite buildable yet, details to follow. The owner chose to do M4 first. **Revised after M4** against a video of a similar coop being built: clear double doors, tied and braced legs, framed nest box shelves, trimmed roof ends, siding over the floor frame, and fully framed ready-made windows. Section 13 of the reference take-off lists each change. The owner has not confirmed it as buildable yet. The other models share this framing in code (`src/engine/layout/walls.ts`, `base.ts`, `roof.ts`), so a change there reaches all of them** |
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
-| M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage and Modern are built**, with their cuts and prices in sections 14 to 16 and 18 to 22 of the reference take-off |
+| M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 24 of the reference take-off |
 | M5 | Build steps and shop packet | Owner reviews the Cottage packet |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
@@ -734,10 +766,11 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 | V2 | 2x4 deck joists at 24 in, legs and bracing with birds, bedding and a person's weight | Structural |
 | V3 | The rain edges in 6.4 against the makers' own instructions for the shingles, panels and trim bought | Only search summaries could be read. Also decide whether Breezeway's metal roof needs plywood over the coop |
 | V4 | Window rough openings against the exact product bought | Listings vary by seller |
-| V5 | Wind anchoring for every raised coop and mesh run | Only Farmhouse, Garden cottage and Modern have anchors so far, and nobody has checked their number or strength. Tall light coops can tip |
+| V5 | Wind anchoring for every raised coop and mesh run | Only Farmhouse, Garden cottage, Modern and A-frame have anchors so far, and nobody has checked their number or strength. Tall light coops can tip |
 | V9 | Farmhouse's 9:12 roof framing, front header and nest box brackets | Structural |
 | V10 | Garden cottage's 2x6 ridge beam (8 ft spans, no ties, over the run too), how the rafters are fastened to it, and the header under its front post | Structural |
 | V11 | Modern's 2x4 rafters (5 ft 5 in between walls, 24 in apart, notched 1-1/8 in at the walls) against local snow, and the header over its long window | Structural |
+| V12 | A-frame's frame: how the rafters are held at the floor and ridge, the opening in the right slope, wind on such tall sides, the struts, and whether the hatch stays dry | Structural, and a hose test on the first build |
 | V6 | Every price marked "Assumed" | 33 of the 43 items in the price book |
 | V7 | GitHub Pages terms, read in full by the owner | See 12.5 |
 | V8 | Extension figures in 5.1 against the original pages | See 5.4 |

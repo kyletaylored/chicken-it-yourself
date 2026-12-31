@@ -27,12 +27,9 @@ const PERMIT_SQ_FT = 120;
 export function flockSize(facts: CoopFacts): FlockSize {
   const byCoop = [Math.floor(facts.roostInches / 10), facts.nestBoxes * 4];
   const run = facts.runSqFt;
+  const floor = facts.flockFloorSqFt ?? facts.coopFloorSqFt;
   const size = (floorEach: number, runEach: number) =>
-    Math.min(
-      Math.floor(facts.coopFloorSqFt / floorEach),
-      ...byCoop,
-      ...(run ? [Math.floor(run / runEach)] : []),
-    );
+    Math.min(Math.floor(floor / floorEach), ...byCoop, ...(run ? [Math.floor(run / runEach)] : []));
   return { roomy: size(5, 10), max: size(4, 8) };
 }
 

@@ -13,6 +13,8 @@ export interface NestBox {
   /** Bottom edge of the wall's siding, which the box reaches down to. */
   bottom: number;
   roof: Design['roof'];
+  /** Depth of the wall's studs, if not a 2x4's. */
+  wall?: number;
 }
 
 const NEST = { width: 15, depth: 14, back: 12, front: 8 };
@@ -73,7 +75,7 @@ export function nestFrame({ add }: Kit, w: Wall, floor: number, height: number, 
 
 export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   const { add } = kit;
-  const { middle, count, z, bottom, roof } = spec;
+  const { middle, count, z, bottom, roof, wall = D2X4 } = spec;
   const assembly: Assembly = `nests-${w.faces}`;
   const half = nestOpening(count) / 2;
   const [u0, u1] = [middle - half, middle + half];
@@ -125,7 +127,7 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   const ply = (tag: string, name: string, shape: ReturnType<typeof wallBox>) =>
     add(`NEST-${tag}`, name, assembly, 'CDX-15/32', ITEM, shape, 'fixture');
   ply('FLOOR', 'Nest floor', wallBox(w, [u0, u1], [V0, V1], [top, z]));
-  const inside = TRIM_T - D2X4;
+  const inside = TRIM_T - wall;
   for (let i = 1; i < count; i++) {
     const u = u0 + i * (NEST.width + PLY_T) - PLY_T;
     const outline: Point[] = [

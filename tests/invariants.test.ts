@@ -4,6 +4,8 @@ import { layout, MODELS, takeoff, UnsupportedDesignError } from '../src/engine';
 import { KERF } from '../src/engine/constants';
 import { bounds, box, polygonArea, prism, type Bounds } from '../src/engine/geometry';
 import { MODEL_IDS, ROOFS, type Design } from '../src/engine/design';
+import type { Part, Point } from '../src/engine/types';
+import { flatSize } from '../src/engine/takeoff/sheets';
 import { allDesigns, allRuns, coop, cottage, label, SEED_PRICES } from './helpers';
 import { overlap, overlappingParts } from './overlap';
 
@@ -87,7 +89,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 48, 320, 160, 896, 30]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 8, 48, 320, 160, 896, 30]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -199,7 +201,8 @@ describe.each(solidVariants)('%s', (_, d) => {
     const turned = leftward || (roofShape === 'gable' && d.model !== 'cottage');
     const [down, along] = turned ? ([0, 1] as const) : ([1, 0] as const);
     const [high, low] = leftward ? past(down).reverse() : past(down);
-    const ample = roof === 'metal' ? 1.3 : 0.5;
+    // The same 1-3/8 in down the slope is less across when the roof is this steep.
+    const ample = d.model === 'aframe' ? 0.9 : roof === 'metal' ? 1.3 : 0.5;
     expect(low).toBeGreaterThan(ample);
     if (roofShape === 'gable') expect(high).toBeGreaterThan(ample);
     // Water off a one-slope roof's high edge meets only the cap, which covers the whole board.
@@ -297,6 +300,7 @@ describe('framing', () => {
       'farmhouse',
       'garden',
       'modern',
+      'aframe',
       'bantam',
       'cottage',
       'homestead',
@@ -552,6 +556,89 @@ describe('Modern geometry', () => {
   });
 });
 
+describe('A-frame geometry', () => {
+  const { parts } = layout(coop('aframe'));
+  const find = (id: string) => parts.find((p) => p.id === `AF-${id}`)!;
+  const named = (name: string) => parts.filter((p) => p.name === name);
+  const floor = Math.max(...named('Deck plywood').map((p) => bounds(p.shape).max[2]));
+  /** Turns parts drawn along the hinge around it. */
+  const swing = (moving: Part[], [a, b]: Point, degrees: number) => {
+    const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+    const turn = ([x, z]: Point): Point => [
+      a + (x - a) * c - (z - b) * s,
+      b + (x - a) * s + (z - b) * c,
+    ];
+    return moving.map((p) => ({ ...p, shape: { ...p.shape, profile: p.shape.profile.map(turn) } }));
+  };
+  const hits = (moving: Part[], still: Part[]) =>
+    moving.flatMap((m) =>
+      still.filter((p) => p.solid && overlap(m.shape, p.shape)).map((p) => `${m.id} ${p.id}`),
+    );
+
+  it('opens the hatch without hitting anything', () => {
+    const moving = parts.filter((p) => p.assembly === 'hatch' && p.name !== 'Gas strut' && p.solid);
+    const still = parts.filter((p) => p.assembly !== 'hatch');
+    const hinge = find('HATCH').shape.profile[0]!;
+    for (let a = 5; a <= 75; a += 5)
+      expect(hits(swing(moving, hinge, a), still), `${a}°`).toEqual([]);
+  });
+
+  it('opens the nest lid 70 degrees between the edges of the roof', () => {
+    const lid = named('Nest lid');
+    const hinge = lid[0]!.shape.profile[0]!;
+    const still = parts.filter((p) => /^(roof|roof-frame|hatch)$/.test(p.assembly));
+    const wider = lid.map((p) => ({
+      ...p,
+      // Room to spare on each side.
+      shape: { ...p.shape, from: p.shape.from - 3.5, to: p.shape.to + 3.5 },
+    }));
+    const drop = (Math.atan2(4, 14) * 180) / Math.PI;
+    for (let a = 0; a <= 70; a += 5)
+      expect(hits(swing(wider, hinge, a + drop), still), `${a}°`).toEqual([]);
+  });
+
+  it('keeps the window clear of the open chicken door', () => {
+    const top = Math.max(...named('Pop door trim').map((p) => bounds(p.shape).min[2]));
+    const sill = Math.min(...named('Window trim').map((p) => bounds(p.shape).min[2]));
+    expect(sill - floor).toBeGreaterThan(2 * (top - floor));
+  });
+
+  it('covers the raised frame on every side of the hatch', () => {
+    const lid = bounds(find('HATCH').shape);
+    for (const p of named('Raised hatch frame')) {
+      const { min, max } = bounds(p.shape);
+      expect(lid.min[1]).toBeLessThan(min[1]);
+      expect(lid.max[1]).toBeGreaterThan(max[1]);
+    }
+    const edge = bounds(find('HATCH-EDGE-L').shape);
+    const side = bounds(find('HATCH-CURB-L').shape);
+    expect(edge.max[1]).toBeLessThan(side.min[1]);
+  });
+
+  it('cuts the hatch and each side of the roof from whole sheets and panels', () => {
+    const plan = takeoff(coop('aframe'), { prices: SEED_PRICES });
+    const size = (name: string) =>
+      plan.sheets.flatMap((s) => s.pieces).find((p) => p.piece.name === name)!.piece.size;
+    expect(Math.min(...size('Hatch plywood'))).toBeLessThanOrEqual(48);
+    const length = (p: Part) => Math.max(...flatSize(p.shape).filter((n) => n !== 26));
+    const metal = parts.filter((p) => p.material === 'METAL' && / panel/.test(p.name));
+    // The two strips beside the hatch are ripped from one panel.
+    const strips = metal.filter((p) => p.name === 'Roof panel beside the hatch');
+    const widths = strips.map((p) => p.shape.to - p.shape.from);
+    expect(widths[0]! + widths[1]!).toBeLessThanOrEqual(26);
+    const panels: number[] = [];
+    for (const need of metal
+      .filter((p) => p !== strips[1])
+      .map(length)
+      .sort((a, b) => b - a)) {
+      const at = panels.findIndex((left) => left >= need);
+      if (at < 0) panels.push(96 - need);
+      else panels[at]! -= need;
+    }
+    expect(panels).toHaveLength(plan.items.find((i) => i.sku === 'METAL-26x8')!.qty);
+  });
+});
+
 describe('attached runs', () => {
   it('fit under the edge of the roof', () => {
     const beside = (d: Design) => d.run.kind === 'attached' && !MODELS[d.model].addOnRun?.roofed;
@@ -595,6 +682,7 @@ describe('sizes', () => {
       '8 ft 0 in',
       '8 ft 5 in',
       '8 ft 8 in',
+      '8 ft 2 in',
       '7 ft 6 in',
       '7 ft 6 in',
       '8 ft 10 in',
@@ -619,6 +707,9 @@ it('refuses designs that cannot be built', () => {
     coop('garden', { windows }),
     coop('modern', { run }),
     coop('modern', { roofShape: 'gable' }),
+    coop('aframe', { roof: 'shingle' }),
+    coop('aframe', { run }),
+    coop('aframe', { windows: { ...windows, count: 1 } }),
   ])
     expect(() => layout(design)).toThrow(UnsupportedDesignError);
 });

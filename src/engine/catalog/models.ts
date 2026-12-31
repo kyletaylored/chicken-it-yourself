@@ -13,6 +13,8 @@ export interface ModelInfo {
   windowSizes: readonly Design['windows']['size'][];
   /** One more window that is always there, not counted in the others. */
   longWindow?: true;
+  /** A square one that is always there. */
+  squareWindow?: true;
   maxNestBanks: number;
   /** Boxes in each nest bank. */
   nestsPerBank: number;
@@ -30,6 +32,7 @@ export interface ModelInfo {
     /** The coop's own roof carries on over the run. */
     roofed?: true;
   };
+  roofs: readonly Design['roof'][];
   roofShapes: readonly RoofShape[];
   defaults: Design;
 }
@@ -43,6 +46,7 @@ const base = {
   color: 'barn-red',
 } as const;
 
+const ANY_ROOF = ['metal', 'shingle'] as const;
 const SLANT = ['slant'] as const;
 const BOTH = ['slant', 'gable'] as const;
 /** An 8 ft wide run with a mesh top. */
@@ -75,6 +79,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       help: "The run is 4 ft wide, under the coop's own roof. Hens can use the space below the coop too.",
       roofed: true,
     },
+    roofs: ANY_ROOF,
     roofShapes: ['gable'],
     defaults: {
       ...base,
@@ -103,6 +108,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       help: 'The run is as wide as the coop, under the same roof. A full flock of 12 needs the 16 ft one.',
       roofed: true,
     },
+    roofs: ANY_ROOF,
     roofShapes: ['gable'],
     defaults: {
       ...base,
@@ -124,6 +130,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     longWindow: true,
     maxNestBanks: 1,
     nestsPerBank: 3,
+    roofs: ANY_ROOF,
     roofShapes: SLANT,
     defaults: {
       ...base,
@@ -131,6 +138,28 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       windows: windows(2),
       nestBanks: 1,
       color: 'charcoal',
+    },
+  },
+  aframe: {
+    id: 'aframe',
+    name: 'A-frame',
+    summary:
+      'A small raised coop that is all roof, with a porch, nest boxes on the back, and a section of roof that lifts up for cleaning.',
+    size: [5, 6],
+    maxWindows: 0,
+    windowSizes: EITHER,
+    squareWindow: true,
+    maxNestBanks: 1,
+    nestsPerBank: 2,
+    roofs: ['metal'],
+    roofShapes: ['gable'],
+    defaults: {
+      ...base,
+      model: 'aframe',
+      roofShape: 'gable',
+      windows: windows(0),
+      nestBanks: 1,
+      color: 'white',
     },
   },
   bantam: {
@@ -143,6 +172,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxNestBanks: 1,
     nestsPerBank: 2,
     builtInRun: true,
+    roofs: ANY_ROOF,
     roofShapes: SLANT,
     defaults: { ...base, model: 'bantam', windows: windows(1), nestBanks: 1 },
   },
@@ -156,6 +186,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxNestBanks: 2,
     nestsPerBank: 2,
     addOnRun: meshTopRun(96),
+    roofs: ANY_ROOF,
     roofShapes: BOTH,
     defaults: { ...base, model: 'cottage', windows: windows(2), nestBanks: 1 },
   },
@@ -169,6 +200,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxNestBanks: 2,
     nestsPerBank: 2,
     builtInRun: true,
+    roofs: ANY_ROOF,
     roofShapes: SLANT,
     defaults: { ...base, model: 'breezeway', windows: windows(1), nestBanks: 1 },
   },
@@ -182,6 +214,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxNestBanks: 4,
     nestsPerBank: 2,
     addOnRun: meshTopRun(192),
+    roofs: ANY_ROOF,
     roofShapes: BOTH,
     defaults: { ...base, model: 'homestead', windows: windows(2), nestBanks: 2 },
   },

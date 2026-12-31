@@ -14,6 +14,7 @@ const full = [
   coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
   coop('garden'),
   coop('modern'),
+  coop('aframe'),
   coop('garden', { run: { kind: 'attached', length: 192 } }),
   coop('bantam'),
   coop('breezeway', { nestBanks: 2 }),

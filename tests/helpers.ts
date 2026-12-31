@@ -1,13 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Prices } from '../src/engine/catalog/prices';
-import {
-  FLOORS,
-  MODEL_IDS,
-  ROOFS,
-  WINDOW_TYPES,
-  type Design,
-  type ModelId,
-} from '../src/engine/design';
+import { FLOORS, MODEL_IDS, WINDOW_TYPES, type Design, type ModelId } from '../src/engine/design';
 import { MODELS } from '../src/engine/catalog/models';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -51,9 +44,9 @@ export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => (
 /** Every design of a model that the catalog allows, ignoring color and add-on runs. */
 export function allDesigns(model: ModelId): Design[] {
   const designs: Design[] = [];
-  const { maxWindows, maxNestBanks, roofShapes, windowSizes } = MODELS[model];
+  const { maxWindows, maxNestBanks, roofs, roofShapes, windowSizes } = MODELS[model];
   for (const roofShape of roofShapes)
-    for (const roof of ROOFS)
+    for (const roof of roofs)
       for (const floor of FLOORS)
         for (let nestBanks = 1; nestBanks <= maxNestBanks; nestBanks++)
           for (const type of WINDOW_TYPES)

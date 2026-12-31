@@ -31,6 +31,8 @@ export type Material =
   | 'VINYL'
   | 'WINDOW'
   | 'GLASS'
+  | 'ACRYLIC'
+  | 'VENT'
   | 'STEEL'
   | 'PAVER';
 
@@ -51,6 +53,9 @@ export type Assembly =
   | 'roost'
   | 'roof-frame'
   | 'roof'
+  /** Part of a roof that lifts up. */
+  | 'hatch'
+  | 'porch'
   /** Pavers under a run. */
   | 'run'
   | `run-${'front' | 'back' | 'left' | 'right' | 'top'}`
@@ -88,6 +93,10 @@ export interface Part {
 export interface CoopFacts {
   model: ModelId;
   coopFloorSqFt: number;
+  /** The part of it hens can stand up in, where a roof comes down to the floor. */
+  flockFloorSqFt?: number;
+  /** Sheets of floor plywood, where counting by area comes up short. */
+  floorSheets?: number;
   /** Coop plus any attached or built-in run. */
   footprintSqFt: number;
   /** Run the flock can always reach; 0 without a run or with a detached one. */
@@ -95,7 +104,7 @@ export interface CoopFacts {
   roofLengthIn: number;
   roofWidthIn: number;
   /** Inches the roof rises for every 12 across. */
-  roofRise: 3 | 4 | 9;
+  roofRise: 3 | 4 | 9 | 24;
   sidingSqFt: number;
   roostInches: number;
   nestBoxes: number;

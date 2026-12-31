@@ -28,7 +28,7 @@ export function areaAndCountItems(
   );
   buy('ANCHOR', facts.anchors ?? 0);
   // Stores sell half sheets too.
-  buy('PLY-23/32', Math.ceil(coopFloorSqFt / 16) / 2);
+  buy('PLY-23/32', facts.floorSheets ?? Math.ceil(coopFloorSqFt / 16) / 2);
   if (design.floor === 'vinyl') {
     buy('VINYL-SF', Math.ceil(coopFloorSqFt * 1.25));
     buy('VINYL-ADH', 1);
@@ -58,7 +58,7 @@ export function areaAndCountItems(
     buy('DRIP-10', lengths(lowEdges));
     buy('SIDETRIM-10', lengths(slopingEdges));
     // Every other length down the slope divides a 10 ft panel evenly.
-    const whole = roofLengthIn === 96;
+    const whole = roofLengthIn / sides === 96;
     const across = Math.ceil(roofWidthIn / 24);
     const panels = Math.ceil((across * roofLengthIn + lidRoofIn) / (whole ? 96 : 120));
     buy(whole ? 'METAL-26x8' : 'METAL-26x10', panels);
@@ -83,12 +83,23 @@ export function areaAndCountItems(
     'WIN-10x35',
     count((p) => p.name === 'Shed window 10 x 35' && !p.unit),
   );
+  buy(
+    'ACRYLIC-18x24',
+    count((p) => p.material === 'ACRYLIC'),
+  );
+  buy(
+    'VENT-12x12',
+    count((p) => p.material === 'VENT' && !p.unit),
+  );
+  const hatches = named('Hatch plywood');
+  for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'LFLASH-10', 'EPDM-5x5'] as const)
+    buy(sku, hatches);
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
   const tallGate = ['breezeway', 'farmhouse', 'garden'].includes(design.model);
   const gatePairs = tallGate ? 2 * gates : gates;
-  buy('HINGE-PR', doors + 2 * walkIn + gatePairs + design.nestBanks + shutters);
-  buy('LATCH', 2 * (doors + walkIn + gates + design.nestBanks) + shutters);
+  buy('HINGE-PR', doors + 2 * (walkIn + hatches) + gatePairs + design.nestBanks + shutters);
+  buy('LATCH', 2 * (doors + walkIn + hatches + gates + design.nestBanks) + shutters);
   buy('POPKIT', 1);
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));

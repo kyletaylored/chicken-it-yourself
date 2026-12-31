@@ -31,6 +31,7 @@ const PAINTED = new Set([
   'Skirt board',
   'Pop door trim',
   'Nest box trim',
+  'Hatch edge board',
 ]);
 
 /** Plywood boxes hung outside and plain corners, stained to match the walls. */
@@ -57,7 +58,10 @@ export function finishOf({ name, material }: Part): Finish {
     case 'WINDOW':
       return 'window';
     case 'GLASS':
+    case 'ACRYLIC':
       return 'glass';
+    case 'VENT':
+      return 'trim';
     case 'METAL':
       return 'metal';
     case 'SHINGLE':
@@ -106,6 +110,7 @@ interface Style {
 const STYLE: Partial<Record<ModelId, Style>> = {
   farmhouse: { doors: CEDAR, others: DARK_ROOF },
   garden: { doors: CEDAR, others: DARK_ROOF },
+  aframe: { doors: CEDAR, trim: CEDAR, others: { metal: '#a9b0b3', flashing: '#979ea1' } },
   modern: { doors: CEDAR, trim: CEDAR, others: { ...DARK_ROOF, window: '#2b2e30' } },
 };
 /** On those coops, cedar is wood all over, with a brown roof. */

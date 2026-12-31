@@ -47,7 +47,9 @@ describe.each(CONFIGURATIONS)('%s matches REFERENCE-TAKEOFF.md', (name, design) 
     expect([
       name,
       metal.subtotal.toFixed(2),
-      build(design, { roof: 'shingle' }).subtotal.toFixed(2),
+      MODELS[design.model].roofs.length > 1
+        ? build(design, { roof: 'shingle' }).subtotal.toFixed(2)
+        : '–',
       build(design, { floor: 'bare' }).subtotal.toFixed(2),
       String(metal.cuts.reduce((n, c) => n + c.qty, 0)),
       metal.hardwareClothFt.toFixed(1),
@@ -63,7 +65,7 @@ describe.each(CONFIGURATIONS)('%s matches REFERENCE-TAKEOFF.md', (name, design) 
 });
 
 describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (name, defaults) => {
-  it('roof changes (section 3)', () => {
+  it.skipIf(MODELS[defaults.model].roofs.length === 1)('roof changes (section 3)', () => {
     const table = referenceTable('Shopping list changes by roof material (relative to metal)');
     const row = table.find((r) => r[0] === name)!;
     const metal = quantities(defaults);
@@ -80,7 +82,7 @@ describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (na
     }
   });
 
-  it('cut list (sections 4 to 7, 10, 11, 14, 18 and 21)', () => matchesCutList(name, defaults));
+  it('cut list (sections 4 to 7, 10, 11, 14, 18, 21 and 23)', () => matchesCutList(name, defaults));
 });
 
 it('Farmhouse with a run matches section 15', () => {

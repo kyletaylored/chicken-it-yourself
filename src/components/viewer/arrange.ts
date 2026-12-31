@@ -27,6 +27,7 @@ const INSIDE_HIDES = new Set<Assembly>([
   'trim-front',
   'roof-frame',
   'roof',
+  'hatch',
   'run-front',
   'run-top',
   'gate',
@@ -70,6 +71,8 @@ const EXPLODE: Record<Assembly, Vec3> = {
   roost: [0, 0, 34],
   'roof-frame': [0, 0, 62],
   roof: [0, 0, 88],
+  hatch: [44, 0, 104],
+  porch: [0, -84, 0],
   run: [90, 0, 0],
   apron: [90, 0, 0],
   'run-left': [70, 0, 0],
@@ -96,6 +99,8 @@ const EXPLODE_BY_MODEL: Partial<Record<ModelId, Partial<Record<Assembly, Vec3>>>
   farmhouse: { ...BEHIND, apron: [0, 0, 0] },
   // The ramp is on the left, or behind the coop with a run.
   garden: { ...BEHIND, ramp: [-30, 56, 0] },
+  // The ramp leads down from the porch.
+  aframe: { ramp: [0, -104, 0] },
   // Its apron goes around the coop as well.
   bantam: { apron: [0, 0, 0] },
   // Its outer walls stand on the ground, and the coop comes apart inside them.
