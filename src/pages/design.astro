@@ -1,41 +1,13 @@
 ---
 import Configurator from '../components/configurator/Configurator';
+import Warning from '../components/Warning.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../site.config';
 ---
 
-<Base title={`Design your coop | ${site.name}`}>
+<Base title={`Design your coop | ${site.name}`} app>
+  <Warning />
   <main>
-    <p class="back">
-      <a href={import.meta.env.BASE_URL}>{site.tagline}</a>
-    </p>
-    <h1>Design your coop</h1>
-    <p class="warning">
-      <strong>Please don't build from this yet.</strong> We know the framing needs changes, and it
-      hasn't been checked by someone qualified in structures.
-    </p>
     <Configurator client:load />
   </main>
 </Base>
-
-<style>
-  main {
-    max-width: 84rem;
-    margin: 0 auto;
-    padding: 1.25rem clamp(1rem, 3vw, 2rem) 0;
-  }
-  .back {
-    margin: 0;
-    font-weight: 700;
-  }
-  .back a {
-    color: #a63a2b;
-  }
-  h1 {
-    margin: 0.25rem 0;
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-  }
-  .warning {
-    margin: 0 0 1.25rem;
-  }
-</style>

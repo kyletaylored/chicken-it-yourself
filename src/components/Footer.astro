@@ -1,0 +1,60 @@
+---
+import { links } from '../links';
+import { site } from '../site.config';
+import Logo from './Logo.astro';
+---
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="name">
+      <Logo /> {site.tagline}
+    </p>
+    <nav aria-label="Footer">
+      <a href={links.coops}>Coops</a>
+      <a href={links.how}>How it works</a>
+      <a href={links.build}>Have us build it</a>
+      <a href={links.design}>Design a coop</a>
+    </nav>
+    <p class="small">
+      We're still building this site. Please don't build from the plans yet: nobody qualified in
+      structures has checked them.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-7);
+    background: var(--pine-deep);
+    color: var(--on-pine);
+  }
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-7);
+    align-items: center;
+    justify-content: space-between;
+  }
+  p {
+    margin: 0;
+  }
+  .name {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    font: 700 1.25rem / 1.1 var(--display);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+  a {
+    padding-block: 0.6rem;
+    color: var(--on-pine);
+  }
+  .small {
+    flex-basis: 100%;
+    color: var(--on-pine-muted);
+  }
+</style>

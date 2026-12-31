@@ -12,7 +12,7 @@ export type ViewId = 'corner' | 'front' | 'back' | 'top' | 'inside';
 
 /** Direction from the coop to the camera, in engine axes. */
 export const VIEWS: Record<ViewId, { name: string; from: Vec3 }> = {
-  corner: { name: 'Corner', from: [0.75, -1, 0.4] },
+  corner: { name: 'Corner', from: [0.75, -1, 0.27] },
   front: { name: 'Front', from: [0, -1, 0.08] },
   back: { name: 'Back', from: [-0.35, 1, 0.3] },
   top: { name: 'Top', from: [0, -0.02, 1] },

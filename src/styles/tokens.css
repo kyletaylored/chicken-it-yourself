@@ -1,0 +1,60 @@
+/*
+ * The site's design tokens. Every color, size and shadow on the site comes from here.
+ * What each one is for, and how to use it, is in docs/STYLE-GUIDE.md and on /style/.
+ */
+:root {
+  /* Color: surfaces */
+  --white: #ffffff;
+  --meadow: #f3f6f0;
+  --shell: #d9ebe3;
+  --pine: #1b4a38;
+  --pine-deep: #123428;
+  --yolk: #ffc233;
+  --yolk-deep: #f2ad0c;
+
+  /* Color: text and lines */
+  --ink: #14261e;
+  --muted: #4f6158;
+  --line: #dbe3db;
+  --line-strong: #77877d;
+  --on-pine: #ffffff;
+  --on-pine-muted: #c3d9ce;
+
+  /* Color: meaning */
+  --focus: #1668c7;
+  --alert: #a62f1f;
+  --alert-soft: #fbe6e1;
+  --caution-soft: #fff1cc;
+
+  /* Type */
+  --display: 'Gabarito Variable', 'Trebuchet MS', system-ui, sans-serif;
+  --text: 'Figtree Variable', system-ui, sans-serif;
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-lead: 1.1875rem;
+  --size-h3: 1.25rem;
+  --size-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem);
+  --size-h1: clamp(2.5rem, 1.6rem + 3.8vw, 4.5rem);
+
+  /* Space: steps of 4 px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: clamp(3.5rem, 7vw, 6rem);
+
+  /* Shape and depth */
+  --radius: 0.625rem;
+  --radius-large: 1.25rem;
+  --radius-full: 99rem;
+  --shadow: 0 1px 2px rgb(18 52 40 / 0.08), 0 4px 14px rgb(18 52 40 / 0.08);
+  --shadow-high: 0 2px 4px rgb(18 52 40 / 0.1), 0 14px 34px rgb(18 52 40 / 0.16);
+
+  /* Layout */
+  --page: 76rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --header: 4rem;
+}

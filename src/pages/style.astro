@@ -1,0 +1,299 @@
+---
+import CoopCard from '../components/CoopCard.astro';
+import Icon, { type IconName } from '../components/Icon';
+import { MODELS } from '../engine';
+import Base from '../layouts/Base.astro';
+import { designLink } from '../links';
+import { site } from '../site.config';
+
+const colors = [
+  ['pine', 'on-pine', 'The brand. Selected choices, the price bar, the logo.'],
+  ['pine-deep', 'on-pine', 'Footer, and pine when pressed.'],
+  ['yolk', 'ink', 'The one next step on a screen. Nothing else.'],
+  ['shell', 'ink', 'Selected cards, notes, one tinted band per page.'],
+  ['meadow', 'ink', 'Quiet areas and things that are off.'],
+  ['white', 'ink', 'The page, cards and panels.'],
+  ['caution-soft', 'ink', 'Something to watch out for.'],
+  ['alert-soft', 'ink', 'Something is wrong.'],
+];
+const type = [
+  ['h1', 'Design your coop', 'Page title. Gabarito 700'],
+  ['h2', 'Start from a coop you like', 'Section title. Gabarito 700'],
+  ['h3', 'Garden cottage', 'Card or group title. Gabarito 700'],
+  ['p.lead', 'Pick a coop and change it in 3D.', 'Introduction. Figtree 400, 19 px'],
+  ['p', 'Every piece has a label, a length and a place on a board.', 'Text. Figtree 400, 16 px'],
+  ['small', 'Rough estimate, materials only', 'Details. Figtree 400, 14 px, never smaller'],
+];
+const icons = [
+  'coop',
+  'run',
+  'roof',
+  'windows',
+  'inside',
+  'color',
+  'budget',
+  'undo',
+  'redo',
+  'left',
+  'right',
+  'plus',
+  'minus',
+  'arrow',
+  'link',
+  'sizes',
+] as const satisfies readonly IconName[];
+---
+
+<Base title={`Style guide | ${site.name}`}>
+  <main class="wrap">
+    <h1>Style guide</h1>
+    <p class="lead">
+      The coop is the picture. Everything around it stays calm, solid and easy to press.
+    </p>
+
+    <section>
+      <h2>Color</h2>
+      <ul class="colors">
+        {colors.map(([name, text, use]) => (
+          <li style={`background: var(--${name}); color: var(--${text})`}>
+            <strong>{name}</strong>
+            {use}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Type</h2>
+      {type.map(([tag, sample, use]) => (
+        <div class="sample">
+          {tag === 'h1' && <p class="like-h1">{sample}</p>}
+          {tag === 'h2' && <p class="like-h2">{sample}</p>}
+          {tag === 'h3' && <p class="like-h3">{sample}</p>}
+          {tag === 'p.lead' && <p class="lead">{sample}</p>}
+          {tag === 'p' && <p>{sample}</p>}
+          {tag === 'small' && <p class="like-small">{sample}</p>}
+          <span class="muted">{use}</span>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <div class="row">
+        <button type="button" class="primary large">
+          Get the plan
+        </button>
+        <button type="button" class="solid">
+          Design a coop
+        </button>
+        <button type="button">Copy link</button>
+        <button type="button" class="quiet">
+          <Icon name="undo" />
+          Undo
+        </button>
+        <button type="button" class="quiet" disabled>
+          <Icon name="redo" />
+          Redo
+        </button>
+      </div>
+      <p>
+        One yolk button per screen, for the next step. Buttons say what happens: "Get the plan", not
+        "Submit".
+      </p>
+      <div class="segments" role="group" aria-label="Example view">
+        <button type="button" aria-pressed="true">
+          Corner
+        </button>
+        <button type="button" aria-pressed="false">
+          Front
+        </button>
+        <button type="button" aria-pressed="false">
+          Back
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Choices</h2>
+      <div class="examples">
+        <fieldset>
+          <legend>Pick one</legend>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="example" checked />
+              <span>Corrugated metal</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="example" />
+              <span>Asphalt shingles</span>
+              <span class="extra">−$12</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="example" disabled />
+              <span>Not on this coop</span>
+            </label>
+          </div>
+          <p class="muted">When something is off, say why right under it.</p>
+        </fieldset>
+        <fieldset>
+          <legend>On or off</legend>
+          <div class="choices">
+            <label class="choice">
+              <input type="checkbox" role="switch" checked />
+              <span>Bare plywood floor</span>
+              <span class="extra">saving $86</span>
+              <i class="switch"></i>
+            </label>
+            <label class="choice">
+              <input type="checkbox" role="switch" />
+              <span>Screens with shutters</span>
+              <span class="extra">save $99</span>
+              <i class="switch"></i>
+            </label>
+          </div>
+          <p class="muted">
+            Anything someone can take away has a switch or a card to bring it back.
+          </p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section>
+      <h2>Messages</h2>
+      <ul class="messages">
+        <li class="banner">
+          <span>
+            <strong>Note:</strong> Check zoning rules before you build.
+          </span>
+        </li>
+        <li class="banner caution">
+          <span>
+            <strong>Watch out:</strong> They'll fit, but 4 is more comfortable.
+          </span>
+        </li>
+        <li class="banner alert">
+          <span>
+            <strong>Problem:</strong> That's too many hens. This coop holds 6 at most.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Coop cards</h2>
+      <ul class="cards">
+        <CoopCard model={MODELS.garden} link={designLink('garden')} />
+        <CoopCard model={MODELS.aframe} link={designLink('aframe')} />
+      </ul>
+    </section>
+
+    <section>
+      <h2>Icons</h2>
+      <ul class="icons">
+        {icons.map((name) => (
+          <li>
+            <Icon name={name} />
+            {name}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: var(--space-7) var(--space-8);
+  }
+  section {
+    margin-top: var(--space-7);
+  }
+  h2 {
+    margin-bottom: var(--space-4);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+  }
+  .colors li {
+    min-height: 9rem;
+    padding: var(--space-4);
+  }
+  .colors strong {
+    display: block;
+    font: 700 var(--size-h3) / 1.3 var(--display);
+  }
+  .sample {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .sample p {
+    margin: 0;
+  }
+  :is(.like-h1, .like-h2, .like-h3) {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .like-h1 {
+    font-size: var(--size-h1);
+  }
+  .like-h2 {
+    font-size: var(--size-h2);
+  }
+  .like-h3 {
+    font-size: var(--size-h3);
+  }
+  .like-small {
+    font-size: var(--size-small);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .segments {
+    max-width: 20rem;
+  }
+  .examples,
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5);
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0 0 var(--space-2);
+    font: 700 var(--size-h3) / 1.3 var(--display);
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-4);
+  }
+  .icons li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+</style>

@@ -489,12 +489,13 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Page | Purpose |
 |---|---|
-| `/` | What CIY is, the four models, two buttons: "Help me choose" and "Browse coops" |
+| `/` | What CIY is, every coop with its picture, what the plan includes, and the build service. "Help me choose" comes later |
 | `/coops/` | Gallery, filterable by flock size, footprint and walk-in |
 | `/coops/[model]/` | One model: images, facts, default cost, "Customize" and "Get the plan" |
 | `/design/` | The configurator |
 | `/plan/` | The full plan for a design, made to print |
 | `/build-for-me/` | The build service and quote request |
+| `/style/` | Live examples of the style guide. Not linked |
 | `/guides/` | Short articles: space, predators, floors and roofs, permits |
 | `/shop/` | The owner's shop packet. Not linked and not indexed, but **not private** |
 
@@ -507,13 +508,15 @@ Both lead to the same configurator with choices filled in.
 
 ### 10.3 Configurator
 
-- Desktop: 3D view on the left, staying in sight while the options on the right scroll, and a bar at the bottom with cost, flock size and "Get the plan".
+- Desktop: the 3D view fills the screen beside a panel. The panel has the options, and a bar that always shows the cost, flock size and "Get the plan".
 - The options share their space with "Look closer": layers, pull-apart and the parts list.
-- Phone: 3D view stays on top, options scroll below, the same bar fixed at the bottom.
-- Options in order: model, run, roof shape, roof material, windows, nest boxes, floor, color.
+- Phone: 3D view stays on top, the panel scrolls below, the same bar fixed at the bottom.
+- Options come one tab at a time: coop (with the number of hens), run, roof, windows, inside (nest boxes and floor), color, and budget (ways to save).
+- Undo, Redo and "Start over" are always in sight.
+- A choice that a coop can't have is remembered, and comes back with a coop that can.
 - Every change updates the model, cost and messages immediately.
 - An option that is unavailable stays visible, with the reason.
-- The page address always holds the full design, so copying it shares the design. Undo works with the browser's back button.
+- The page address always holds the full design, so copying it shares the design. Undo and the browser's Back button do the same thing.
 
 ### 10.4 3D view
 
@@ -549,6 +552,8 @@ Fields: name, email, optional phone, ZIP code, preferred timing, whether the gro
 - State plainly that this is a request and not an order, and who receives the information.
 
 ### 10.7 Tone and look
+
+The look is set by [STYLE-GUIDE.md](STYLE-GUIDE.md), written after the owner found the first version bland and confusing.
 
 Friendly and practical, like a neighbor who has built a few. Light chicken humor in headings only, never in instructions, warnings or prices. Plain words: "hardware cloth (stiff wire mesh)" the first time it appears.
 

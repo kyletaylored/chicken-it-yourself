@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvas, changesPicture, noOverflow, openDesign } from './helpers';
+import { canvas, changesPicture, choose, noOverflow, openDesign } from './helpers';
 
 test('shows a part picked from the list', async ({ page }) => {
   const errors = await openDesign(page);
@@ -33,9 +33,9 @@ test('layers, views and pulling apart change the picture', async ({ page }) => {
   await page.getByRole('button', { name: 'Look closer' }).click();
   await changesPicture(page, () => page.getByLabel('Siding and trim').uncheck());
   await changesPicture(page, () => page.getByRole('button', { name: 'Inside' }).click());
-  await changesPicture(page, () => page.getByLabel('Pull apart').fill('100'));
+  await changesPicture(page, () => page.getByLabel('Pull the coop apart').fill('100'));
   await changesPicture(page, () => page.getByLabel('Person, 5 ft 8 in').check());
-  await changesPicture(page, () => page.getByRole('button', { name: 'Reset' }).click());
+  await changesPicture(page, () => page.getByRole('button', { name: 'Reset the view' }).click());
   await expect(page.getByLabel('Siding and trim')).toBeChecked();
   expect(errors).toEqual([]);
 });
@@ -46,9 +46,9 @@ test('writes sizes on the coop, and takes them off again', async ({ page }) => {
   await changesPicture(page, () => sizes.click());
   await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `2' 11-3/8"`, /^7' /]);
   await page.getByRole('button', { name: 'Look closer' }).click();
-  await page.getByLabel('Pull apart').fill('50');
+  await page.getByLabel('Pull the coop apart').fill('50');
   await expect(page.locator('.stage .size')).toHaveCount(0);
-  await page.getByLabel('Pull apart').fill('0');
+  await page.getByLabel('Pull the coop apart').fill('0');
   await sizes.click();
   await expect(page.locator('.stage .size')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -82,7 +82,7 @@ test('works without 3D', async ({ page }) => {
   await page.goto('design/');
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
   await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
-  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
+  await choose(page, 'Roof', /Asphalt shingles/);
   await expect(page.locator('.total')).toHaveText('About $1,370');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter/ }).click();
@@ -94,4 +94,17 @@ test('works without 3D', async ({ page }) => {
 test('fits the screen', async ({ page }) => {
   await openDesign(page);
   await noOverflow(page);
+});
+
+test('the home page and style guide fit, and their pictures load', async ({ page }) => {
+  for (const path of ['', 'style/']) {
+    await page.goto(path);
+    await noOverflow(page);
+    for (const img of await page.locator('img').all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+  }
 });

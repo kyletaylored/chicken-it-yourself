@@ -128,3 +128,7 @@ function moreRoom({ flock, layout: { design, facts } }: Takeoff): string {
   if (design.run.kind === 'attached' && runDecides) return ' A longer run would fit more.';
   return design.model === 'homestead' ? '' : ' The Homestead can hold up to 16.';
 }
+
+/** Made by scripts/pictures.mjs from the same 3D view as the designer. */
+export const coopImage = (model: Design['model']) =>
+  `${import.meta.env.BASE_URL}coops/${model}.webp`;

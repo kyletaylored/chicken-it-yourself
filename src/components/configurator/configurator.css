@@ -1,17 +1,112 @@
-.configurator .workspace {
+/* Fills the screen under the site header: the coop on one side, the panel on the other. */
+.configurator {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22rem;
-  gap: 1.5rem 2.25rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 27rem;
+  height: 100%;
 }
-.configurator .stage-column {
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--white);
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4) var(--space-2) var(--space-5);
+}
+.panel-head h1 {
+  font-size: 1.5rem;
+}
+.changes {
+  display: flex;
+  margin-left: -0.6rem;
+}
+.changes button {
+  padding-inline: 0.6rem;
+  font-size: var(--size-small);
+}
+.panel > .segments {
+  flex: none;
+  margin: 0 var(--space-5) var(--space-3);
+}
+.panel > .notice {
+  margin: 0 var(--space-5) var(--space-3);
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel-body > .notice {
+  margin-bottom: var(--space-3);
+}
+/* Next to the price, so it is seen however far someone has scrolled. */
+.kept {
+  flex-wrap: nowrap;
+  border-radius: 0;
+  padding-inline: var(--space-5);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Tabs */
+.tabs {
   position: sticky;
-  top: 1rem;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0 var(--space-3);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  scrollbar-width: none;
 }
-.configurator .options {
+.tabs button {
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 3.75rem;
+  padding: 0.35rem 0.3rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-selected='true'] {
+  border-bottom-color: var(--pine);
+  color: var(--pine);
+}
+.tabs button:focus-visible {
+  outline-offset: -3px;
+}
+.page {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
 }
+.page[hidden] {
+  display: none;
+}
+.next {
+  width: 100%;
+  margin-top: var(--space-5);
+  color: var(--pine);
+}
+
+/* Groups of choices */
 .options fieldset {
   min-width: 0;
   margin: 0;
@@ -19,179 +114,256 @@
   border: 0;
 }
 .options legend,
-.options h2 {
-  margin: 0 0 0.25rem;
+.panel-body h2 {
+  margin: 0 0 var(--space-2);
   padding: 0;
-  font:
-    700 1.2rem/1.3 Rockwell,
-    'Roboto Slab',
-    'Bookman Old Style',
-    Georgia,
-    serif;
-}
-.options fieldset label {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  min-height: 2.6rem;
-  border-top: 1px solid #ddd2c0;
-  cursor: pointer;
-}
-.options fieldset label:has(:checked) {
-  font-weight: 700;
-}
-.options fieldset label:has(:disabled) {
-  color: #6b6058;
-  cursor: default;
-}
-.options .price {
-  margin-left: auto;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.options .inline {
-  display: flex;
-  flex-wrap: wrap;
-}
-.options .inline label {
-  flex: 1 0 3.6rem;
-  flex-wrap: wrap;
-  gap: 0 0.4rem;
-  align-content: flex-start;
-  padding: 0.35rem 0;
-}
-.options .inline .price {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 0.9rem;
-}
-.options .inline .help {
-  flex-basis: 100%;
-}
-.options .help,
-.options section p {
-  margin: 0.25rem 0 0.5rem;
+  font: 700 var(--size-h3) / 1.2 var(--display);
 }
 .options .help {
-  font-size: 0.95rem;
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
-.options .swatch {
-  display: inline-block;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-right: 0.6rem;
-  border: 4px solid;
-  outline: 1px solid #8d7f70;
-  vertical-align: middle;
-}
-.options .savings ul {
-  display: grid;
-  gap: 0.4rem;
+.page > .help {
   margin: 0;
+}
+.options .tight .choice {
+  flex-direction: column;
+  gap: 0;
+  justify-content: center;
+  padding-inline: 0.25rem;
+}
+.options .tight .extra {
+  margin: 0;
+}
+.options .tall .choice {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.options .tall .extra {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+}
+
+/* Coops */
+.coops .choice {
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
   padding: 0;
-  list-style: none;
+  overflow: hidden;
+  font-size: var(--size-small);
 }
-.options .savings button {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+.coops img {
+  display: block;
   width: 100%;
-  text-align: left;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }
-.options .savings button span:last-child {
-  white-space: nowrap;
+.coops .choice > span:not(.small-coop) {
+  padding: 0.6rem 0.75rem 0.7rem;
 }
-.options .birds {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  margin-bottom: 0.75rem;
+.coops .choice:has(:checked)::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 3px var(--pine);
+  content: '';
+  pointer-events: none;
+}
+.coops strong {
+  font-size: 1.0625rem;
+}
+.small-coop {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--alert);
+  color: var(--white);
   font-weight: 700;
 }
-.options .birds input {
-  width: 5rem;
-  min-height: 2.75rem;
-}
-.configurator .bar {
-  position: sticky;
-  z-index: 2;
-  bottom: 0;
+.birds {
   display: flex;
-  gap: 2.5rem;
+  gap: var(--space-4);
   align-items: center;
-  margin: 1.5rem calc(50% - 50vw) 0;
-  padding: 0.65rem max(calc(50vw - 40rem), clamp(1rem, 3vw, 2rem));
-  border-top: 1px solid #c9bba6;
-  background: #fffdf8;
+  justify-content: space-between;
+  color: var(--muted);
+  line-height: 1.35;
 }
-.configurator .bar p {
-  margin: 0;
-  line-height: 1.3;
+.birds + div .messages:not(:empty) {
+  margin-top: var(--space-3);
 }
-.configurator .bar strong {
+.birds strong {
   display: block;
-  font-size: 1.15rem;
+  color: var(--ink);
+  font: 700 var(--size-h3) / 1.3 var(--display);
 }
-.configurator .bar .button {
-  margin-left: auto;
-  white-space: nowrap;
+.birds input {
+  flex: none;
+  width: 5rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
 }
-@media (max-width: 56rem) {
-  .configurator .workspace,
-  .configurator .stage-column {
-    display: block;
-  }
-  .configurator .stage-column {
-    position: static;
-  }
-  .configurator .side {
-    margin: 1.5rem 0;
-  }
-  .configurator .bar {
-    gap: 1rem;
-  }
-  .configurator .bar .wide {
-    display: none;
-  }
-  .configurator .bar p > span {
-    font-size: 0.9rem;
-  }
+
+/* Small pictures of a choice */
+.roof-picture {
+  width: 4.5rem;
 }
-/* On a phone the coop stays in sight while the options scroll beneath it. */
-@media (max-width: 56rem) and (min-height: 34rem) {
-  html:has(.configurator) {
-    scroll-padding: 40vh 0 6rem;
-  }
-  .configurator .stage-column {
-    display: contents;
-  }
-  .configurator .viewer-stage {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    margin-inline: calc(50% - 50vw);
-  }
-  .configurator .stage {
-    height: 36vh;
-  }
+.roof-picture .wall {
+  fill: var(--line-strong);
 }
-.options .paints {
+.roof-picture .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.texture {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.4rem;
+}
+.texture.metal {
+  background: repeating-linear-gradient(90deg, #59636a 0, #8c979d 3px, #59636a 6px);
+}
+.texture.shingle {
+  background:
+    repeating-linear-gradient(#2f2c2b 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(90deg, #4d4845 0 9px, #625b56 9px 18px);
+}
+.swatch {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 5px solid;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.swatch.own {
+  border: 0;
+  background: conic-gradient(#a63a2b, #ffc233, #8a9a78, #5b7389, #a63a2b);
+}
+.paints {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin-top: -0.75rem;
+  gap: var(--space-3) var(--space-5);
 }
-.options .paints label {
+.paints label {
   display: flex;
-  gap: 0.6rem;
+  gap: var(--space-2);
   align-items: center;
+  font-weight: 600;
 }
-.options .paints input {
+.paints input {
   width: 3rem;
   height: 2.75rem;
   padding: 0.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--white);
   cursor: pointer;
 }
-.options .paints .help {
+.paints .help {
   flex-basis: 100%;
+}
+
+/* What it costs, always in sight */
+.bar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  background: var(--pine);
+  color: var(--on-pine-muted);
+}
+.bar p {
+  margin: 0;
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.bar p > * {
+  display: block;
+}
+.bar .total {
+  color: var(--on-pine);
+  font: 700 1.5rem / 1.15 var(--display);
+}
+.bar .crowded {
+  color: var(--yolk);
+  font-weight: 700;
+}
+.bar .button {
+  flex: none;
+}
+
+/* Phones and tablets: the coop on top, the panel under it. */
+@media (max-width: 60rem) {
+  .configurator {
+    grid-template-rows: minmax(14rem, 40%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    border-left: 0;
+  }
+  .panel-head {
+    padding: var(--space-1) var(--space-2) 0 var(--gutter);
+  }
+  .panel-head h1 {
+    font-size: 1.25rem;
+  }
+  .changes button {
+    min-width: 2.75rem;
+    padding-inline: 0.45rem;
+  }
+  .panel > .segments {
+    margin: 0 var(--gutter) var(--space-1);
+  }
+  .panel-body {
+    padding-inline: var(--gutter);
+  }
+  .tabs {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .tabs button {
+    min-height: 3.25rem;
+    padding-inline: 0.6rem;
+  }
+  .bar {
+    padding: var(--space-2) var(--gutter);
+  }
+  .bar .total {
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 26rem) {
+  .changes .icon {
+    display: none;
+  }
+}
+/* Too short to share, such as a phone on its side or a page zoomed far in. */
+@media (max-height: 34rem) {
+  .configurator {
+    display: block;
+    height: auto;
+  }
+  .stage-column {
+    height: 80vh;
+  }
+  .panel-body {
+    overflow: visible;
+  }
+  .bar {
+    position: sticky;
+    z-index: 4;
+    bottom: 0;
+  }
 }

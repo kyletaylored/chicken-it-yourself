@@ -2,10 +2,14 @@ import { CameraControls } from '@react-three/drei';
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import {
+  BackSide,
+  BufferAttribute,
   CanvasTexture,
+  Color,
   EdgesGeometry,
   Object3D,
   RepeatWrapping,
+  RingGeometry,
   SRGBColorSpace,
   type BufferGeometry,
   type PerspectiveCamera,
@@ -57,15 +61,14 @@ export default function Scene(props: Props) {
       shadows
       frameloop="demand"
       dpr={[1, 2]}
-      camera={{ fov: 35, near: 4, far: 4000, position: [300, 200, 400] }}
+      camera={{ fov: 35, near: 4, far: 6000, position: [300, 200, 400] }}
       onPointerDownCapture={(e) => (pressed.current = { x: e.clientX, y: e.clientY })}
       onPointerMissed={(e) => {
         const { x, y } = pressed.current;
         if (Math.hypot(e.clientX - x, e.clientY - y) <= CLICK_SLOP) props.onSelect(null);
       }}
     >
-      <color attach="background" args={['#e8eee6']} />
-      <hemisphereLight args={['#ffffff', '#b9b39f', 1.9]} />
+      <hemisphereLight args={['#e9f1fb', '#d3cfbd', 2.05]} />
       <Sun {...props} />
       <Camera {...props} />
       <group rotation-x={-Math.PI / 2}>
@@ -76,11 +79,9 @@ export default function Scene(props: Props) {
           FLOCK.map(({ color, turn, yard, run }) => (
             <Hen key={color} position={henSpot(yard, run, props.runInside)} {...{ turn, color }} />
           ))}
-        <mesh position={[96, 24, GROUND_Z]} receiveShadow>
-          <circleGeometry args={[1200, 64]} />
-          <meshLambertMaterial color="#a9bb8c" />
-        </mesh>
+        <Yard />
       </group>
+      <Sky />
     </Canvas>
   );
 }
@@ -115,7 +116,8 @@ function Sun({ model, parts }: Props) {
         key={reach}
         target={target}
         position={[180, 320, 240].map((v) => (v * reach) / 220) as [number, number, number]}
-        intensity={1.9}
+        color="#fff5e2"
+        intensity={2.35}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-reach}
@@ -126,6 +128,7 @@ function Sun({ model, parts }: Props) {
         shadow-camera-far={reach * 4}
         shadow-bias={-0.0008}
         shadow-normalBias={0.4}
+        shadow-radius={2.5}
       />
     </group>
   );
@@ -247,7 +250,7 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
             color={chosen ? HIGHLIGHT : colors[finish]}
             map={texture ?? null}
             transparent={seeThrough || chosen}
-            opacity={chosen ? 0.9 : finish === 'mesh' ? 0.4 : finish === 'glass' ? 0.75 : 1}
+            opacity={chosen ? 0.9 : finish === 'mesh' ? 0.2 : finish === 'glass' ? 0.75 : 1}
             // A chosen part shows through whatever is in front of it.
             depthTest={!chosen}
           />
@@ -257,7 +260,7 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
             key={String(chosen)}
             color={INK}
             transparent
-            opacity={chosen ? 1 : 0.45}
+            opacity={chosen ? 1 : 0.2}
             depthTest={!chosen}
           />
         </lineSegments>
@@ -266,37 +269,151 @@ function Coop({ model, parts, visible, selected, color, exploded, onSelect }: Pr
   });
 }
 
-/** Repeating lines for siding grooves, roof ribs and shingle rows. */
+/** Siding grooves, roof ribs, shingle rows and wood grain, drawn once and repeated. */
 function useTextures(): Partial<Record<Finish, CanvasTexture>> {
   const textures = useMemo(() => {
-    const grooves = lines({ every: 8, width: 0.05, dark: 0.55, across: false });
-    return {
-      siding: grooves,
-      doors: grooves,
-      metal: lines({ every: 2.67, width: 0.4, dark: 0.82, across: false }),
-      shingle: lines({ every: 5.6, width: 0.1, dark: 0.6, across: true }),
-    };
+    const siding = tile(48, 48, (x, y) => {
+      const inGroove = x % 8 < 0.35;
+      const edge = x % 8 < 0.8 ? 0.9 : 1;
+      return inGroove ? 0.52 : edge * (0.97 + 0.03 * grain(x, y));
+    });
+    const wood = tile(24, 48, (x, y) => 0.92 + 0.08 * grain(x, y));
+    // Light falls off the side of each rib, so the panel looks bent and not striped.
+    const metal = tile(2.67, 2.67, (x) => 0.86 + 0.14 * Math.sin((x / 2.67) * 2 * Math.PI));
+    const shingle = tile(36, 22.4, (x, y) => {
+      const row = Math.floor(y / 5.6);
+      const tab = Math.floor((x + (row % 2) * 6) / 12) % 3;
+      if (y % 5.6 < 0.45) return 0.6;
+      return 0.84 + 0.16 * speckle(tab, row) - 0.08 * speckle(x * 9, y * 9);
+    });
+    return { siding, doors: siding, metal, shingle, lumber: wood, treated: wood, plywood: wood };
   }, []);
   useEffect(() => () => Object.values(textures).forEach((t) => t.dispose()), [textures]);
   return textures;
 }
 
-function lines(o: { every: number; width: number; dark: number; across: boolean }) {
+/** The same "random" number from 0 to 1 for the same place every time. */
+const speckle = (x: number, y: number) => {
+  const n = Math.sin(Math.floor(x) * 127.1 + Math.floor(y) * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+/** Fine streaks along a board. */
+const grain = (x: number, y: number) => 0.6 * speckle(x * 7, y / 9) + 0.4 * speckle(x * 13, y / 3);
+
+/** A repeating picture of `width` by `height` inches. `shade` runs from 0, black, to 1, white. */
+function tile(width: number, height: number, shade: (x: number, y: number) => number) {
+  const size = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
+  canvas.width = canvas.height = size;
   const pen = canvas.getContext('2d')!;
-  pen.fillStyle = '#fff';
-  pen.fillRect(0, 0, 64, 64);
-  const shade = Math.round(o.dark * 255);
-  pen.fillStyle = `rgb(${shade} ${shade} ${shade})`;
-  if (o.across) pen.fillRect(0, 0, 64, 64 * o.width);
-  else pen.fillRect(0, 0, 64 * o.width, 64);
+  const image = pen.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const x = ((i % size) / size) * width;
+    const y = (1 - Math.floor(i / size) / size) * height;
+    image.data.fill(shade(x, y) * 255, i * 4, i * 4 + 3);
+    image.data[i * 4 + 3] = 255;
+  }
+  pen.putImageData(image, 0, 0);
   const texture = new CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.repeat.set(1 / o.every, 1 / o.every);
+  texture.repeat.set(1 / width, 1 / height);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
+}
+
+const HORIZON = '#e4eee6';
+/** Farther than the camera can go. */
+const YARD_RADIUS = 3000;
+
+/** Mown grass that fades into the haze, so the yard has no edge. */
+function Yard() {
+  const { geometry, grass } = useMemo(() => {
+    const geometry = new RingGeometry(0, YARD_RADIUS, 72, 40);
+    const at = geometry.getAttribute('position');
+    const colors = new Float32Array(at.count * 3);
+    const [near, far, mixed] = [new Color('#9dbb74'), new Color(HORIZON), new Color()];
+    for (let i = 0; i < at.count; i++) {
+      const share = Math.hypot(at.getX(i), at.getY(i)) / YARD_RADIUS;
+      mixed.lerpColors(near, far, Math.min(1, share * 1.35) ** 0.8).toArray(colors, i * 3);
+    }
+    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    const grass = tile(90, 90, (x, y) => 0.9 + 0.1 * speckle(x * 2.4, y * 1.1));
+    // The ring's own coordinates run from 0 to 1 over the whole yard, not in inches.
+    grass.repeat.set((2 * YARD_RADIUS) / 90, (2 * YARD_RADIUS) / 90);
+    return { geometry, grass };
+  }, []);
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      grass.dispose();
+    },
+    [geometry, grass],
+  );
+  return (
+    <group position={[96, 24, GROUND_Z]}>
+      <mesh geometry={geometry} raycast={() => null}>
+        <meshBasicMaterial vertexColors map={grass} />
+      </mesh>
+      <mesh position={[0, 0, 0.1]} receiveShadow raycast={() => null}>
+        <circleGeometry args={[1200, 48]} />
+        <shadowMaterial color="#1d3a22" opacity={0.42} />
+      </mesh>
+      {TREES.map(([turn, away, size]) => (
+        <group
+          key={turn}
+          position={[Math.cos(turn) * away, Math.sin(turn) * away, 0]}
+          scale={size}
+          rotation-z={turn * 7}
+        >
+          {CROWN.map((at, i) => (
+            <mesh key={i} position={at} scale={[1, 1, 0.92]} raycast={() => null}>
+              <sphereGeometry args={[0.62, 20, 14]} />
+              <meshBasicMaterial color={['#b9d0b0', '#c3d8bb', '#b1caa9'][i]!} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Three round clumps make a tree. */
+const CROWN: Vec3[] = [
+  [0, 0, 0.5],
+  [0.55, 0.2, 0.3],
+  [-0.45, -0.3, 0.35],
+];
+/** A loose ring of trees beyond the camera's reach: direction, distance and size. */
+const TREES = Array.from({ length: 60 }, (_, i) => {
+  const [a, b, c] = [speckle(i, 1), speckle(i, 2), speckle(i, 3)];
+  return [(i + a * 0.8) * (Math.PI / 30), 2000 + b * 600, 70 + c * 110] as const;
+});
+
+function Sky() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4;
+    canvas.height = 512;
+    const pen = canvas.getContext('2d')!;
+    const fade = pen.createLinearGradient(0, 0, 0, 512);
+    fade.addColorStop(0, '#8fc0dc');
+    fade.addColorStop(0.36, '#b9dae6');
+    fade.addColorStop(0.5, HORIZON);
+    fade.addColorStop(1, HORIZON);
+    pen.fillStyle = fade;
+    pen.fillRect(0, 0, 4, 512);
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    return texture;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh raycast={() => null}>
+      <sphereGeometry args={[3300, 32, 24]} />
+      <meshBasicMaterial map={texture} side={BackSide} depthWrite={false} />
+    </mesh>
+  );
 }
 
 /** 5 ft 8 in tall. */

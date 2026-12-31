@@ -1,0 +1,107 @@
+---
+import { estimate, takeoff } from '../engine';
+import type { ModelInfo } from '../engine/catalog/models';
+import { coopImage, roughly, shortSize } from './text';
+
+interface Props {
+  model: ModelInfo;
+  link: string;
+  small?: boolean;
+}
+const { model, link, small } = Astro.props;
+const { flock, subtotal } = takeoff(model.defaults);
+---
+
+<li class:list={['card', { small }]}>
+  <img
+    src={coopImage(model.id)}
+    width="960"
+    height="720"
+    loading="lazy"
+    alt={`The ${model.name} coop`}
+  />
+  <div>
+    <h3>
+      <a href={link}>{model.name}</a>
+    </h3>
+    {!small && <p>{model.summary}</p>}
+    <p class="facts">
+      <span>{shortSize(model.id)}</span>
+      <span>Up to {flock.max} hens</span>
+      <span>About {roughly(estimate(subtotal))} in materials</span>
+    </p>
+  </div>
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-large);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-high);
+  }
+  .card:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .card > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.625rem;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  /* The whole card is the link. */
+  h3 a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin-top: auto;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .small > div {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .small h3 {
+    font-size: 1.25rem;
+  }
+  .small .facts {
+    flex-direction: column;
+    margin: 0;
+    font-size: var(--size-small);
+    font-weight: 500;
+  }
+</style>

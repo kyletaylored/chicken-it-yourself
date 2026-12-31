@@ -1,17 +1,17 @@
-import { useMemo, useState } from 'react';
-import { estimate, takeoff } from '../../engine';
+import { useEffect, useMemo, useState } from 'react';
+import { estimate, MODELS, takeoff } from '../../engine';
 import CopyLink from '../CopyLink';
-import Messages from '../Messages';
-import { flockText, pricesChecked, roughly } from '../text';
+import Icon from '../Icon';
+import { pricesChecked, roughly } from '../text';
 import { pageFor, useDesign } from '../useDesign';
 import { usePrices } from '../usePrices';
 import CoopViewer from '../viewer/CoopViewer';
+import { notPossible, orList } from './choices';
 import Options from './Options';
-import '../controls.css';
 import './configurator.css';
 
 export default function Configurator() {
-  const { design, notice, setDesign } = useDesign();
+  const { design, wishes, notice, setDesign, undo, redo } = useDesign();
   const { options } = usePrices();
   const [birds, setBirds] = useState<number>();
   const plan = useMemo(
@@ -20,64 +20,83 @@ export default function Configurator() {
   );
   // Asking about more hens must not redraw the coop.
   const built = useMemo(() => plan.layout, [design]);
+  const { name, defaults } = MODELS[design.model];
+  const missing = notPossible(design, wishes);
+  const [told, setTold] = useState(false);
+  useEffect(() => setTold(false), [design.model]);
+  const crowded = birds !== undefined && birds > plan.flock.max;
 
   return (
-    <div className="configurator ui">
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
-      <div className="workspace">
-        <CoopViewer layout={built}>
-          <div className="options">
-            <Options design={design} prices={options} onChange={setDesign} />
-            <section>
-              <h2>Your flock</h2>
-              <p>Good for {flockText(plan)}.</p>
-              <label className="birds">
-                Hens you want
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={99}
-                  value={birds ?? ''}
-                  onChange={(e) => {
-                    const n = Math.trunc(Number(e.target.value));
-                    setBirds(n > 0 ? Math.min(n, 99) : undefined);
-                  }}
-                />
-              </label>
-              <div aria-live="polite">
-                <Messages plan={plan} />
-              </div>
-            </section>
-            <section>
-              <h2>Share this coop</h2>
-              <p>The link holds every choice you've made.</p>
-              <CopyLink path={pageFor('design', design)} />
-            </section>
-          </div>
-        </CoopViewer>
-      </div>
-      <div className="bar">
-        <p aria-live="polite">
-          <strong className="total">
-            About {roughly(estimate(plan.subtotal, options.taxRate))}
-          </strong>{' '}
-          <span>
-            Rough estimate, materials only
-            <span className="wide">. Prices checked {pricesChecked}</span>
-          </span>
-        </p>
-        <p className="wide">
-          <strong>{plan.flock.roomy} hens</strong> <span>{plan.flock.max} at most</span>
-        </p>
-        <a className="button primary" href={pageFor('plan', design)}>
-          Get the plan
-        </a>
-      </div>
+    <div className="configurator">
+      <CoopViewer
+        layout={built}
+        head={
+          <>
+            <h1>Design your coop</h1>
+            <div className="changes" role="group" aria-label="Changes">
+              <button type="button" className="quiet" disabled={!undo} onClick={undo}>
+                <Icon name="undo" />
+                Undo
+              </button>
+              <button type="button" className="quiet" disabled={!redo} onClick={redo}>
+                <Icon name="redo" />
+                Redo
+              </button>
+              <button type="button" className="quiet" onClick={() => setDesign(defaults, {})}>
+                Start over
+              </button>
+            </div>
+          </>
+        }
+        foot={
+          <>
+            <div role="status">
+              {missing.length > 0 && !told && (
+                <div className="kept banner">
+                  <span>
+                    <strong>We kept your other choices.</strong> The {name} can't have{' '}
+                    {orList(missing)}. Pick a coop that can, and you'll get that back.
+                  </span>
+                  <button type="button" onClick={() => setTold(true)}>
+                    OK
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="bar">
+              <p aria-live="polite">
+                <strong className="total">
+                  About {roughly(estimate(plan.subtotal, options.taxRate))}
+                </strong>{' '}
+                <span title={`Prices checked ${pricesChecked}`}>
+                  Rough estimate, materials only
+                </span>
+                <span className={crowded ? 'crowded' : ''}>
+                  {crowded
+                    ? `Too small for ${birds} hens`
+                    : `${plan.flock.roomy} hens, ${plan.flock.max} at most`}
+                </span>
+              </p>
+              <a className="button primary" href={pageFor('plan', design)}>
+                Get the plan
+              </a>
+            </div>
+          </>
+        }
+        share={<CopyLink path={pageFor('design', design)} />}
+      >
+        {notice && (
+          <p className="notice banner caution" role="status">
+            {notice}
+          </p>
+        )}
+        <Options
+          {...{ design, wishes, plan, birds }}
+          prices={options}
+          onBirds={setBirds}
+          onChange={setDesign}
+        />
+      </CoopViewer>
     </div>
   );
 }

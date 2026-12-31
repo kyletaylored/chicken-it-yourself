@@ -1,0 +1,81 @@
+---
+import { site } from '../site.config';
+import { links } from '../links';
+import Logo from './Logo.astro';
+
+const here = Astro.url.pathname;
+const pages = [
+  { name: 'Coops', link: links.coops },
+  { name: 'How it works', link: links.how },
+  { name: 'Have us build it', link: links.build },
+];
+---
+
+<header class="site-header no-print">
+  <a class="home" href={links.home}>
+    <Logo />
+    <span>{site.tagline}</span>
+  </a>
+  <nav aria-label="Site">
+    {pages.map(({ name, link }) => (
+      <a href={link}>{name}</a>
+    ))}
+    {!here.includes('/design/') && (
+      <a class="button solid" href={links.design}>
+        Design a coop
+      </a>
+    )}
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header);
+    padding: var(--space-2) var(--gutter);
+    border-bottom: 1px solid var(--line);
+    background: var(--white);
+  }
+  .home {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    color: var(--ink);
+    font: 700 1.25rem / 1.1 var(--display);
+    text-decoration: none;
+  }
+  .home :global(svg) {
+    flex: none;
+  }
+  nav {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+  }
+  nav a:not(.button) {
+    padding-block: 0.6rem;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  nav a:not(.button):hover {
+    text-decoration: underline;
+  }
+  nav .button {
+    white-space: nowrap;
+  }
+  @media (max-width: 52rem) {
+    .site-header {
+      gap: var(--space-3);
+    }
+    .home {
+      font-size: 1.0625rem;
+    }
+    nav a:not(.button) {
+      display: none;
+    }
+  }
+</style>

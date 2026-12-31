@@ -15,10 +15,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run typecheck && npm test && npm run build",
+    "pictures": "node scripts/pictures.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource-variable/gabarito": "^6.0.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "astro": "^7.5.4",
@@ -36,6 +39,7 @@
     "@types/three": "^0.188.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

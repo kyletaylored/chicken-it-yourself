@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo } from 'react';
 import { estimate, MODELS, takeoff } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
 import SizedDrawing, { arrange } from '../SizedDrawing';
@@ -24,13 +24,20 @@ import { CutList, cutSummary, CuttingDiagrams } from './CutList';
 import ShoppingList from './ShoppingList';
 import { rainSteps } from './rain';
 import { SAFETY, toolsFor } from './tools';
-import '../controls.css';
 import './plan.css';
 
 const SIDES = ['front', 'left', 'back', 'right'] as const;
 
-/** `children` is the warning that goes under the title. */
-export default function Plan({ children }: { children?: ReactNode }) {
+const CONTENTS = [
+  ['sizes', 'Sizes'],
+  ['shopping', 'Shopping list'],
+  ['cuts', 'Cut list'],
+  ['rain', 'Keeping rain out'],
+  ['tools', 'Tools'],
+  ['steps', 'Build steps'],
+] as const;
+
+export default function Plan() {
   const { design, notice, ready } = useDesign();
   const { settings, update, options, saved } = usePrices();
   const plan = useMemo(() => takeoff(design, options), [design, options]);
@@ -62,11 +69,10 @@ export default function Plan({ children }: { children?: ReactNode }) {
   ];
 
   return (
-    <div className="plan ui">
+    <div className="plan">
       <h1>The {name}: your plan</h1>
-      {children}
       {notice && (
-        <p className="notice" role="status">
+        <p className="notice banner caution" role="status">
           {notice}
         </p>
       )}
@@ -99,6 +105,14 @@ export default function Plan({ children }: { children?: ReactNode }) {
         </dl>
       </section>
       <Messages plan={plan} />
+
+      <nav className="contents no-print" aria-label="In this plan">
+        {CONTENTS.map(([id, title]) => (
+          <a key={id} href={`#${id}`}>
+            {title}
+          </a>
+        ))}
+      </nav>
 
       <section aria-labelledby="sizes" className="sizes-section">
         <h2 id="sizes">Sizes</h2>

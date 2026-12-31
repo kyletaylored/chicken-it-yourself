@@ -22,6 +22,7 @@ import {
   type Part,
 } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
+import Icon from '../Icon';
 import SizedDrawing from '../SizedDrawing';
 import { COLOR_NAMES, plural, SHAPE_NAMES } from '../text';
 import { isVisible, LAYERS, VIEWS, type ViewId } from './arrange';
@@ -45,11 +46,17 @@ const describe = ({ model, roofShape, color, windows, run }: Design) =>
 
 interface Props {
   layout: Layout;
-  /** Shown beside the picture, sharing the space with the tools for looking closer. */
-  children?: ReactNode;
+  /** On top of the panel beside the picture. */
+  head: ReactNode;
+  /** Under the panel, always in sight. */
+  foot: ReactNode;
+  /** At the end of the tools on the picture. */
+  share: ReactNode;
+  /** Fills the panel, taking turns with the tools for looking closer. */
+  children: ReactNode;
 }
 
-export default function CoopViewer({ layout: built, children }: Props) {
+export default function CoopViewer({ layout: built, head, foot, share, children }: Props) {
   const [mode, setMode] = useState<'waiting' | '3d' | 'flat'>('waiting');
   const [view, setView] = useState<ViewId>('corner');
   const [hidden, setHidden] = useState<ReadonlySet<Layer>>(new Set());
@@ -198,13 +205,8 @@ export default function CoopViewer({ layout: built, children }: Props) {
             )}
           </div>
         </div>
-        {mode === 'flat' && (
-          <p className="notice" role="status">
-            Your browser can't show the 3D view, so here's a drawing. The parts list still works.
-          </p>
-        )}
-        <div className="toolbar">
-          <div className="buttons" role="group" aria-label="View">
+        <div className="stage-tools">
+          <div className="segments views" role="group" aria-label="View">
             {(Object.keys(VIEWS) as ViewId[])
               .filter((id) => mode !== 'flat' || id === 'front' || id === 'back')
               .map((id) => (
@@ -213,44 +215,54 @@ export default function CoopViewer({ layout: built, children }: Props) {
                 </button>
               ))}
           </div>
-          <div className="buttons">
-            <button type="button" aria-pressed={sizes} onClick={() => setSizes(!sizes)}>
-              Sizes
+          <button
+            type="button"
+            className="sizes-button"
+            aria-pressed={sizes}
+            onClick={() => setSizes(!sizes)}
+          >
+            <Icon name="sizes" />
+            Sizes
+          </button>
+          {share}
+        </div>
+        {mode !== 'flat' && (
+          <div className="stage-tools move" role="group" aria-label="Move">
+            <button type="button" aria-label="Turn left" onClick={keys['ArrowLeft']}>
+              <Icon name="left" />
+            </button>
+            <button type="button" aria-label="Turn right" onClick={keys['ArrowRight']}>
+              <Icon name="right" />
+            </button>
+            <button type="button" aria-label="Zoom in" onClick={keys['+']}>
+              <Icon name="plus" />
+            </button>
+            <button type="button" aria-label="Zoom out" onClick={keys['-']}>
+              <Icon name="minus" />
             </button>
           </div>
-          {mode !== 'flat' && (
-            <div className="buttons" role="group" aria-label="Move">
-              <button type="button" aria-label="Turn left" onClick={keys['ArrowLeft']}>
-                ←
-              </button>
-              <button type="button" aria-label="Turn right" onClick={keys['ArrowRight']}>
-                →
-              </button>
-              <button type="button" aria-label="Zoom out" onClick={keys['-']}>
-                −
-              </button>
-              <button type="button" aria-label="Zoom in" onClick={keys['+']}>
-                +
-              </button>
-              <button type="button" onClick={reset}>
-                Reset
-              </button>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
-      <div className="side">
-        <div className="buttons" role="group" aria-label="Panel">
+      <div className="panel">
+        <div className="panel-head">{head}</div>
+        <div className="segments" role="group" aria-label="Panel">
           <button type="button" aria-pressed={!looking} onClick={() => setLooking(false)}>
-            Options
+            Customize
           </button>
           <button type="button" aria-pressed={looking} onClick={() => setLooking(true)}>
             Look closer
           </button>
         </div>
-        <div hidden={looking}>{children}</div>
-        <div className="inspect" hidden={!looking}>
+        {mode === 'flat' && (
+          <p className="notice banner caution" role="status">
+            Your browser can't show the 3D view, so here's a drawing. The parts list still works.
+          </p>
+        )}
+        <div className="panel-body" hidden={looking}>
+          {children}
+        </div>
+        <div className="panel-body inspect" hidden={!looking}>
           <p>
             {mode === 'flat'
               ? 'Choose a part from the list to see its size.'
@@ -276,7 +288,7 @@ export default function CoopViewer({ layout: built, children }: Props) {
                 </label>
               </fieldset>
               <label className="slider">
-                Pull apart
+                Pull the coop apart
                 <input
                   type="range"
                   min={0}
@@ -285,6 +297,9 @@ export default function CoopViewer({ layout: built, children }: Props) {
                   onChange={(e) => setExploded(Number(e.target.value) / 100)}
                 />
               </label>
+              <button type="button" className="reset" onClick={reset}>
+                Reset the view
+              </button>
             </>
           )}
 
@@ -308,6 +323,7 @@ export default function CoopViewer({ layout: built, children }: Props) {
             ))}
           </ul>
         </div>
+        {foot}
       </div>
     </>
   );

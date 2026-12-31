@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { canvas, changesPicture, openDesign } from './helpers';
+import { canvas, changesPicture, choice, choose, open, openDesign } from './helpers';
 
 test('the home page leads to the designer', async ({ page }) => {
   await page.goto('');
-  await page.getByRole('link', { name: 'Design yours' }).click();
+  await page.getByRole('link', { name: 'Design your coop' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design your coop');
   await expect(canvas(page)).toBeVisible();
 });
@@ -11,7 +11,7 @@ test('the home page leads to the designer', async ({ page }) => {
 test('A2: changing the roof changes the picture, cost and shopping list', async ({ page }) => {
   const errors = await openDesign(page);
   await expect(page.locator('.total')).toHaveText('About $1,380');
-  await changesPicture(page, () => page.getByRole('radio', { name: /Asphalt shingles/ }).check());
+  await changesPicture(page, () => choose(page, 'Roof', /Asphalt shingles/));
   await expect(page.locator('.total')).toHaveText('About $1,370');
   await page.getByRole('link', { name: 'Get the plan' }).click();
   const shopping = page.getByRole('region', { name: 'Shopping list' });
@@ -24,9 +24,9 @@ test('A2: changing the roof changes the picture, cost and shopping list', async 
 test('A3: a copied link opens the same design in a private window', async ({ page, browser }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await openDesign(page);
-  await page.getByRole('radio', { name: 'Sage' }).check();
-  await page.getByRole('radio', { name: /4 boxes/ }).check();
-  await page.getByRole('radio', { name: /Bare plywood/ }).check();
+  await choose(page, 'Color', 'Sage');
+  await choose(page, 'Inside', /4 boxes/);
+  await choose(page, 'Inside', /Bare plywood/);
   const total = await page.locator('.total').textContent();
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByText('Link copied')).toBeVisible();
@@ -35,29 +35,30 @@ test('A3: a copied link opens the same design in a private window', async ({ pag
   const elsewhere = await browser.newContext();
   const fresh = await elsewhere.newPage();
   await fresh.goto(link);
-  for (const name of ['Sage', /4 boxes/, /Bare plywood/])
-    await expect(fresh.getByRole('radio', { name })).toBeChecked();
+  await expect(await choice(fresh, 'Color', 'Sage')).toBeChecked();
+  for (const name of [/4 boxes/, /Bare plywood/])
+    await expect(await choice(fresh, 'Inside', name)).toBeChecked();
   await expect(fresh.locator('.total')).toHaveText(total!);
   await elsewhere.close();
 });
 
 test('the Back button undoes a choice', async ({ page }) => {
   await openDesign(page);
-  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
-  await page.getByRole('radio', { name: /Bare plywood/ }).check();
+  await choose(page, 'Roof', /Asphalt shingles/);
+  await choose(page, 'Inside', /Bare plywood/);
   await expect(page).toHaveURL(/r=shingle.*f=bare/);
   await page.goBack();
-  await expect(page.getByRole('radio', { name: /Sheet vinyl/ })).toBeChecked();
-  await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeChecked();
+  await expect(await choice(page, 'Inside', /Sheet vinyl/)).toBeChecked();
+  await expect(await choice(page, 'Roof', /Asphalt shingles/)).toBeChecked();
   await page.goBack();
-  await expect(page.getByRole('radio', { name: /Corrugated metal/ })).toBeChecked();
+  await expect(await choice(page, 'Roof', /Corrugated metal/)).toBeChecked();
 });
 
 test('changing coops keeps the choices that still fit', async ({ page }) => {
   const errors = await openDesign(page);
-  await page.getByRole('radio', { name: 'Sage' }).check();
-  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
-  await page.getByRole('radio', { name: /Attached to the coop/ }).check();
+  await choose(page, 'Color', 'Sage');
+  await choose(page, 'Roof', /Asphalt shingles/);
+  await choose(page, 'Run', /Attached to the coop/);
   for (const name of [
     'Farmhouse',
     'Garden cottage',
@@ -66,11 +67,11 @@ test('changing coops keeps the choices that still fit', async ({ page }) => {
     'Breezeway',
     'Bantam',
   ]) {
-    await changesPicture(page, () => page.getByRole('radio', { name: RegExp(name) }).check());
-    await expect(page.getByRole('radio', { name: 'Sage' })).toBeChecked();
-    await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeChecked();
+    await changesPicture(page, () => choose(page, 'Coop', RegExp(name)));
+    await expect(await choice(page, 'Color', 'Sage')).toBeChecked();
+    await expect(await choice(page, 'Roof', /Asphalt shingles/)).toBeChecked();
   }
-  await expect(page.getByRole('radio', { name: /Built in, under the same roof/ })).toBeChecked();
+  await expect(await choice(page, 'Run', /Built in, under the same roof/)).toBeChecked();
   await expect(page).toHaveURL(/m=bantam.*run=none/);
   expect(errors).toEqual([]);
 });
@@ -79,28 +80,27 @@ test('a gable roof is offered where it fits, and is dropped where it does not', 
   page,
 }) => {
   await openDesign(page);
-  const gable = page.getByRole('radio', { name: /^Gable/ });
-  await changesPicture(page, () => gable.check());
+  await changesPicture(page, () => choose(page, 'Roof', /^Gable/));
   await expect(page).toHaveURL(/s=gable/);
   await expect(page.locator('.total')).toHaveText('About $1,500');
   await expect(page.getByText('expect drips by the doors')).toBeVisible();
-  await changesPicture(page, () => page.getByRole('radio', { name: /Homestead/ }).check());
-  await expect(gable).toBeChecked();
-  await changesPicture(page, () => page.getByRole('radio', { name: /Bantam/ }).check());
-  await expect(gable).toBeDisabled();
-  await expect(page.getByRole('radio', { name: /^Slanted/ })).toBeChecked();
+  await changesPicture(page, () => choose(page, 'Coop', /Homestead/));
+  await expect(await choice(page, 'Roof', /^Gable/)).toBeChecked();
+  await changesPicture(page, () => choose(page, 'Coop', /Bantam/));
+  await expect(await choice(page, 'Roof', /^Gable/)).toBeDisabled();
+  await expect(await choice(page, 'Roof', /^Slanted/)).toBeChecked();
   await expect(page.getByText('it only comes slanted')).toBeVisible();
 });
 
 test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
   await openDesign(page);
-  await expect(page.getByRole('group', { name: 'Run length' })).toBeHidden();
-  await changesPicture(page, () =>
-    page.getByRole('radio', { name: /Attached to the coop/ }).check(),
-  );
+  const length = await choice(page, 'Run', /^12 ft/);
+  await expect(length).toBeDisabled();
+  await expect(page.getByText('Add a run to choose its length.')).toBeVisible();
+  await changesPicture(page, () => choose(page, 'Run', /Attached to the coop/));
   await expect(page.locator('.total')).toHaveText('About $1,870');
   await expect(page.getByText('Snow can pile up on a wire mesh top.')).toBeVisible();
-  await changesPicture(page, () => page.getByRole('radio', { name: /^12 ft/ }).check());
+  await changesPicture(page, () => choose(page, 'Run', /^12 ft/));
   await expect(page).toHaveURL(/run=attached-144/);
   await page.getByRole('link', { name: 'Get the plan' }).click();
   await expect(page.getByRole('region', { name: 'Summary' })).toContainText(
@@ -111,19 +111,20 @@ test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
 
 test('the Garden cottage has its own window size and starts without a run', async ({ page }) => {
   await openDesign(page);
-  await changesPicture(page, () => page.getByRole('radio', { name: /Garden cottage/ }).check());
+  await changesPicture(page, () => choose(page, 'Coop', /Garden cottage/));
   await expect(page).toHaveURL(/m=garden.*s=gable.*w=slider-12x18-5.*run=none/);
-  await expect(page.getByRole('radio', { name: '18 x 23 in' })).toBeDisabled();
+  await expect(await choice(page, 'Windows', '18 x 23 in')).toBeDisabled();
   await expect(page.getByText("Bigger windows don't fit beside the door.")).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'No run' })).toBeChecked();
-  await expect(page.getByRole('radio', { name: 'Slanted' })).toBeDisabled();
+  await expect(await choice(page, 'Run', 'No run')).toBeChecked();
+  await expect(await choice(page, 'Roof', 'Slanted')).toBeDisabled();
 });
 
 test('the Modern always has its long window', async ({ page }) => {
   await openDesign(page);
-  await changesPicture(page, () => page.getByRole('radio', { name: /Modern/ }).check());
+  await changesPicture(page, () => choose(page, 'Coop', /Modern/));
   await expect(page).toHaveURL(/m=modern.*s=slant.*w=slider-18x23-2.*c=/);
   await expect(page.locator('.total')).toHaveText('About $2,070');
+  await open(page, 'Windows');
   await expect(page.getByText('The long window over the nest boxes always comes')).toBeVisible();
   await page.getByRole('link', { name: 'Get the plan' }).click();
   await expect(page.getByText('plus a long one, 10 x 35 in')).toBeVisible();
@@ -131,13 +132,13 @@ test('the Modern always has its long window', async ({ page }) => {
 
 test('the A-frame comes with a metal roof and one square window', async ({ page }) => {
   const errors = await openDesign(page);
-  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
-  await changesPicture(page, () => page.getByRole('radio', { name: /A-frame/ }).check());
+  await choose(page, 'Roof', /Asphalt shingles/);
+  await changesPicture(page, () => choose(page, 'Coop', /A-frame/));
   await expect(page).toHaveURL(/m=aframe&r=metal.*w=slider-18x23-0/);
   await expect(page.locator('.total')).toHaveText('About $1,690');
-  await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeDisabled();
+  await expect(await choice(page, 'Roof', /Asphalt shingles/)).toBeDisabled();
   // Going on to another coop brings its windows back.
-  await page.getByRole('radio', { name: /Farmhouse/ }).check();
+  await choose(page, 'Coop', /Farmhouse/);
   await expect(page).toHaveURL(/m=farmhouse.*w=slider-18x23-2/);
   expect(errors).toEqual([]);
 });
@@ -145,22 +146,25 @@ test('the A-frame comes with a metal roof and one square window', async ({ page 
 test('the Garden cottage takes a run under its own roof', async ({ page }) => {
   await openDesign(page, '?m=garden');
   const lengths = page.getByRole('group', { name: 'Run length' }).getByRole('radio');
-  await expect(lengths).toHaveCount(0);
-  await changesPicture(page, () => page.getByRole('radio', { name: /^Attached/ }).check());
+  await open(page, 'Run');
+  await expect(lengths.first()).toBeDisabled();
+  await changesPicture(page, () => choose(page, 'Run', /^Attached/));
   await expect(page).toHaveURL(/m=garden.*run=attached-144/);
   await expect(lengths).toHaveCount(3);
+  await expect(lengths.first()).toBeEnabled();
   await expect(page.locator('.total')).toHaveText('About $3,610');
   await expect(page.getByText('A full flock of 12 needs the 16 ft one.')).toBeVisible();
 });
 
 test('the Farmhouse takes a run under its own roof', async ({ page }) => {
   const errors = await openDesign(page, '?m=cottage&run=detached-192');
-  await changesPicture(page, () => page.getByRole('radio', { name: /Farmhouse/ }).check());
+  await changesPicture(page, () => choose(page, 'Coop', /Farmhouse/));
   await expect(page).toHaveURL(/m=farmhouse.*s=gable.*run=attached-96/);
   await expect(page.locator('.total')).toHaveText('About $2,320');
+  await open(page, 'Run');
   const lengths = page.getByRole('group', { name: 'Run length' }).getByRole('radio');
   await expect(lengths).toHaveCount(3);
-  await changesPicture(page, () => page.getByRole('radio', { name: /^4 ft/ }).check());
+  await changesPicture(page, () => choose(page, 'Run', /^4 ft/));
   await expect(page).toHaveURL(/run=attached-48/);
   await expect(page.getByText('Snow can pile up on a wire mesh top.')).toBeHidden();
   await page.getByRole('link', { name: 'Get the plan' }).click();
@@ -172,30 +176,90 @@ test('the Farmhouse takes a run under its own roof', async ({ page }) => {
 
 test('what does not apply stays visible with the reason', async ({ page }) => {
   await openDesign(page);
-  await page.getByRole('radio', { name: /^0/ }).check();
-  await expect(page.getByRole('radio', { name: /Ready-made sliding window/ })).toBeDisabled();
+  await choose(page, 'Windows', /^0/);
+  await expect(await choice(page, 'Windows', /Ready-made sliding window/)).toBeDisabled();
   await expect(page.getByText('Add a window to choose its type and size.')).toBeVisible();
 });
 
-test('checks the flock and suggests savings', async ({ page }) => {
+test('checks the flock before anything else', async ({ page }) => {
   await openDesign(page);
   await page.getByLabel('Hens you want').fill('9');
   await expect(page.getByText('This coop holds 8 at most.')).toBeVisible();
-  await page.getByRole('button', { name: /Bare plywood floor save \$86/ }).click();
-  await expect(page.getByRole('radio', { name: /Bare plywood/ })).toBeChecked();
+  await expect(page.locator('.bar')).toContainText('Too small for 9 hens');
+  await expect(page.getByRole('radio', { name: /Bantam.*Too small for 9/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Homestead.*Too small/ })).toHaveCount(0);
+});
+
+test('a way to save can be switched off again', async ({ page }) => {
+  await openDesign(page);
+  await choose(page, 'Windows', /^3/);
+  await open(page, 'Budget');
+  const floor = page.getByRole('switch', { name: /Bare plywood floor/ });
+  await expect(floor).toHaveAccessibleName(/save \$86/);
+  await floor.check();
+  await expect(floor).toHaveAccessibleName(/saving \$86/);
+  await page.getByRole('switch', { name: /No windows/ }).check();
+  await expect(page).toHaveURL(/f=bare.*w=slider-18x23-0/);
+  await page.getByRole('switch', { name: /No windows/ }).uncheck();
+  await floor.uncheck();
+  await expect(page).toHaveURL(/f=vinyl.*w=slider-18x23-3/);
+});
+
+test('choices a coop cannot have come back with one that can', async ({ page }) => {
+  await openDesign(page);
+  await choose(page, 'Roof', /Asphalt shingles/);
+  await choose(page, 'Windows', /^4/);
+  await choose(page, 'Run', /Standing on its own/);
+  await choose(page, 'Coop', /A-frame/);
+  const kept = page.locator('.kept');
+  await expect(kept).toContainText("The A-frame can't have shingles, a run yet or extra windows.");
+  await expect(await choice(page, 'Run', /Attached/)).toBeDisabled();
+  await expect(page.getByText('You can add one to the Farmhouse, Garden cottage')).toBeVisible();
+  // Even after opening the page again.
+  await page.reload();
+  await expect(kept).toBeVisible();
+  await choose(page, 'Coop', /Cottage.*Up to 8/);
+  await expect(page).toHaveURL(/m=cottage&r=shingle.*w=slider-18x23-4.*run=detached-96/);
+  await expect(kept).toBeHidden();
+});
+
+test('undo, redo and start over', async ({ page }) => {
+  await openDesign(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await expect(button('Undo')).toBeDisabled();
+  await choose(page, 'Color', 'Sage');
+  await choose(page, 'Roof', /Asphalt shingles/);
+  await button('Undo').click();
+  await expect(page).toHaveURL(/r=metal.*c=sage/);
+  await button('Redo').click();
+  await expect(page).toHaveURL(/r=shingle.*c=sage/);
+  await expect(button('Redo')).toBeDisabled();
+  await button('Start over').click();
+  await expect(page).toHaveURL(/r=metal.*c=barn-red/);
+  await button('Undo').click();
+  await expect(page).toHaveURL(/r=shingle.*c=sage/);
+});
+
+test('moves between tabs from the keyboard and with Next', async ({ page }) => {
+  await openDesign(page);
+  await page.getByRole('tab', { name: 'Coop' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Run' })).toBeFocused();
+  await page.getByRole('button', { name: 'Next: Roof' }).click();
+  await expect(page.getByRole('group', { name: 'Roof shape' })).toBeVisible();
 });
 
 test('explains a link it cannot use', async ({ page }) => {
   await openDesign(page, '?m=bantam&run=attached-96');
   await expect(page.locator('.notice')).toContainText("Part of this link didn't work");
-  await expect(page.getByRole('radio', { name: /Bantam/ })).toBeChecked();
+  await expect(await choice(page, 'Coop', /Bantam/)).toBeChecked();
   await page.goto('design/?r=thatch');
   await expect(page.locator('.notice')).toContainText("Part of this link didn't work");
 });
 
 test('paints the coop in colors someone picks, as one step to undo', async ({ page }) => {
   await openDesign(page);
-  await page.getByRole('radio', { name: 'Pick your own' }).check();
+  await choose(page, 'Color', 'Pick your own');
   const own = page.getByRole('group', { name: 'Your own colors' });
   await expect(own.getByLabel('Siding')).toHaveValue('#a63a2b');
   await changesPicture(page, async () => {
@@ -205,8 +269,9 @@ test('paints the coop in colors someone picks, as one step to undo', async ({ pa
   await own.getByLabel('Doors').fill('#dfbd8b');
   await expect(page).toHaveURL(/c=4c6b73-fbf7ef-dfbd8b$/);
   await page.reload();
+  await open(page, 'Color');
   await expect(own.getByLabel('Doors')).toHaveValue('#dfbd8b');
   await page.goBack();
   await expect(page).toHaveURL(/c=barn-red$/);
-  await expect(page.getByRole('radio', { name: 'Barn red' })).toBeChecked();
+  await expect(await choice(page, 'Color', 'Barn red')).toBeChecked();
 });

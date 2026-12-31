@@ -1,11 +1,20 @@
 ---
+import '@fontsource-variable/figtree/index.css';
+import '@fontsource-variable/gabarito/index.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
 import { site } from '../site.config';
 
 interface Props {
   title: string;
   description?: string;
+  /** Fills the screen exactly, like an app, with no footer. */
+  app?: boolean;
 }
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, app = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -18,35 +27,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     {!site.indexable && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 7 8 2l7 5v8H1z' fill='%23a63a2b'/><path d='M6 15v-5h4v5z' fill='%23fbf7ef'/></svg>"
-    />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}icon.svg`} />
   </head>
-  <body>
+  <body class:list={{ app }}>
+    <Header />
     <slot />
+    {!app && <Footer />}
   </body>
 </html>
 
 <style is:global>
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
+  @media (min-height: 34.01rem) {
+    body.app {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+      height: 100dvh;
+    }
   }
-  body {
-    margin: 0;
-    background: #fbf7ef;
-    color: #2b2320;
-    font:
-      1.0625rem/1.6 system-ui,
-      sans-serif;
-  }
-  h1,
-  h2,
-  h3 {
-    font-family: Rockwell, 'Roboto Slab', 'Bookman Old Style', Georgia, serif;
-    line-height: 1.15;
-    text-wrap: balance;
+  .app :is(main, astro-island) {
+    display: block;
+    height: 100%;
+    min-height: 0;
   }
 </style>

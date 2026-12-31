@@ -1,9 +1,40 @@
 .plan > section {
-  margin-top: 2.5rem;
+  margin-top: var(--space-7);
+}
+.plan h1 {
+  margin-bottom: var(--space-4);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
 }
 .plan h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.6rem;
+  margin: 0 0 var(--space-2);
+  font-size: 1.75rem;
+}
+.plan .contents {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: var(--space-5);
+  margin: var(--space-5) 0 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+.plan .contents a {
+  flex: none;
+  padding-block: 0.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.plan .contents a:hover {
+  text-decoration: underline;
+}
+.plan .contents a:focus-visible {
+  outline-offset: -3px;
+}
+.plan .messages {
+  margin-top: var(--space-4);
 }
 .plan h3 {
   margin: 1.25rem 0 0.35rem;
@@ -18,15 +49,6 @@
   gap: 0.6rem;
   max-width: none;
 }
-.plan button.primary {
-  border-color: #a63a2b;
-  background: #a63a2b;
-  color: #fff;
-  font-weight: 700;
-}
-.plan button.primary:not([aria-pressed]):hover {
-  background: #842c20;
-}
 .plan .print-only {
   display: none;
 }
@@ -35,7 +57,10 @@
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 1.5rem 2.5rem;
   align-items: center;
-  margin: 1.5rem 0;
+  margin: var(--space-5) 0;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border-radius: var(--radius-large);
+  background: var(--meadow);
 }
 .plan .drawings {
   display: grid;
@@ -70,7 +95,7 @@
   display: grid;
   grid-template-columns: 6.5rem 1fr;
   padding: 0.35rem 0;
-  border-top: 1px solid #ddd2c0;
+  border-top: 1px solid var(--line);
 }
 .plan dt {
   font-weight: 700;
@@ -85,7 +110,7 @@
 }
 .plan :is(th, td) {
   padding: 0.35rem 0.6rem 0.35rem 0;
-  border-bottom: 1px solid #ddd2c0;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: baseline;
 }
@@ -98,12 +123,13 @@
   white-space: nowrap;
 }
 .plan thead th {
-  border-bottom: 2px solid #2b2320;
+  border-bottom: 2px solid var(--ink);
   vertical-align: bottom;
 }
 .plan .group th {
-  padding-top: 1.1rem;
-  font-size: 1.1rem;
+  padding-top: 1.4rem;
+  color: var(--pine);
+  font: 700 1.1875rem / 1.2 var(--display);
 }
 .plan td small {
   margin-left: 0.5rem;
@@ -138,7 +164,7 @@
   font-weight: 400;
 }
 .shopping .totals tr:first-child > * {
-  border-top: 2px solid #2b2320;
+  border-top: 2px solid var(--ink);
 }
 .shopping .tax {
   display: inline-flex;
@@ -161,7 +187,7 @@
 }
 .bar-drawing {
   display: flex;
-  border: 1px solid #2b2320;
+  border: 1px solid var(--ink);
   background: #f2dfc0;
 }
 .bar-drawing.siding {
@@ -172,7 +198,7 @@
   min-width: 0;
   overflow: hidden;
   padding: 0.3rem 0.2rem;
-  border-left: 1px solid #2b2320;
+  border-left: 1px solid var(--ink);
   text-align: center;
   white-space: nowrap;
 }
@@ -181,7 +207,7 @@
 }
 .bar-drawing .offcut {
   flex-grow: 1;
-  background: repeating-linear-gradient(135deg, #fffdf8 0 6px, #e4d9c8 6px 7px);
+  background: repeating-linear-gradient(135deg, var(--white) 0 6px, var(--line) 6px 7px);
 }
 .plan .sheets {
   display: grid;
@@ -195,11 +221,11 @@
 }
 .sheet rect {
   fill: #f2dfc0;
-  stroke: #2b2320;
+  stroke: var(--ink);
   stroke-width: 0.3;
 }
 .sheet .whole {
-  fill: #fffdf8;
+  fill: var(--white);
 }
 .sheet text {
   font-size: 3.8px;
@@ -242,7 +268,7 @@
     gap: 0 0.5rem;
     align-items: center;
     padding: 0.4rem 0;
-    border-bottom: 1px solid #ddd2c0;
+    border-bottom: 1px solid var(--line);
   }
   .shopping tbody:not(.totals) tr:not(.group) td {
     width: auto;
@@ -289,6 +315,15 @@
   }
   .plan .summary {
     margin-top: 0.5rem;
+    padding: 0;
+    background: none;
+  }
+  .banner {
+    padding: 0;
+    background: none;
+  }
+  .warning {
+    padding: 0 0 0.5rem !important;
   }
   .plan h2,
   .plan h3,

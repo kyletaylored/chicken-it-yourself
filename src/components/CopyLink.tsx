@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from './Icon';
 
 /** Copies a link, or shows it for copying by hand if the browser refuses. */
 export default function CopyLink({ path }: { path: string }) {
@@ -16,6 +17,7 @@ export default function CopyLink({ path }: { path: string }) {
   return (
     <span className="copy-link">
       <button type="button" onClick={() => void copy()}>
+        <Icon name="link" />
         Copy link
       </button>
       <span role="status">{state === 'copied' && 'Link copied'}</span>
