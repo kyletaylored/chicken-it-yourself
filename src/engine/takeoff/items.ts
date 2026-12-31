@@ -57,9 +57,11 @@ export function areaAndCountItems(
     if (sheathed) buy('UNDERLAY', 1);
     buy('DRIP-10', lengths(lowEdges));
     buy('SIDETRIM-10', lengths(slopingEdges));
-    // Every length down the slope divides a 10 ft panel evenly.
+    // Every other length down the slope divides a 10 ft panel evenly.
+    const whole = roofLengthIn === 96;
     const across = Math.ceil(roofWidthIn / 24);
-    buy('METAL-26x10', Math.ceil((across * roofLengthIn + lidRoofIn) / 120));
+    const panels = Math.ceil((across * roofLengthIn + lidRoofIn) / (whole ? 96 : 120));
+    buy(whole ? 'METAL-26x8' : 'METAL-26x10', panels);
     if (gable) buy('RIDGECAP-10', Math.ceil(roofWidthIn / 120));
     // The strips under the low edge and under the cap have opposite shapes, so they are not shared.
     buy('RIDGECLOSURE', 2 * Math.ceil(lowEdges / 144));
@@ -77,6 +79,10 @@ export function areaAndCountItems(
   const named = (name: string) => count((p) => p.name === name);
   const [doors, walkIn, gates] = [named('Access door'), named('Walk-in door'), named('Gate mesh')];
   if (type === 'slider') buy(`WIN-${size}`, windows);
+  buy(
+    'WIN-10x35',
+    count((p) => p.name === 'Shed window 10 x 35' && !p.unit),
+  );
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
   const tallGate = ['breezeway', 'farmhouse', 'garden'].includes(design.model);
@@ -87,7 +93,7 @@ export function areaAndCountItems(
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
-  const large = ['garden', 'breezeway', 'homestead'].includes(design.model);
+  const large = ['garden', 'modern', 'breezeway', 'homestead'].includes(design.model);
   buy('SCREW-3', large ? 2 : 1);
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);

@@ -95,7 +95,7 @@ export interface CoopFacts {
   roofLengthIn: number;
   roofWidthIn: number;
   /** Inches the roof rises for every 12 across. */
-  roofRise: 3 | 9;
+  roofRise: 3 | 4 | 9;
   sidingSqFt: number;
   roostInches: number;
   nestBoxes: number;

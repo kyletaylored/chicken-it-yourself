@@ -54,7 +54,7 @@ export default function Plan({ children }: { children?: ReactNode }) {
     ['Run', describeRun(design)],
     ['Roof', describeRoof(design)],
     ['Floor', FLOOR_NAMES[design.floor]],
-    ['Windows', describeWindows(design.windows)],
+    ['Windows', describeWindows(design)],
     ['Nest boxes', String(plan.layout.facts.nestBoxes)],
     ['Color', describeColor(design.color)],
     ['Materials', `About ${roughly(estimate(plan.subtotal, options.taxRate))}, a rough estimate`],

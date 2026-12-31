@@ -59,9 +59,11 @@ export const describeColor = (color: Design['color']) =>
 
 export const windowSize = (size: Design['windows']['size']) => `${size.replace('x', ' x ')} in`;
 
-export function describeWindows({ count, type, size }: Design['windows']): string {
-  if (!count) return 'None';
-  return `${count}, ${WINDOW_NAMES[type].toLowerCase()}, ${windowSize(size)}`;
+export function describeWindows({ model, windows: { count, type, size } }: Design): string {
+  const long = MODELS[model].longWindow;
+  if (!count) return long ? 'Only the long one, 10 x 35 in' : 'None';
+  const others = `${count}, ${WINDOW_NAMES[type].toLowerCase()}, ${windowSize(size)}`;
+  return long ? `${others}, plus a long one, 10 x 35 in` : others;
 }
 
 const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);

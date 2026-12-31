@@ -87,7 +87,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 320, 160, 896, 30]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 48, 320, 160, 896, 30]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -193,15 +193,21 @@ describe.each(solidVariants)('%s', (_, d) => {
     };
     const [skin, boards] = [extent(/^(Roof panel|Shingles$)/), extent(/^(Fascia|Rake board)$/)];
     const past = (k: 0 | 1) => [boards[k][0] - skin[k][0], skin[k][1] - boards[k][1]];
-    // The ridge, and so the low edges, run front to back on Farmhouse and Homestead's gable.
-    const turned = roofShape === 'gable' && d.model !== 'cottage';
+    // The ridge, and so the low edges, run front to back on the steep coops and Homestead's gable.
+    // Modern's one slope falls to the left; the others fall to the back.
+    const leftward = d.model === 'modern';
+    const turned = leftward || (roofShape === 'gable' && d.model !== 'cottage');
     const [down, along] = turned ? ([0, 1] as const) : ([1, 0] as const);
-    const [high, low] = past(down);
+    const [high, low] = leftward ? past(down).reverse() : past(down);
     const ample = roof === 'metal' ? 1.3 : 0.5;
     expect(low).toBeGreaterThan(ample);
     if (roofShape === 'gable') expect(high).toBeGreaterThan(ample);
     // Water off a one-slope roof's high edge meets only the cap, which covers the whole board.
-    else expect(extent(/^High edge cap$/)[down][0]).toBeLessThan(boards[down][0]);
+    else {
+      const [cap, board] = [extent(/^High edge cap$/)[down], boards[down]];
+      if (leftward) expect(cap[1]).toBeGreaterThan(board[1]);
+      else expect(cap[0]).toBeLessThan(board[0]);
+    }
     if (roof === 'shingle') expect(Math.min(...past(along))).toBeCloseTo(0.5, 6);
     else {
       const trim = extent(/^Side trim$/)[along];
@@ -232,9 +238,11 @@ describe('framing', () => {
   it('puts wood on all four sides of every window, and nothing across it', () => {
     for (const d of [...fullest, ...withRun].filter((d) => d.windows.type === 'slider')) {
       const { parts } = layout(d);
-      const wood = parts.filter((p) => p.layer === 'frame').map((p) => bounds(p.shape));
+      // The box around a sloping rafter reaches much lower than the rafter does.
+      const walls = parts.filter((p) => p.layer === 'frame' && p.assembly !== 'roof-frame');
+      const wood = walls.map((p) => bounds(p.shape));
       const units = parts.filter((p) => p.material === 'WINDOW' && !p.unit);
-      expect(units).toHaveLength(d.windows.count);
+      expect(units).toHaveLength(d.windows.count + (MODELS[d.model].longWindow ? 1 : 0));
       for (const unit of units) {
         const { min, max } = bounds(unit.shape);
         const away = max[0] - min[0] < 1 ? 0 : 1;
@@ -285,7 +293,14 @@ describe('framing', () => {
   });
 
   it('covers the floor frame with siding', () => {
-    for (const model of ['farmhouse', 'garden', 'bantam', 'cottage', 'homestead'] as const) {
+    for (const model of [
+      'farmhouse',
+      'garden',
+      'modern',
+      'bantam',
+      'cottage',
+      'homestead',
+    ] as const) {
       const { parts } = layout(coop(model));
       const low = (name: RegExp) =>
         parts.filter((p) => name.test(p.name)).map((p) => bounds(p.shape).min[2]);
@@ -482,6 +497,61 @@ describe.each([96, 144, 192] as const)('Garden cottage with a %i in run', (lengt
   });
 });
 
+describe('Modern geometry', () => {
+  const { parts } = layout(coop('modern'));
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+  const floor = Math.max(...named('Deck plywood').map((b) => b.max[2]));
+
+  it('has a 6 ft doorway with nothing in it, down to the floor', () => {
+    const doorway = box(37, 65.5, 0, 3.5, floor, floor + 72);
+    const inTheWay = parts.filter(
+      (p) => p.solid && p.assembly !== 'doors' && overlap(p.shape, doorway),
+    );
+    expect(inTheWay.map((p) => p.id)).toEqual([]);
+  });
+
+  it('gets every piece of siding out of 4x8 sheets', () => {
+    for (const p of parts.filter((q) => / siding(,|$)/.test(q.name))) {
+      const b = bounds(p.shape);
+      expect(b.max[2] - b.min[2], p.id).toBeLessThanOrEqual(96);
+    }
+    const halves = named('End siding, half width');
+    expect(halves).toHaveLength(2);
+    expect(2 * (halves[0]!.max[0] - halves[0]!.min[0]) + KERF).toBeLessThanOrEqual(48);
+  });
+
+  it('keeps the long window whatever the others are', () => {
+    for (const count of [0, 2]) {
+      const windows = { type: 'shutter', size: '12x18', count } as const;
+      const long = layout(coop('modern', { windows })).parts.filter(
+        (p) => p.name === 'Shed window 10 x 35' && !p.unit,
+      );
+      expect(long).toHaveLength(1);
+    }
+  });
+
+  it('stands the header of the long window on posts down to the floor', () => {
+    const [header] = named('Long window header');
+    const jacks = named('Long window jack');
+    const nestHeader = named('Nest header')[0]!;
+    expect(jacks).toHaveLength(2);
+    for (const j of jacks) {
+      expect(j.max[2]).toBeCloseTo(header!.min[2]);
+      expect(j.min[2]).toBeCloseTo(nestHeader.max[2]);
+      const below = named('Nest jack').some((n) => Math.abs(n.min[1] - j.min[1]) < 0.01);
+      expect(below).toBe(true);
+    }
+  });
+
+  it('falls 4 in 12, away from the nest box', () => {
+    const [nest] = named('Nest lid');
+    expect(nest!.min[0]).toBeGreaterThan(72);
+    const [high, low] = [named('High wall plate')[1]!, named('Low wall plate')[1]!];
+    // Between the points where the rafters sit on the walls.
+    expect((high.max[2] - low.max[2]) / (72 - 3.5)).toBeCloseTo(1 / 3);
+  });
+});
+
 describe('attached runs', () => {
   it('fit under the edge of the roof', () => {
     const beside = (d: Design) => d.run.kind === 'attached' && !MODELS[d.model].addOnRun?.roofed;
@@ -524,6 +594,7 @@ describe('sizes', () => {
     expect(tall).toEqual([
       '8 ft 0 in',
       '8 ft 5 in',
+      '8 ft 8 in',
       '7 ft 6 in',
       '7 ft 6 in',
       '8 ft 10 in',
@@ -546,6 +617,8 @@ it('refuses designs that cannot be built', () => {
     cottage({ nestBanks: 3 }),
     coop('garden', { run: { kind: 'detached', length: 96 } }),
     coop('garden', { windows }),
+    coop('modern', { run }),
+    coop('modern', { roofShape: 'gable' }),
   ])
     expect(() => layout(design)).toThrow(UnsupportedDesignError);
 });

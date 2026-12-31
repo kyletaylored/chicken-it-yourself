@@ -83,13 +83,15 @@ interface BarnFace {
   skirt: number;
   /** Bottom of a middle rail. The X then goes below it, not over the whole door. */
   middle?: number;
+  /** Default: with an X. */
+  x?: boolean;
   hinges: readonly number[];
   latches: readonly number[];
 }
 
 /** 1x4s in a frame and an X on the face of a door, casing around it, and its hardware. */
 export function barnFace(kit: Kit, w: Wall, spec: BarnFace) {
-  const { u, z, skirt, middle, hinges, latches } = spec;
+  const { u, z, skirt, middle, x = true, hinges, latches } = spec;
   const [u0, u1] = u;
   const [z0, z1] = z;
   const face = (tag: string, name: string, length: number, outline: readonly Point[], note = '') =>
@@ -110,7 +112,8 @@ export function barnFace(kit: Kit, w: Wall, spec: BarnFace) {
   rails.forEach((at, i) =>
     face(`DOOR-RAIL-${i + 1}`, 'Barn door rail', a1 - a0, rect(a0, a1, at, at + D2X4)),
   );
-  braces([a0, a1], [z0 + D2X4, rails[1]!], D2X4, true).forEach(({ outline, length }, i) =>
+  const crossed = x ? braces([a0, a1], [z0 + D2X4, rails[1]!], D2X4, true) : [];
+  crossed.forEach(({ outline, length }, i) =>
     face(
       `DOOR-X-${i + 1}`,
       i ? 'Barn door short brace' : 'Barn door brace',

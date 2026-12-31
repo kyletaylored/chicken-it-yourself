@@ -13,6 +13,7 @@ const full = [
   cottage({ roof: 'shingle' }),
   coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
   coop('garden'),
+  coop('modern'),
   coop('garden', { run: { kind: 'attached', length: 192 } }),
   coop('bantam'),
   coop('breezeway', { nestBanks: 2 }),

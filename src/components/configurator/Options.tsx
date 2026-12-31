@@ -221,7 +221,14 @@ export default function Options({ design, prices, onChange }: Props) {
           name: count,
           change: withWindows({ count }),
         }))}
-        help={windows.count ? undefined : 'Add a window to choose its type and size.'}
+        help={
+          [
+            model.longWindow && 'The long window over the nest boxes always comes with this coop.',
+            !windows.count && 'Add a window to choose its type and size.',
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
       />
       <Group
         {...shared}

@@ -11,6 +11,8 @@ export interface ModelInfo {
   size: readonly [number, number];
   maxWindows: number;
   windowSizes: readonly Design['windows']['size'][];
+  /** One more window that is always there, not counted in the others. */
+  longWindow?: true;
   maxNestBanks: number;
   /** Boxes in each nest bank. */
   nestsPerBank: number;
@@ -109,6 +111,26 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       windows: { type: 'slider', size: '12x18', count: 5 },
       nestBanks: 1,
       color: 'slate-blue',
+    },
+  },
+  modern: {
+    id: 'modern',
+    name: 'Modern',
+    summary:
+      'A walk-in coop with one roof slope, a tall wood door, and a long window high over the nest boxes.',
+    size: [8, 6],
+    maxWindows: 2,
+    windowSizes: EITHER,
+    longWindow: true,
+    maxNestBanks: 1,
+    nestsPerBank: 3,
+    roofShapes: SLANT,
+    defaults: {
+      ...base,
+      model: 'modern',
+      windows: windows(2),
+      nestBanks: 1,
+      color: 'charcoal',
     },
   },
   bantam: {

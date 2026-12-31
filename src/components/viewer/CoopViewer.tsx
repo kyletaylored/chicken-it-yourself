@@ -41,7 +41,7 @@ function canDraw3D(): boolean {
 }
 
 const describe = ({ model, roofShape, color, windows, run }: Design) =>
-  `Drawing of the ${MODELS[model].name} in ${typeof color === 'string' ? COLOR_NAMES[color].toLowerCase() : 'your own colors'}, with a ${SHAPE_NAMES[roofShape].toLowerCase()} roof, ${plural(windows.count, 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
+  `Drawing of the ${MODELS[model].name} in ${typeof color === 'string' ? COLOR_NAMES[color].toLowerCase() : 'your own colors'}, with a ${SHAPE_NAMES[roofShape].toLowerCase()} roof, ${plural(windows.count + (MODELS[model].longWindow ? 1 : 0), 'window')}${run.kind === 'none' ? '' : ' and a run'}.`;
 
 interface Props {
   layout: Layout;

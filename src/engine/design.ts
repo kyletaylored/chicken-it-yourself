@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const MODEL_IDS = [
   'farmhouse',
   'garden',
+  'modern',
   'bantam',
   'cottage',
   'breezeway',

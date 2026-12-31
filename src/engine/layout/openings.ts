@@ -40,6 +40,8 @@ export const POP = { width: 12, height: 14, sill: 3 };
 const WINDOW_UNITS = {
   '12x18': { opening: [12.25, 18.25], overall: [13.5, 19.5] },
   '18x23': { opening: [18.25, 23.25], overall: [19.5, 24.5] },
+  /** One fixed pane, sold for the top of a wall. */
+  '10x35': { opening: [35.25, 10.25], overall: [36.5, 11.5] },
 } as const;
 
 /** The siding cut out of the wall becomes the door. */
@@ -227,7 +229,7 @@ export function windows(
   { count, type, size: name }: Design['windows'],
   floor: number,
 ) {
-  const { opening, overall } = WINDOW_UNITS[name];
+  const { opening } = WINDOW_UNITS[name];
   for (const slot of slots.slice(0, count)) {
     const { wall: w, bay, at } = slot;
     const [z0, z1] = [floor + slot.head - opening[1], floor + slot.head];
@@ -255,27 +257,65 @@ export function windows(
       kit.add(`${tag}-MESH`, 'Window mesh', assembly, 'HC', ITEM, mesh, 'mesh', { solid: false });
     }
 
-    // Trim butts against the flange. Beside a corner, the corner's own trim takes the place of one.
-    const flange = (overall[0] - opening[0]) / 2;
-    const [a0, a1] = [u0 - flange, u1 + flange];
-    const [b0, b1] = [z0 - flange, z1 + flange];
-    const strip = (id: string, u: readonly [number, number], z: readonly [number, number]) =>
-      kit.add(
-        `${tag}-TRIM-${id}`,
-        'Window trim',
-        `trim-${w.faces}`,
-        'PINE-1x2',
-        cut(Math.max(u[1] - u[0], z[1] - z[0])),
-        wallBox(w, u, [SIDING_T, OUT], z),
-        'siding',
-      );
-    const [left, right] = [a0 - TRIM_1X2, a1 + TRIM_1X2];
-    if (left >= slot.room[0]) strip('L', [left, a0], [b0, b1]);
-    if (right <= slot.room[1]) strip('R', [a1, right], [b0, b1]);
-    const across = [Math.max(left, slot.room[0]), Math.min(right, slot.room[1])] as const;
-    strip('BOTTOM', across, [b0 - TRIM_1X2, b0]);
-    strip('TOP', across, [b1, b1 + TRIM_1X2]);
+    windowTrim(kit, w, tag, name, [u0, u1], [z0, z1], slot.room);
   }
+}
+
+/** Butts against the flange. Beside a corner, the corner's own trim takes the place of one strip. */
+function windowTrim(
+  kit: Kit,
+  w: Wall,
+  tag: string,
+  name: keyof typeof WINDOW_UNITS,
+  [u0, u1]: readonly [number, number],
+  [z0, z1]: readonly [number, number],
+  room: WindowSlot['room'] = ANYWHERE,
+) {
+  const { opening, overall } = WINDOW_UNITS[name];
+  const flange = (overall[0] - opening[0]) / 2;
+  const [a0, a1] = [u0 - flange, u1 + flange];
+  const [b0, b1] = [z0 - flange, z1 + flange];
+  const strip = (id: string, u: readonly [number, number], z: readonly [number, number]) =>
+    kit.add(
+      `${tag}-TRIM-${id}`,
+      'Window trim',
+      `trim-${w.faces}`,
+      'PINE-1x2',
+      cut(Math.max(u[1] - u[0], z[1] - z[0])),
+      wallBox(w, u, [SIDING_T, OUT], z),
+      'siding',
+    );
+  const [left, right] = [a0 - TRIM_1X2, a1 + TRIM_1X2];
+  if (left >= room[0]) strip('L', [left, a0], [b0, b1]);
+  if (right <= room[1]) strip('R', [a1, right], [b0, b1]);
+  const across = [Math.max(left, room[0]), Math.min(right, room[1])] as const;
+  strip('BOTTOM', across, [b0 - TRIM_1X2, b0]);
+  strip('TOP', across, [b1, b1 + TRIM_1X2]);
+}
+
+/** Opening for the long window: along the wall, then up. */
+export const BAND_OPENING = WINDOW_UNITS['10x35'].opening;
+
+/** The long window, which doesn't open, and its trim. */
+export function bandWindow(
+  kit: Kit,
+  w: Wall,
+  tag: string,
+  u: readonly [number, number],
+  z: readonly [number, number],
+) {
+  const assembly: Assembly = `windows-${w.faces}`;
+  const title = 'Shed window 10 x 35';
+  const { opening, overall } = WINDOW_UNITS['10x35'];
+  const flange = (overall[0] - opening[0]) / 2;
+  const inset = (d: number) => rect(u[0] + d, u[1] - d, z[0] + d, z[1] - d);
+  const face = wallSheet(w, [SIDING_T, SIDING_T + 0.4], inset(-flange), [inset(1.25)]);
+  kit.add(tag, title, assembly, 'WINDOW', ITEM, face, 'fixture');
+  const body = wallSheet(w, [-0.5, SIDING_T], inset(0.125), [inset(0.75)]);
+  kit.add(`${tag}-BODY`, title, assembly, 'WINDOW', ITEM, body, 'fixture', { unit: tag });
+  const pane = wallSheet(w, [0.2, 0.35], inset(0.75));
+  kit.add(`${tag}-PANE`, title, assembly, 'GLASS', ITEM, pane, 'fixture', { unit: tag });
+  windowTrim(kit, w, tag, '10x35', u, z);
 }
 
 /** One bought window: a frame whose flange laps the siding, and two panes, the lower one inside. */

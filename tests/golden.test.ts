@@ -80,7 +80,7 @@ describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (na
     }
   });
 
-  it('cut list (sections 4 to 7, 10, 11, 14 and 18)', () => matchesCutList(name, defaults));
+  it('cut list (sections 4 to 7, 10, 11, 14, 18 and 21)', () => matchesCutList(name, defaults));
 });
 
 it('Farmhouse with a run matches section 15', () => {

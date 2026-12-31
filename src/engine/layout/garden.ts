@@ -1,12 +1,11 @@
 import type { Design } from '../design';
-import { D2X3, D2X4, D2X6, DECK_PLY_T, LUMBER_T, OUT, SIDING_T, SPACING } from '../constants';
+import { D2X4, D2X6, DECK_PLY_T, LUMBER_T, OUT, SIDING_T, SPACING } from '../constants';
 import { box, rect } from '../geometry';
 import type { Layout } from '../types';
 import { deck, paver, vinyl } from './base';
 import { baysBetween, center, cut, startKit, wall, wallSheet, type Kit, type Wall } from './kit';
 import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
 import {
-  DOOR,
   innerWindow,
   popDoor,
   ramp,
@@ -16,7 +15,6 @@ import {
   type WindowSlot,
 } from './openings';
 import {
-  barnFace,
   bottomOf,
   framer,
   peakedHeight,
@@ -39,6 +37,7 @@ import {
   steepUnder,
   type SteepRoof,
 } from './steep';
+import { walkInDoor } from './walkin';
 import { longSiding, longWall } from './walls';
 
 /**
@@ -180,7 +179,8 @@ export function layoutGarden(design: Design): Layout {
   popDoor(kit, popWall, popBay, FLOOR);
   popTrim(kit, popWall, center(popBay), FLOOR);
   ramp(kit, popWall, popBay, FLOOR, RAMP);
-  door(kit, front);
+  const skirt = BOTTOM + SKIRT;
+  walkInDoor(kit, front, { opening: OPENING, floor: FLOOR, head: HEAD, skirt, x: true });
 
   for (const [w, tag] of [
     [left, 'LEFT'],
@@ -373,42 +373,6 @@ function endSiding({ add }: Kit, w: Wall, [s0, s1]: readonly [number, number]) {
           ] as const);
     add(`${tag}-SIDING-${id}`, title, w.assembly, 'T111-19/32', source, shape, 'siding', { note });
   }
-}
-
-/** Siding on a 2x3 frame that fits the doorway with 1/4 in to spare, faced with 1x4s. */
-function door(kit: Kit, w: Wall) {
-  const [u0, u1] = [OPENING[0] - DOOR.lap, OPENING[1] + DOOR.lap];
-  const [z0, z1] = [FLOOR - DOOR.lap, FLOOR + HEAD + DOOR.lap];
-  const middle = z0 + 30;
-  const leaf = rect(u0, u1, z0, z1);
-  w.holes.push(leaf);
-  kit.add(
-    'WALK-IN-LEAF',
-    'Walk-in door',
-    'doors',
-    'T111-19/32',
-    { kind: 'cut-out', from: kit.id('FRONT-SIDING-M') },
-    wallSheet(w, [0, SIDING_T], leaf),
-    'siding',
-  );
-  const wood = framer(kit, { ...w, assembly: 'doors' });
-  const gap = 0.25;
-  const [a, b] = [OPENING[0] + gap, OPENING[1] - gap];
-  const [low, high] = [FLOOR + gap, FLOOR + HEAD - gap];
-  const flat = [-LUMBER_T, 0] as const;
-  for (const [i, u] of [a, b - D2X3].entries())
-    wood(`WALK-IN-STILE-${i + 1}`, 'Door stile', [u, u + D2X3], [low, high], flat, 'SPF-2x3');
-  const across: Span = [a + D2X3, b - D2X3];
-  for (const [i, z] of [low, middle + (D2X4 - D2X3) / 2, high - D2X3].entries())
-    wood(`WALK-IN-RAIL-${i + 1}`, 'Door rail', across, [z, z + D2X3], flat, 'SPF-2x3');
-  barnFace(kit, w, {
-    u: [u0, u1],
-    z: [z0, z1],
-    skirt: BOTTOM + SKIRT,
-    middle,
-    hinges: [z0, middle, z1 - D2X4].map((z) => z + D2X4 / 2),
-    latches: [z0 + 24, z0 + 42],
-  });
 }
 
 /** Posts under the ridge between the coop and the end of the run, so no span is over 8 ft or so. */
