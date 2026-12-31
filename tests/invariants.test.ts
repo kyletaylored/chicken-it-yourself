@@ -87,7 +87,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 320, 160, 896, 27]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 320, 160, 896, 30]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -437,6 +437,51 @@ describe('Garden cottage geometry', () => {
   });
 });
 
+describe.each([96, 144, 192] as const)('Garden cottage with a %i in run', (length) => {
+  const { parts, facts } = layout(coop('garden', { run: { kind: 'attached', length } }));
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+  const back = 96 + length;
+  /** Ends along the roof that are not at its front or back. */
+  const joints = (boxes: ReturnType<typeof named>) => {
+    const ends = boxes.flatMap((b) => [b.min[1], b.max[1]]);
+    return [...new Set(ends.filter((y) => y > -10 && y < back + 4))];
+  };
+  const middles = (boxes: ReturnType<typeof named>) => boxes.map((b) => (b.min[1] + b.max[1]) / 2);
+
+  it('joins the ridge over posts, with no span much over 8 ft', () => {
+    const posts = [...named('Ridge post'), ...named('Run ridge post'), ...named('Run end post')];
+    const at = middles(posts).sort((a, b) => a - b);
+    for (const y of joints(named('Ridge board')))
+      expect(Math.min(...at.map((p) => Math.abs(p - y)))).toBeLessThan(0.01);
+    for (let i = 1; i < at.length; i++) expect(at[i]! - at[i - 1]!).toBeLessThanOrEqual(98);
+  });
+
+  it('joins roof plywood and fascia over rafters, and staggers the plywood', () => {
+    const rafters = middles(named('Rafter'));
+    const sheets = named('Roof sheathing');
+    for (const y of joints([...sheets, ...named('Fascia')]))
+      expect(Math.min(...rafters.map((r) => Math.abs(r - y))), String(y)).toBeLessThan(0.01);
+    for (const left of [true, false]) {
+      const rows = sheets.filter((b) => b.min[0] + b.max[0] < 80 === left);
+      const upper = rows.filter((b) => b.max[0] - b.min[0] < 20);
+      const lower = rows.filter((b) => b.max[0] - b.min[0] > 20);
+      expect(upper.length * lower.length).toBeGreaterThan(0);
+      expect(joints(upper).filter((y) => joints(lower).includes(y))).toEqual([]);
+    }
+  });
+
+  it('opens the chicken door into the run, not the yard', () => {
+    const [ramp] = named('Ramp board');
+    expect(ramp!.min[1]).toBeGreaterThan(96);
+    expect(ramp!.max[1]).toBeLessThan(back);
+  });
+
+  it('counts only the run behind the coop', () => {
+    expect(facts.runSqFt).toBeCloseTo((80 * length) / 144);
+    expect(facts.footprintSqFt).toBeCloseTo((80 * back) / 144);
+  });
+});
+
 describe('attached runs', () => {
   it('fit under the edge of the roof', () => {
     const beside = (d: Design) => d.run.kind === 'attached' && !MODELS[d.model].addOnRun?.roofed;
@@ -499,7 +544,7 @@ it('refuses designs that cannot be built', () => {
     coop('breezeway', { run }),
     coop('bantam', { windows }),
     cottage({ nestBanks: 3 }),
-    coop('garden', { run }),
+    coop('garden', { run: { kind: 'detached', length: 96 } }),
     coop('garden', { windows }),
   ])
     expect(() => layout(design)).toThrow(UnsupportedDesignError);

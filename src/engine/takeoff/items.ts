@@ -79,7 +79,7 @@ export function areaAndCountItems(
   if (type === 'slider') buy(`WIN-${size}`, windows);
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
-  const tallGate = design.model === 'breezeway' || design.model === 'farmhouse';
+  const tallGate = ['breezeway', 'farmhouse', 'garden'].includes(design.model);
   const gatePairs = tallGate ? 2 * gates : gates;
   buy('HINGE-PR', doors + 2 * walkIn + gatePairs + design.nestBanks + shutters);
   buy('LATCH', 2 * (doors + walkIn + gates + design.nestBanks) + shutters);

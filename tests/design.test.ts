@@ -99,13 +99,17 @@ describe('flock and messages', () => {
 describe('flock size with a run', () => {
   const plan = (design: Design, birds?: number) =>
     takeoff(design, { prices: SEED_PRICES, ...(birds ? { birds } : {}) });
-  const attached = (length: 48 | 96 | 192) => ({ run: { kind: 'attached', length } }) as const;
+  const attached = (length: 48 | 96 | 144 | 192) =>
+    ({ run: { kind: 'attached', length } }) as const;
 
   it.each([
     ['farmhouse', {}, { roomy: 4, max: 6 }],
     ['farmhouse', attached(48), { roomy: 4, max: 5 }],
     ['farmhouse', attached(96), { roomy: 4, max: 6 }],
     ['garden', {}, { roomy: 10, max: 12 }],
+    ['garden', attached(96), { roomy: 5, max: 6 }],
+    ['garden', attached(144), { roomy: 8, max: 10 }],
+    ['garden', attached(192), { roomy: 10, max: 12 }],
     ['bantam', {}, { roomy: 3, max: 4 }],
     ['cottage', attached(96), { roomy: 6, max: 8 }],
     ['breezeway', {}, { roomy: 6, max: 8 }],

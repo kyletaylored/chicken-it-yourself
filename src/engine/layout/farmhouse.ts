@@ -1,14 +1,12 @@
 import type { Design } from '../design';
 import { D2X3, D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T } from '../constants';
-import { box, braces, rect } from '../geometry';
-import type { Layout, Point } from '../types';
-import { baseFrame, deck, legBraces, legs, paver, vinyl } from './base';
+import { box, rect } from '../geometry';
+import type { Layout } from '../types';
+import { baseFrame, deck, legBraces, legs, vinyl } from './base';
 import {
   baysBetween,
   center,
   cut,
-  hardware,
-  ITEM,
   startKit,
   wall,
   wallBox,
@@ -18,26 +16,19 @@ import {
 } from './kit';
 import { LID_ROOF_IN, nestBox, nestFrame, type NestBox } from './nestbox';
 import { DOOR, innerWindow, popDoor, ramp, roost, windowMeshFt, windows } from './openings';
-import { apron, panel, underMesh } from './run';
+import { runEndMesh, runGate, runPanels, runPeak, runSides } from './peakedrun';
+import { apron, underMesh } from './run';
 import {
   barnFace,
   peakedHeight,
   peakedOutline,
   peakedTrim,
   popTrim,
-  strapHinges,
   THICK,
   type Body,
   type Span,
 } from './peaked';
-import {
-  RAFTER_V,
-  ridgeHeights,
-  steepEaveMeshFt,
-  steepRoof,
-  steepRoofSize,
-  steepUnder,
-} from './steep';
+import { ridgeHeights, steepEaveMeshFt, steepRoof, steepRoofSize } from './steep';
 import { longWall } from './walls';
 
 /** A raised 4x6 coop. A peaked end faces front, and the roof can carry on over a run behind it. */
@@ -149,7 +140,7 @@ export function layoutFarmhouse(design: Design): Layout {
     rafters,
     // The end walls and the end of the run tie the others.
     tied: rafters.filter((_, i) => i !== 0 && i !== STUDS.length - 1 && i !== rafters.length - 1),
-    ...(run ? { joint: ROOF_JOINT, ridgeJoint: D - D2X4 / 2 } : {}),
+    ...(run ? { joints: [ROOF_JOINT], ridgeJoints: [D - D2X4 / 2] } : {}),
   });
   if (run) roofedRun(kit, run, { front, left, right });
 
@@ -304,36 +295,10 @@ function runRafters(length: number): number[] {
   return Array.from({ length: n + 1 }, (_, i) => first + (i * (last - first)) / n);
 }
 
-const runPanels = (length: number) => Math.ceil(length / 48);
-
 /** As wide as the coop and under the same roof, with a gate at the far end. */
 function roofedRun(kit: Kit, length: number, coop: Record<'front' | 'left' | 'right', Wall>) {
-  const { add } = kit;
   const end = RUN + length;
-  const count = runPanels(length);
-  const width = length / count;
-  for (const [tag, faces, at, x] of [
-    ['L', 'left', 0, D2X4 / 2],
-    ['R', 'right', W, W - D2X4 / 2],
-  ] as const) {
-    const w = wall(faces, at, `run-${faces}`);
-    for (let i = 0; i < count; i++)
-      panel(kit, w, {
-        tag: `RUN-${tag}${i + 1}`,
-        name: 'Run side',
-        u: RUN + i * width,
-        width,
-        height: PLATE - LUMBER_T,
-      });
-    // Ties the panels together and carries the rafters.
-    const plate = wallBox(w, [RUN, end], THICK, [PLATE - LUMBER_T, PLATE]);
-    add(`RUN-PLATE-${tag}`, 'Run top plate', w.assembly, 'PT-2x4', cut(length), plate, 'frame');
-    // Clear of the ones under the coop's back legs.
-    paver(kit, `RUN-${tag}0`, x, RUN + 8, 'run');
-    for (let i = 1; i <= count; i++)
-      paver(kit, `RUN-${tag}${i}`, x, RUN + i * width - (i === count ? 4 : 0), 'run');
-    apron(kit, w, faces.toUpperCase(), [0, end]);
-  }
+  runSides(kit, BODY, { y: [RUN, end], panels: runPanels(length), apronFrom: 0 });
   runEnd(kit, wall('back', end, 'run-back'));
   apron(kit, coop.front, 'FRONT', [0, W]);
   apron(kit, wall('back', end, 'run-back'), 'BACK', [0, W]);
@@ -361,59 +326,14 @@ function runEnd(kit: Kit, w: Wall) {
 
   // The gate fills the space between the uprights.
   const opening = [i0 + LUMBER_T, i1 - LUMBER_T] as const;
-  const [u0, u1] = [opening[0] + GAP, opening[1] - GAP];
-  const [z0, z1] = [LUMBER_T + GAP, head - GAP];
-  const flat = [-LUMBER_T, 0] as const;
-  const piece = (tag: string, name: string, length: number, outline: readonly Point[], note = '') =>
-    add(
-      `GATE-${tag}`,
-      name,
-      'gate',
-      'PT-2x4',
-      cut(length),
-      wallSheet(w, flat, outline),
-      'frame',
-      note ? { note } : {},
-    );
-  const [a0, a1] = [u0 + D2X4, u1 - D2X4];
-  piece('STILE-1', 'Gate stile', z1 - z0, rect(u0, a0, z0, z1));
-  piece('STILE-2', 'Gate stile', z1 - z0, rect(a1, u1, z0, z1));
-  piece('RAIL-1', 'Gate rail', a1 - a0, rect(a0, a1, z0, z0 + D2X4));
-  piece('RAIL-2', 'Gate rail', a1 - a0, rect(a0, a1, z1 - D2X4, z1));
-  const [brace] = braces([a0, a1], [z0 + D2X4, z1 - D2X4], D2X4, false);
-  const note = 'from the bottom hinge up to the latch side';
-  piece('BRACE', 'Gate brace', brace!.length, brace!.outline, note);
-  const mesh = [0, 0.1] as const;
-  const loose = { solid: false };
-  const inGate = wallBox(w, [u0, u1], mesh, [z0, z1]);
-  add('GATE-MESH', 'Gate mesh', 'gate', 'HC', ITEM, inGate, 'mesh', loose);
-
-  const under = steepUnder(W, PLATE);
-  const roof = (x: number) => under(x) + RAFTER_V;
-  const outline: Point[] = [
-    [0, 0],
-    [W, 0],
-    [W, roof(W)],
-    [W / 2, roof(W / 2)],
-    [0, roof(0)],
-  ];
-  const hole = rect(...opening, LUMBER_T, head);
-  const face = wallSheet(w, mesh, outline, [hole]);
-  add('RUN-END-MESH', 'Run end mesh', w.assembly, 'HC', ITEM, face, 'mesh', loose);
-
-  strapHinges(kit, w, 'GATE', 'gate', u0, [z0 + 1.75, z1 - 1.75], 1, 0.1);
-  for (const [i, z] of [z0 + 30, z0 + 42].entries())
-    hardware(kit, w, `GATE-LATCH-${i + 1}`, 'Latch', 'gate', {
-      u: [u1 - 2.5, u1 + 1.75],
-      z: [z - 1, z + 1],
-      v: 0.1,
-    });
+  runGate(kit, w, [opening[0] + GAP, opening[1] - GAP], [LUMBER_T + GAP, head - GAP]);
+  runEndMesh(kit, w, BODY, opening, head);
 }
 
 /** Panels, the peaked end, three sides under the coop, and an apron all the way around. */
 function runMeshFt(length: number): number {
   const under = ((W + 2 * RUN) * UNDER_MESH) / 48;
   const around = 2 * W + 2 * (RUN + length);
-  const end = steepUnder(W, PLATE)(W / 2) + RAFTER_V;
+  const end = runPeak(BODY);
   return (2 * runPanels(length) * (PLATE - LUMBER_T) + end + under + around / 2) / 12;
 }

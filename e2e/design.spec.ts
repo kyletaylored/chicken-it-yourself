@@ -102,7 +102,7 @@ test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Run panel upright');
 });
 
-test('the Garden cottage has its own window size and no run', async ({ page }) => {
+test('the Garden cottage has its own window size and starts without a run', async ({ page }) => {
   await openDesign(page);
   await changesPicture(page, () => page.getByRole('radio', { name: /Garden cottage/ }).check());
   await expect(page).toHaveURL(/m=garden.*s=gable.*w=slider-12x18-5.*run=none/);
@@ -110,6 +110,17 @@ test('the Garden cottage has its own window size and no run', async ({ page }) =
   await expect(page.getByText("Bigger windows don't fit beside the door.")).toBeVisible();
   await expect(page.getByRole('radio', { name: 'No run' })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'Slanted' })).toBeDisabled();
+});
+
+test('the Garden cottage takes a run under its own roof', async ({ page }) => {
+  await openDesign(page, '?m=garden');
+  const lengths = page.getByRole('group', { name: 'Run length' }).getByRole('radio');
+  await expect(lengths).toHaveCount(0);
+  await changesPicture(page, () => page.getByRole('radio', { name: /^Attached/ }).check());
+  await expect(page).toHaveURL(/m=garden.*run=attached-144/);
+  await expect(lengths).toHaveCount(3);
+  await expect(page.locator('.total')).toHaveText('About $3,610');
+  await expect(page.getByText('A full flock of 12 needs the 16 ft one.')).toBeVisible();
 });
 
 test('the Farmhouse takes a run under its own roof', async ({ page }) => {

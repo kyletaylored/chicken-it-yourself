@@ -13,6 +13,7 @@ const full = [
   cottage({ roof: 'shingle' }),
   coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
   coop('garden'),
+  coop('garden', { run: { kind: 'attached', length: 192 } }),
   coop('bantam'),
   coop('breezeway', { nestBanks: 2 }),
   coop('homestead', { nestBanks: 4, run: { kind: 'attached', length: 144 } }),
@@ -78,12 +79,13 @@ describe('views', () => {
     for (const d of [
       coop('homestead', { run: { kind: 'attached', length: 96 } }),
       coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
+      coop('garden', { run: { kind: 'attached', length: 144 } }),
       coop('bantam'),
     ]) {
       const hidden = layout(d).parts.filter((p) => !isVisible(p, new Set(), 'inside'));
       const names = new Set(hidden.map((p) => p.name));
       expect(names).toContain('Gate stile');
-      expect(names).toContain('Front stud');
+      expect([...names].some((n) => /^(Front|Door) stud$/.test(n))).toBe(true);
       expect(names).not.toContain('Side siding');
     }
   });

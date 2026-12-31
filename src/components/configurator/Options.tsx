@@ -188,11 +188,7 @@ export default function Options({ design, prices, onChange }: Props) {
             name: `${length / 12} ft`,
             change: { run: { kind: run.kind, length } },
           }))}
-          help={
-            model.addOnRun!.roofed
-              ? "The run is 4 ft wide, under the coop's own roof. Hens can use the space below the coop too."
-              : 'Every run is 8 ft wide and 6 ft tall, with a wire mesh top.'
-          }
+          help={model.addOnRun!.help}
         />
       )}
       <Group

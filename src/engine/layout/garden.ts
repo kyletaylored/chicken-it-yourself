@@ -1,5 +1,5 @@
 import type { Design } from '../design';
-import { D2X3, D2X4, D2X6, DECK_PLY_T, LUMBER_T, SIDING_T } from '../constants';
+import { D2X3, D2X4, D2X6, DECK_PLY_T, LUMBER_T, OUT, SIDING_T, SPACING } from '../constants';
 import { box, rect } from '../geometry';
 import type { Layout } from '../types';
 import { deck, paver, vinyl } from './base';
@@ -29,7 +29,16 @@ import {
   type Body,
   type Span,
 } from './peaked';
-import { ridgeHeights, steepEaveMeshFt, steepRoof, steepRoofSize, steepUnder } from './steep';
+import { runEndMesh, runGate, runPanels, runPeak, runSides } from './peakedrun';
+import { apron, underMesh } from './run';
+import {
+  ridgeHeights,
+  steepEaveMeshFt,
+  steepRoof,
+  steepRoofSize,
+  steepUnder,
+  type SteepRoof,
+} from './steep';
 import { longSiding, longWall } from './walls';
 
 /**
@@ -63,8 +72,59 @@ const RAMP = 30;
 const ROOSTS = [62.75, 78.75] as const;
 const ROOF = { length: 60, frontOverhang: 12 } as const;
 
+/** The run starts at the outside of the coop's corner trim, and its length counts from the wall. */
+const RUN = D + OUT;
+/** Middle of the coop's back wall, where the ridge is joined over a post. */
+const BACK_POST = D - D2X4 / 2;
+/**
+ * Joints in the roof plywood by length of run, over rafters, staggered, and chosen to need the
+ * fewest sheets. Rafters are 24 in apart all the way back.
+ */
+const SHEETS: Record<number, NonNullable<SteepRoof['rows']>> = {
+  0: { L: [[72], [24]], R: [[48], [72]] },
+  96: {
+    L: [
+      [24, 72, 167.25],
+      [48, 119.25],
+    ],
+    R: [
+      [48, 119.25],
+      [24, 95.25, 167.25],
+    ],
+  },
+  144: {
+    L: [
+      [48, 95.25, 191.25],
+      [24, 119.25, 215.25],
+    ],
+    R: [
+      [72, 119.25, 215.25],
+      [48, 95.25, 167.25],
+    ],
+  },
+  192: {
+    L: [
+      [72, 119.25, 167.25, 239.25],
+      [48, 143.25, 191.25, 263.25],
+    ],
+    R: [
+      [24, 95.25, 191.25, 263.25],
+      [72, 143.25, 215.25],
+    ],
+  },
+};
+/** The fascia comes in 8 ft lengths, joined on rafters. */
+const FASCIA: Record<number, readonly number[]> = {
+  0: [48],
+  96: [72, 167.25],
+  144: [72, 167.25],
+  192: [72, 167.25, 239.25],
+};
+const GATE = { width: 36, height: 73, gap: 0.25 };
+
 export function layoutGarden(design: Design): Layout {
   const kit = startKit('GAR');
+  const run = design.run.kind === 'none' ? 0 : design.run.length;
   const sheet = (tag: string) => (u: number) => `${tag}-SIDING-${u < 48 ? 1 : 2}`;
   const front = wall('front', 0, 'wall-front', (u) =>
     u < SEAMS.front[0]
@@ -114,10 +174,12 @@ export function layoutGarden(design: Design): Layout {
   frontWall(kit, front);
   backWall(kit, back);
   windows(kit, windowSlots({ front, left, right }), design.windows, FLOOR);
-  const popBay = BAYS[3]!;
-  popDoor(kit, left, popBay, FLOOR);
-  popTrim(kit, left, center(popBay), FLOOR);
-  ramp(kit, left, popBay, FLOOR, RAMP);
+  // The chicken door opens into the run if there is one.
+  const popWall = run ? back : left;
+  const popBay = run ? BACK_BAYS[1]! : BAYS[3]!;
+  popDoor(kit, popWall, popBay, FLOOR);
+  popTrim(kit, popWall, center(popBay), FLOOR);
+  ramp(kit, popWall, popBay, FLOOR, RAMP);
   door(kit, front);
 
   for (const [w, tag] of [
@@ -134,38 +196,46 @@ export function layoutGarden(design: Design): Layout {
     const bar = box(D2X4, W - D2X4, y, y + D2X4, FLOOR + 30, FLOOR + 31.5);
     roost(kit, `ROOST-${i + 1}`, bar, roostLength);
   }
+  const rafters = [
+    ...STUDS,
+    ...Array.from({ length: run / SPACING }, (_, i) => STUDS[4] + (i + 1) * SPACING),
+  ];
+  const posts = run ? [BACK_POST, ...runPosts(run)] : [];
   steepRoof(kit, {
     roof: design.roof,
     W,
-    D,
+    D: D + run,
     plate: PLATE,
-    rafters: STUDS,
+    rafters,
     // Ties would be at head height. The ridge is a beam on a post at each end instead.
     tied: [],
     ridge: 'SPF-2x6',
-    // Staggered, and chosen so that four sheets are enough.
-    rows: { L: [72, 24], R: [48, 72] },
-    // The fascia comes in 8 ft lengths, joined on a rafter.
-    joint: 48,
+    ridgeJoints: posts,
+    rows: SHEETS[run]!,
+    joints: FASCIA[run]!,
     ...ROOF,
   });
+  if (run) roofedRun(kit, run);
 
   const coopSqFt = (W * D) / 144;
+  const runSqFt = (W * run) / 144;
   return {
     design,
     parts: kit.parts,
     facts: {
       model: design.model,
       coopFloorSqFt: coopSqFt,
-      footprintSqFt: coopSqFt,
-      runSqFt: 0,
-      ...steepRoofSize(D, ROOF.length, ROOF.frontOverhang),
+      footprintSqFt: coopSqFt + runSqFt,
+      runSqFt,
+      ...steepRoofSize(D + run, ROOF.length, ROOF.frontOverhang),
       lidRoofIn: LID_ROOF_IN,
       sidingSqFt: 175,
       roostInches: 2 * roostLength,
       nestBoxes: NESTS.count,
-      anchors: 4,
-      hardwareClothFt: steepEaveMeshFt(D) + windowMeshFt(design.windows) + 1,
+      anchors: 4 + 2 * Math.ceil(run / 96),
+      hardwareClothFt:
+        steepEaveMeshFt(D + run) + windowMeshFt(design.windows) + 1 + (run ? runMeshFt(run) : 0),
+      ...(run ? { runInside: [D2X4, W - D2X4, RUN, D + run - D2X4] as const } : {}),
     },
   };
 }
@@ -202,7 +272,15 @@ function windowSlots(walls: Record<'front' | 'left' | 'right', Wall>): WindowSlo
 const KINGS = [OPENING[0] - 2 * LUMBER_T, OPENING[1] + LUMBER_T] as const;
 
 /** A stud that reaches the end rafter, cut to its slope. */
-function peakedStud({ add }: Kit, w: Wall, tag: string, name: string, u: number, from: number) {
+function peakedStud(
+  { add }: Kit,
+  w: Wall,
+  tag: string,
+  name: string,
+  u: number,
+  from: number,
+  material: 'SPF-2x4' | 'PT-2x4' = 'SPF-2x4',
+) {
   const under = steepUnder(W, PLATE);
   const [a, b] = [under(u), under(u + LUMBER_T)];
   const shape = wallSheet(w, THICK, [
@@ -212,7 +290,7 @@ function peakedStud({ add }: Kit, w: Wall, tag: string, name: string, u: number,
     [u, a],
   ]);
   const extra = { note: '37° top' };
-  add(tag, name, w.assembly, 'SPF-2x4', cut(Math.max(a, b) - from), shape, 'frame', extra);
+  add(tag, name, w.assembly, material, cut(Math.max(a, b) - from), shape, 'frame', extra);
 }
 
 /** The door's header sits higher than the side walls, so the top plate stops at the studs beside it. */
@@ -240,18 +318,29 @@ function frontWall(kit: Kit, w: Wall) {
   ridgePost(kit, w, 'FRONT-POST', head + D2X4);
 }
 
+/** Studs under the joints in the back's siding. */
+const BACK_SEAMS = SEAMS.back.map((u) => u - LUMBER_T / 2);
+const BACK_STUDS = [
+  INNER[0],
+  BACK_SEAMS[0]!,
+  (W - LUMBER_T) / 2,
+  BACK_SEAMS[1]!,
+  INNER[1] - LUMBER_T,
+];
+const BACK_BAYS = baysBetween(BACK_STUDS);
+
 function backWall(kit: Kit, w: Wall) {
   const wood = framer(kit, w);
   const base = FLOOR + LUMBER_T;
   const top: Span = [PLATE - LUMBER_T, PLATE];
   wood('BACK-PLATE-BOTTOM', 'Back plate', INNER, [FLOOR, base]);
   wood('BACK-PLATE-TOP', 'Back plate', INNER, top);
-  const seams = SEAMS.back.map((u) => u - LUMBER_T / 2);
-  const studs = [INNER[0], seams[0]!, (W - LUMBER_T) / 2, seams[1]!, INNER[1] - LUMBER_T];
-  studs.forEach((u, i) =>
+  BACK_STUDS.forEach((u, i) =>
     wood(`BACK-STUD-${i + 1}`, 'End stud', [u, u + LUMBER_T], [base, top[0]]),
   );
-  seams.forEach((u, i) => peakedStud(kit, w, `BACK-GABLE-STUD-${i + 1}`, 'Gable stud', u, PLATE));
+  BACK_SEAMS.forEach((u, i) =>
+    peakedStud(kit, w, `BACK-GABLE-STUD-${i + 1}`, 'Gable stud', u, PLATE),
+  );
   ridgePost(kit, w, 'BACK-POST', PLATE);
 }
 
@@ -321,3 +410,70 @@ function door(kit: Kit, w: Wall) {
     latches: [z0 + 24, z0 + 42],
   });
 }
+
+/** Posts under the ridge between the coop and the end of the run, so no span is over 8 ft or so. */
+const runPosts = (length: number) => (length > 96 ? [(BACK_POST + D + length) / 2] : []);
+
+/** As wide as the coop and under the same roof, with a gate at the far end. */
+function roofedRun(kit: Kit, length: number) {
+  const end = D + length;
+  runSides(kit, BODY, { y: [RUN, end], panels: runPanels(length), apronFrom: RUN });
+  const far = wall('back', end, 'run-back');
+  runEnd(kit, far);
+  apron(kit, far, 'BACK', [0, W]);
+  // Keeps the flock, and anything that digs, out of the space between the skids.
+  underMesh(kit, wall('back', D, 'base'), 'UNDER-MESH-B', [0, W], [0, BOTTOM + 1.5]);
+
+  const x = (W - D2X4) / 2;
+  const top = ridgeHeights(W, PLATE, D2X6)[0];
+  runPosts(length).forEach((y, i) => {
+    const shape = box(x, x + D2X4, y - D2X4 / 2, y + D2X4 / 2, 0, top);
+    kit.add(`RUN-POST-${i + 1}`, 'Run ridge post', 'run', 'PT-4x4', cut(top), shape, 'frame');
+    paver(kit, `RUN-POST-${i + 1}`, W / 2, y, 'run');
+  });
+}
+
+/** Framed like the coop's front, with a gate as tall as its door. */
+function runEnd(kit: Kit, w: Wall) {
+  const board = framer(kit, w);
+  const wood = (tag: string, name: string, u: Span, z: Span, v: Span = THICK) =>
+    board(`RUN-END-${tag}`, name, u, z, v, 'PT-2x4');
+  const { width, height, gap } = GATE;
+  const base = LUMBER_T;
+  const head = base + height + 2 * gap;
+  const opening: Span = [W / 2 - width / 2 - gap, W / 2 + width / 2 + gap];
+  const [o0, o1] = opening;
+  const [i0, i1] = INNER;
+  const top: Span = [PLATE - LUMBER_T, PLATE];
+  wood('BOTTOM', 'Run end rail', INNER, [0, base]);
+  const middle = (PLATE - LUMBER_T) / 2;
+  const sides = [
+    { corner: i0, jack: o0 - LUMBER_T, king: o0 - 2 * LUMBER_T },
+    { corner: i1 - LUMBER_T, jack: o1, king: o1 + LUMBER_T },
+  ];
+  sides.forEach(({ corner, jack, king }, i) => {
+    const n = i + 1;
+    wood(`UPRIGHT-${n}`, 'Run end upright', [corner, corner + LUMBER_T], [base, top[0]]);
+    peakedStud(kit, w, `RUN-END-KING-${n}`, 'Gate stud', king, base, 'PT-2x4');
+    wood(`JACK-${n}`, 'Gate jack', [jack, jack + LUMBER_T], [base, head]);
+    wood(`PLATE-${n}`, 'Run end top rail', i ? [king + LUMBER_T, i1] : [i0, king], top);
+    const inside: Span = i ? [king + LUMBER_T, corner] : [corner + LUMBER_T, king];
+    wood(`MID-${n}`, 'Run end mid rail', inside, [middle, middle + LUMBER_T]);
+  });
+  const over: Span = [o0 - LUMBER_T, o1 + LUMBER_T];
+  for (const [i, v] of [-LUMBER_T, -D2X4].entries())
+    wood(`HEADER-${i + 1}`, 'Gate header', over, [head, head + D2X4], [v, v + LUMBER_T]);
+  const ridge = ridgeHeights(W, PLATE, D2X6)[0];
+  wood('POST', 'Run end post', [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2], [head + D2X4, ridge]);
+  runGate(kit, w, [o0 + gap, o1 - gap], [base + gap, head - gap]);
+  runEndMesh(kit, w, BODY, opening, head);
+}
+
+/** Panels, two strips up to the peak at the end, the gate, the apron, and a strip under the coop. */
+const runMeshFt = (length: number) =>
+  (2 * runPanels(length) * (PLATE - LUMBER_T) +
+    2 * runPeak(BODY) +
+    GATE.height +
+    (2 * length + W) / 2) /
+    12 +
+  1;

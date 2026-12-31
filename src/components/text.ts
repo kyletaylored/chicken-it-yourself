@@ -69,12 +69,11 @@ const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);
 export const describeRoof = ({ roof, roofShape }: Design) =>
   `${SHAPE_NAMES[roofShape]}, ${lowerFirst(ROOF_NAMES[roof])}`;
 
+const feetText = (feet: number) =>
+  Number.isInteger(feet) ? `${feet} ft` : feetAndInches(feet * 12);
 const shortFirst = (model: Design['model']) => [...MODELS[model].size].sort((a, b) => a - b);
 /** Footprint, short side first: 4 ft by 6 ft. */
-export const footprint = (model: Design['model']) =>
-  shortFirst(model)
-    .map((feet) => (Number.isInteger(feet) ? `${feet} ft` : feetAndInches(feet * 12)))
-    .join(' by ');
+export const footprint = (model: Design['model']) => shortFirst(model).map(feetText).join(' by ');
 
 /** 4x6 ft, where both sides are whole feet. */
 export const shortSize = (model: Design['model']) => {
@@ -92,7 +91,7 @@ export function describeRun({ model, run }: Design): string {
   if (builtInRun) return 'Built in';
   if (!addOnRun) return 'None';
   if (run.kind === 'none') return 'None';
-  if (addOnRun.roofed) return `${size[1]} ft by ${run.length / 12} ft, under the same roof`;
+  if (addOnRun.roofed) return `${feetText(size[1])} by ${run.length / 12} ft, under the same roof`;
   const place = run.kind === 'attached' ? 'attached to the coop' : 'standing on its own';
   return `8 ft by ${run.length / 12} ft, ${place}`;
 }

@@ -15,6 +15,10 @@ const CONFIGURATIONS: [string, Design][] = [
     `Farmhouse + matching 4x${length / 12} run`,
     coop('farmhouse', { run: { kind: 'attached', length } }),
   ]),
+  ...([96, 144, 192] as const).map((length): [string, Design] => [
+    `Garden cottage + matching ${length / 12} ft run`,
+    coop('garden', { run: { kind: 'attached', length } }),
+  ]),
   ['Cottage, gable roof', coop('cottage', { roofShape: 'gable' })],
   ['Homestead, gable roof', coop('homestead', { roofShape: 'gable' })],
   ['Cottage + attached 8x8 run', coop('cottage', { run: { kind: 'attached', length: 96 } })],
@@ -82,6 +86,11 @@ describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (na
 it('Farmhouse with a run matches section 15', () => {
   const run = { kind: 'attached', length: 96 } as const;
   matchesCutList('Farmhouse + matching 4x8 run', coop('farmhouse', { run }));
+});
+
+it('Garden cottage with a run matches section 19', () => {
+  const run = { kind: 'attached', length: 144 } as const;
+  matchesCutList('Garden cottage + matching 12 ft run', coop('garden', { run }));
 });
 
 it('the attached 8x8 run adds the cuts in section 8', () => {

@@ -23,6 +23,8 @@ export interface ModelInfo {
     lengths: readonly RunLength[];
     /** Length to start with. */
     suggested: RunLength;
+    /** Shown under the lengths. */
+    help: string;
     /** The coop's own roof carries on over the run. */
     roofed?: true;
   };
@@ -46,6 +48,7 @@ const meshTopRun = (suggested: RunLength) => ({
   kinds: ['attached', 'detached'] as const,
   lengths: [96, 144, 192] as const,
   suggested,
+  help: 'Every run is 8 ft wide and 6 ft tall, with a wire mesh top.',
 });
 
 const windows = (count: number) => ({ type: 'slider', size: '18x23', count }) as const;
@@ -63,7 +66,13 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     windowSizes: EITHER,
     maxNestBanks: 1,
     nestsPerBank: 3,
-    addOnRun: { kinds: ['attached'], lengths: [48, 72, 96], suggested: 96, roofed: true },
+    addOnRun: {
+      kinds: ['attached'],
+      lengths: [48, 72, 96],
+      suggested: 96,
+      help: "The run is 4 ft wide, under the coop's own roof. Hens can use the space below the coop too.",
+      roofed: true,
+    },
     roofShapes: ['gable'],
     defaults: {
       ...base,
@@ -78,13 +87,20 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     id: 'garden',
     name: 'Garden cottage',
     summary:
-      'A walk-in coop with a steep roof, a barn door you can stand up in, and nest boxes you open from outside.',
+      'A walk-in coop with a steep roof, a barn door you can stand up in, and nest boxes you open from outside, with or without a matching run.',
     size: [8, 80 / 12],
     maxWindows: 5,
     // The larger ones don't fit beside the door.
     windowSizes: ['12x18'],
     maxNestBanks: 1,
     nestsPerBank: 3,
+    addOnRun: {
+      kinds: ['attached'],
+      lengths: [96, 144, 192],
+      suggested: 144,
+      help: 'The run is as wide as the coop, under the same roof. A full flock of 12 needs the 16 ft one.',
+      roofed: true,
+    },
     roofShapes: ['gable'],
     defaults: {
       ...base,

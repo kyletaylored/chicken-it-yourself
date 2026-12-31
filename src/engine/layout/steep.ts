@@ -33,9 +33,9 @@ export interface SteepRoof {
   /** Rafter pairs between the end walls, which need a tie. */
   tied: readonly number[];
   /** Where sheets and fascia boards meet, if one length is not enough. */
-  joint?: number | undefined;
-  /** Where two lengths of ridge board meet, over a post. */
-  ridgeJoint?: number | undefined;
+  joints?: readonly number[];
+  /** Where lengths of ridge board meet, over a post. */
+  ridgeJoints?: readonly number[];
   /** Roofing down each slope: 40 or 60 in, so it divides a 10 ft panel. */
   length?: number;
   /** How far the roof reaches past the front. The back is always 6 in. */
@@ -43,7 +43,7 @@ export interface SteepRoof {
   /** A ridge that carries the roof without ties is a 2x6. */
   ridge?: 'SPF-2x4' | 'SPF-2x6';
   /** Joints in the two rows of plywood each longer slope needs, the full-width row first. */
-  rows?: Record<'L' | 'R', readonly [number, number]>;
+  rows?: Record<'L' | 'R', readonly [readonly number[], readonly number[]]>;
 }
 
 /** Both slopes together, and the finished length along the ridge. */
@@ -68,7 +68,7 @@ export function ridgeHeights(W: number, plate: number, depth = D2X4): readonly [
 
 export function steepRoof(kit: Kit, spec: SteepRoof) {
   const { add } = kit;
-  const { roof, W, D, plate, rafters, tied, joint, ridgeJoint, rows } = spec;
+  const { roof, W, D, plate, rafters, tied, joints = [], ridgeJoints = [], rows } = spec;
   const { length: slope = LENGTH, frontOverhang = OVERHANG, ridge: ridgeWood = 'SPF-2x4' } = spec;
   const { rise, cos, sin } = STEEP;
   const [front, back] = [-frontOverhang, D + OVERHANG];
@@ -76,15 +76,12 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
   const half = LUMBER_T / 2;
   const middle = W / 2;
   const peak = plate + rise * (middle - SEAT);
-  const spans = (from: number, to: number, at = joint) =>
-    at === undefined ? [[from, to] as const] : [[from, at] as const, [at, to] as const];
+  const spans = (from: number, to: number, at = joints) =>
+    [from, ...at].map((y, i) => [y, at[i] ?? to] as const);
 
   const [r0, r1] = ridgeHeights(W, plate, ridgeWood === 'SPF-2x6' ? D2X6 : D2X4);
   const ends = [front + TRIM_T, back - TRIM_T] as const;
-  const ridge =
-    ridgeJoint === undefined
-      ? [ends]
-      : [[ends[0], ridgeJoint] as const, [ridgeJoint, ends[1]] as const];
+  const ridge = spans(...ends, ridgeJoints);
   ridge.forEach(([y0, y1], i) =>
     add(
       ridge.length > 1 ? `RIDGE-${i + 1}` : 'RIDGE',
@@ -169,7 +166,7 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
           [s1 - GRID, s1, rows[tag][0]],
           [s0, s1 - GRID, rows[tag][1]],
         ] as const)
-      : ([[s0, s1, joint]] as const);
+      : ([[s0, s1, joints]] as const);
     for (const [from, to, at] of strips)
       for (const [y0, y1] of spans(front, back, at))
         add(
