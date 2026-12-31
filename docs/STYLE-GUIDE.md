@@ -74,7 +74,8 @@ The rules that keep the designer from getting confusing:
 
 ## Words
 
-- Plain and short, as you'd say it to a neighbor. "Too small for 9 hens", not "Capacity exceeded".
+- **Short and sweet.** A headline is about five words, and the line under it is one short sentence or two very short ones. If a sentence can go, cut it. Warnings and measurements keep the words they need.
+- Plain, as you'd say it to a neighbor. "Too small for 9 hens", not "Capacity exceeded".
 - Estimates always say "About". Never promise a price or a build date.
 - Keep the "Please don't build from this yet" line on the designer and every plan until someone qualified has checked the framing.
 - Say so when something isn't ready. Never fake reviews, build counts or photos.

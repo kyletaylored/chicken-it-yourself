@@ -54,8 +54,8 @@ export default function Configurator() {
               {missing.length > 0 && !told && (
                 <div className="kept banner">
                   <span>
-                    <strong>We kept your other choices.</strong> The {name} can't have{' '}
-                    {orList(missing)}. Pick a coop that can, and you'll get that back.
+                    The {name} can't have {orList(missing)}.{' '}
+                    <strong>We'll remember for other coops.</strong>
                   </span>
                   <button type="button" onClick={() => setTold(true)}>
                     OK

@@ -65,8 +65,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   farmhouse: {
     id: 'farmhouse',
     name: 'Farmhouse',
-    summary:
-      'A raised 4x6 coop with a steep roof and a barn door, with or without a matching run behind it.',
+    summary: 'A raised coop with a steep roof and a barn door.',
     size: [6, 4],
     maxWindows: 2,
     windowSizes: EITHER,
@@ -93,8 +92,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   garden: {
     id: 'garden',
     name: 'Garden cottage',
-    summary:
-      'A walk-in coop with a steep roof, a barn door you can stand up in, and nest boxes you open from outside, with or without a matching run.',
+    summary: 'A walk-in coop with a tall barn door.',
     size: [8, 80 / 12],
     maxWindows: 5,
     // The larger ones don't fit beside the door.
@@ -122,8 +120,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   modern: {
     id: 'modern',
     name: 'Modern',
-    summary:
-      'A walk-in coop with one roof slope, a tall wood door, and a long window high over the nest boxes.',
+    summary: 'A walk-in coop with clean lines and a high, long window.',
     size: [8, 6],
     maxWindows: 2,
     windowSizes: EITHER,
@@ -143,8 +140,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   aframe: {
     id: 'aframe',
     name: 'A-frame',
-    summary:
-      'A small raised coop that is all roof, with a porch, nest boxes on the back, and a section of roof that lifts up for cleaning.',
+    summary: 'A little coop with a porch and a roof that opens for cleaning.',
     size: [5, 6],
     maxWindows: 0,
     windowSizes: EITHER,
@@ -165,7 +161,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   bantam: {
     id: 'bantam',
     name: 'Bantam',
-    summary: 'A raised 4x4 coop with a run below and beside it, all under one roof.',
+    summary: 'A small raised coop with a run built in.',
     size: [4, 8],
     maxWindows: 2,
     windowSizes: EITHER,
@@ -179,7 +175,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   cottage: {
     id: 'cottage',
     name: 'Cottage',
-    summary: 'A raised 4x8 coop you tend from outside, with or without a run.',
+    summary: 'A raised coop you tend from outside.',
     size: [4, 8],
     maxWindows: 4,
     windowSizes: EITHER,
@@ -193,7 +189,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   breezeway: {
     id: 'breezeway',
     name: 'Breezeway',
-    summary: 'A 4x8 coop inside a covered 8x12 run you can walk into.',
+    summary: 'A coop inside a covered, walk-in run.',
     size: [8, 12],
     maxWindows: 4,
     windowSizes: EITHER,
@@ -207,7 +203,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   homestead: {
     id: 'homestead',
     name: 'Homestead',
-    summary: 'An 8x8 walk-in coop for a bigger flock, with or without a run.',
+    summary: 'A big walk-in coop for a bigger flock.',
     size: [8, 8],
     maxWindows: 6,
     windowSizes: EITHER,

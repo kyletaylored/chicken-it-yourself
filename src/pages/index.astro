@@ -40,11 +40,8 @@ const total = roughly(estimate(plan.subtotal));
         fetchpriority="high"
       />
       <div class="wrap">
-        <h1>Design your chicken coop. Then build it, or have us build it.</h1>
-        <p class="lead">
-          Pick a coop, change it in 3D, and get a free shopping list and cut list for exactly what
-          you designed.
-        </p>
+        <h1>Your coop, your way.</h1>
+        <p class="lead">Design it in 3D. Build it yourself, or have us build it.</p>
         <p class="buttons">
           <a class="button primary large" href={links.design}>
             Design your coop
@@ -57,10 +54,8 @@ const total = roughly(estimate(plan.subtotal));
     </section>
 
     <section id="coops" class="wrap band" aria-labelledby="coops-title">
-      <h2 id="coops-title">Start from a coop you like</h2>
-      <p class="lead intro">
-        Change the size of the run, the roof, the windows and the colors. The price follows along.
-      </p>
+      <h2 id="coops-title">Pick a coop</h2>
+      <p class="lead intro">Then make it yours.</p>
       <ul class="cards featured">
         {featured.map((model) => (
           <CoopCard {model} link={designLink(model.id)} />
@@ -76,15 +71,12 @@ const total = roughly(estimate(plan.subtotal));
 
     <section id="how" class="how band" aria-labelledby="how-title">
       <div class="wrap">
-        <h2 id="how-title">Every board is accounted for</h2>
-        <p class="lead intro">
-          The 3D coop is made of the same parts as the plan. Change a window, and the cuts and the
-          shopping list change with it.
-        </p>
+        <h2 id="how-title">Every board, planned</h2>
+        <p class="lead intro">Change the design and the whole plan updates.</p>
         <div class="steps">
           <article>
-            <h3>See how it goes together</h3>
-            <p>Turn it, look inside, or pull it apart. Pick any part to see what it is.</p>
+            <h3>See it</h3>
+            <p>Turn it, look inside, pull it apart.</p>
             <img
               src={picture('apart')}
               width="1000"
@@ -94,10 +86,8 @@ const total = roughly(estimate(plan.subtotal));
             />
           </article>
           <article>
-            <h3>Know what to cut</h3>
-            <p>
-              Every piece has a label, a length and a place on a board, so little goes to waste.
-            </p>
+            <h3>Cut it</h3>
+            <p>Every piece, labeled and measured.</p>
             <table>
               <caption class="hidden-text">Some of the Farmhouse's cuts</caption>
               <tbody>
@@ -116,10 +106,8 @@ const total = roughly(estimate(plan.subtotal));
             </table>
           </article>
           <article>
-            <h3>Shop once</h3>
-            <p>
-              The list is sorted by store aisle. Type in your own prices to sharpen the estimate.
-            </p>
+            <h3>Shop for it</h3>
+            <p>One list, sorted by aisle.</p>
             <table>
               <caption class="hidden-text">Some of the Farmhouse's shopping list</caption>
               <tbody>
@@ -143,15 +131,11 @@ const total = roughly(estimate(plan.subtotal));
     <section id="build" class="wrap band" aria-labelledby="build-title">
       <div class="build">
         <div>
-          <h2 id="build-title">Rather have us build it?</h2>
+          <h2 id="build-title">We'll build it for you</h2>
           <p class="lead">
-            We'll build the coop you design in your yard, within {site.serviceArea.radiusMiles}{' '}
-            miles of {site.serviceArea.place}.
+            In your yard, within {site.serviceArea.radiusMiles} miles of {site.serviceArea.place}.
           </p>
-          <p>
-            Quote requests aren't open yet. Design your coop now and save its link, so it's ready to
-            send.
-          </p>
+          <p>Quotes open soon. Design yours now and save the link.</p>
           <p>
             <a class="button primary large" href={designLink('modern')}>
               Design the Modern
