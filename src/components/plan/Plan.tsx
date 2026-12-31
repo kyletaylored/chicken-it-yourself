@@ -22,6 +22,7 @@ import { pageFor, useDesign } from '../useDesign';
 import { usePrices } from '../usePrices';
 import { CutList, cutSummary, CuttingDiagrams } from './CutList';
 import ShoppingList from './ShoppingList';
+import { rainSteps } from './rain';
 import { SAFETY, toolsFor } from './tools';
 import '../controls.css';
 import './plan.css';
@@ -127,6 +128,18 @@ export default function Plan({ children }: { children?: ReactNode }) {
       <ShoppingList plan={plan} settings={settings} saved={saved} onChange={update} />
       <CutList {...plan} />
       <CuttingDiagrams {...plan} />
+
+      <section aria-labelledby="rain">
+        <h2 id="rain">Keeping rain out</h2>
+        <ol>
+          {rainSteps(plan.layout).map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p>
+          If the instructions that come with your roofing or trim say something else, follow those.
+        </p>
+      </section>
 
       <section aria-labelledby="tools" className="tools">
         <h2 id="tools">Tools and safety gear</h2>

@@ -16,6 +16,7 @@ import {
   center,
   cut,
   ITEM,
+  lidSeal,
   wallBox,
   wallRun,
   wallSheet,
@@ -510,6 +511,7 @@ function nestBoxes(kit: Kit, w: Wall, tag: string, middle: number, z: number) {
     wallBox(w, [u0, u1], [SIDING_T, OUT], [hinge, hinge + D2X4]),
     'siding',
   );
+  lidSeal(kit, w, `${tag}-LID-SEAL`, assembly, [u0, u1], { z: hinge + 0.05, drop: 2 / NEST.depth });
 }
 
 /** Middle of the 24 in grid space a bay is in. */

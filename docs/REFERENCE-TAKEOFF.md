@@ -7,6 +7,7 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 - **Revised in M4** after modeling the runs and the other three coops. [What changed and why](#9-what-m4-corrected) is at the end.
 - **Extended after M4** with the gable roof for Cottage and Homestead, the trim around Cottage's doors and stained nest boxes. [How the gable works](#12-gable-roof-door-trim-and-nest-boxes) is at the end.
 - **Reframed before M5** after comparing the design with a coop someone built. [What changed and why](#13-framing-review) is at the end. Where it differs from an earlier note, it wins.
+- **Roof edges revised** so the roofing hangs past the boards, with metal trim, and the PVC roof was dropped. [How rain is kept out](#17-how-rain-is-kept-out) is at the end. Where it differs from an earlier note, it wins.
 - Lengths are finished cut lengths, long point to long point, rounded down to 1/16". "Qty" is per coop.
 - **Farmhouse added** after M4, the first of a new set of designs. [How it works](#16-how-the-farmhouse-works) is at the end.
 - Default configuration: slanted metal roof (gable on Farmhouse), vinyl floor, 18x23 sliding windows (2 on Farmhouse, Cottage and Homestead, 1 on Bantam and Breezeway), no add-on run.
@@ -16,36 +17,36 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 
 ## 1. Totals by configuration
 
-| Configuration | Metal | Shingle | PVC | Metal, bare floor | Lumber, trim and siding pieces | HC feet |
-|---|---:|---:|---:|---:|---:|---:|
-| Farmhouse | 1342.30 | 1343.21 | 1228.90 | 1279.30 | 144 | 3.5 |
-| Farmhouse + matching 4x4 run | 1794.10 | 1738.98 | 1629.10 | 1731.10 | 181 | 43.8 |
-| Farmhouse + matching 4x6 run | 1985.30 | 1930.18 | 1795.70 | 1922.30 | 194 | 58.3 |
-| Farmhouse + matching 4x8 run | 2034.85 | 1992.70 | 1836.05 | 1971.85 | 197 | 60.8 |
-| Bantam | 1139.56 | 1133.50 | 1017.96 | 1091.56 | 115 | 44.1 |
-| Cottage | 1189.04 | 1182.98 | 1071.84 | 1111.04 | 126 | 4.0 |
-| Cottage + attached 8x8 run | 1626.74 | 1620.68 | 1509.54 | 1548.74 | 170 | 78.8 |
-| Cottage + detached 8x8 run | 1644.44 | 1638.38 | 1527.24 | 1566.44 | 175 | 84.0 |
-| Cottage, gable roof | 1291.77 | 1247.71 | 1181.32 | 1213.77 | 142 | 4.0 |
-| Breezeway | 1787.15 | 1981.10 | 1724.15 | 1709.15 | 158 | 78.3 |
-| Homestead | 1876.99 | 1881.87 | 1697.79 | 1738.99 | 123 | 4.7 |
-| Homestead, gable roof | 1919.49 | 1886.37 | 1753.34 | 1781.49 | 135 | 4.7 |
-| Homestead + attached 8x16 run | 2506.79 | 2511.67 | 2327.59 | 2368.79 | 184 | 117.7 |
+| Configuration | Metal | Shingle | Metal, bare floor | Lumber, trim and siding pieces | HC feet |
+|---|---:|---:|---:|---:|---:|
+| Farmhouse | 1393.30 | 1389.21 | 1330.30 | 144 | 3.5 |
+| Farmhouse + matching 4x4 run | 1858.70 | 1786.58 | 1795.70 | 181 | 43.8 |
+| Farmhouse + matching 4x6 run | 2059.90 | 1980.78 | 1996.90 | 194 | 58.3 |
+| Farmhouse + matching 4x8 run | 2109.45 | 2034.30 | 2046.45 | 197 | 60.8 |
+| Bantam | 1209.56 | 1198.50 | 1161.56 | 115 | 44.1 |
+| Cottage | 1259.04 | 1247.98 | 1181.04 | 126 | 4.0 |
+| Cottage + attached 8x8 run | 1696.74 | 1685.68 | 1618.74 | 170 | 78.8 |
+| Cottage + detached 8x8 run | 1714.44 | 1703.38 | 1636.44 | 175 | 84.0 |
+| Cottage, gable roof | 1362.77 | 1301.71 | 1284.77 | 142 | 4.0 |
+| Breezeway | 1955.15 | 2060.10 | 1877.15 | 158 | 78.3 |
+| Homestead | 1971.99 | 1959.87 | 1833.99 | 123 | 4.7 |
+| Homestead, gable roof | 2003.49 | 1944.37 | 1865.49 | 135 | 4.7 |
+| Homestead + attached 8x16 run | 2601.79 | 2589.67 | 2463.79 | 184 | 117.7 |
 
-Cheapest valid Cottage (PVC roof, no windows, bare floor): $857.04 alone, $1294.74 with the attached 8x8 run.
+Cheapest valid Cottage (shingle roof, no windows, bare floor): $1033.18 alone, $1470.88 with the attached 8x8 run.
 
 ## 2. Shopping list, all configurations (metal roof)
 
 | SKU | Farmhouse | Farmhouse + matching 4x4 run | Farmhouse + matching 4x6 run | Farmhouse + matching 4x8 run | Bantam | Cottage | Cottage + attached 8x8 run | Cottage + detached 8x8 run | Cottage, gable roof | Breezeway | Homestead | Homestead, gable roof | Homestead + attached 8x16 run |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `SPF-2x3x8` | 2 | 2 | 2 | 2 |  |  |  |  |  |  |  |  |  |
-| `SPF-2x4x8` | 28 | 32 | 34 | 34 | 18 | 25 | 25 | 25 | 28 | 27 | 36 | 51 | 36 |
+| `SPF-2x4x8` | 28 | 31 | 33 | 33 | 18 | 25 | 25 | 25 | 28 | 27 | 36 | 51 | 36 |
 | `SPF-2x4x10` |  |  |  | 1 |  |  |  |  | 1 |  |  | 1 |  |
 | `SPF-2x6x8` |  |  |  |  |  |  |  |  |  |  | 1 | 1 | 1 |
 | `SPF-2x6x10` |  |  |  |  |  |  |  |  |  | 7 | 7 |  | 7 |
 | `PT-2x4x8` | 6 | 22 | 30 | 30 | 20 | 12 | 39 | 42 | 12 | 44 | 9 | 9 | 55 |
 | `PT-4x4x8` | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 |
-| `PINE-1x4x8` | 19 | 19 | 21 | 21 | 10 | 11 | 11 | 11 | 11 | 11 | 18 | 18 | 18 |
+| `PINE-1x4x8` | 17 | 18 | 19 | 19 | 10 | 11 | 11 | 11 | 11 | 11 | 18 | 18 | 18 |
 | `PINE-1x2x8` | 3 | 3 | 3 | 3 | 1 | 2 | 2 | 2 | 2 | 1 | 3 | 3 | 3 |
 | `T111-19/32` | 5 | 5 | 5 | 5 | 2 | 3 | 3 | 3 | 4 | 5 | 8 | 8 | 8 |
 | `PLY-23/32` | 1 | 1 | 1 | 1 | 0.5 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
@@ -55,10 +56,13 @@ Cheapest valid Cottage (PVC roof, no windows, bare floor): $857.04 alone, $1294.
 | `HC-48x50` |  | 1 | 1 | 1 | 1 |  |  |  |  |  |  |  |  |
 | `HC-48x100` |  |  |  |  |  |  | 1 | 1 |  | 1 |  |  | 1 |
 | `UNDERLAY` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |  | 1 | 1 | 1 |
-| `DRIP-10` | 3 | 4 | 4 | 5 | 3 | 3 | 3 | 3 | 3 |  | 4 | 4 | 4 |
+| `DRIP-10` | 2 | 3 | 3 | 4 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | 1 |
 | `METAL-26x10` | 3 | 5 | 5 | 6 | 3 | 3 | 3 | 3 | 3 | 7 | 5 | 5 | 5 |
 | `RIDGECAP-10` | 1 | 2 | 2 | 2 |  |  |  |  | 1 |  |  | 1 |  |
-| `RIDGECLOSURE` | 2 | 2 | 2 | 2 |  |  |  |  | 2 | 2 |  | 2 |  |
+| `SIDETRIM-10` | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 |
+| `HIGHCAP-10` |  |  |  |  | 1 | 1 | 1 | 1 |  | 2 | 1 |  | 1 |
+| `RIDGECLOSURE` | 4 | 4 | 6 | 6 | 2 | 2 | 2 | 2 | 4 | 4 | 2 | 4 | 2 |
+| `BUTYL` | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 3 | 2 | 2 | 2 |
 | `WIN-18x23` | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
 | `VINYL-SF` | 30 | 30 | 30 | 30 | 20 | 40 | 40 | 40 | 40 | 40 | 80 | 80 | 80 |
 | `VINYL-ADH` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
@@ -70,6 +74,7 @@ Cheapest valid Cottage (PVC roof, no windows, bare floor): $857.04 alone, $1294.
 | `HINGE-PR` | 2 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | 3 | 5 | 4 | 4 | 5 |
 | `LATCH` | 4 | 6 | 6 | 6 | 6 | 6 | 8 | 8 | 6 | 8 | 6 | 6 | 8 |
 | `POPKIT` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `RUBBER-FT` | 4 | 4 | 4 | 4 | 2 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 4 |
 | `CAULK` | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | `STAIN-GAL` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
 | `PAVER` | 6 | 10 | 12 | 12 | 8 | 6 | 13 | 14 | 6 | 14 | 9 | 9 | 19 |
@@ -79,15 +84,15 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 
 ## 3. Shopping list changes by roof material (relative to metal)
 
-| Model | Shingle | PVC |
-|---|---|---|
-| Farmhouse | `METAL-26x10` -3, `RIDGECAP-10` -1, `RIDGECLOSURE` -2, `SHINGLE-BDL` +3 | `CDX-15/32` -2, `UNDERLAY` -1, `DRIP-10` -3, `METAL-26x10` -3, `RIDGECLOSURE` +2, `SPF-2x4x8` +6, `PVC-26x10` +3 |
-| Bantam | `METAL-26x10` -3, `SHINGLE-BDL` +2 | `CDX-15/32` -2, `UNDERLAY` -1, `DRIP-10` -3, `METAL-26x10` -3, `SPF-2x4x8` -2, `PVC-26x10` +3, `RIDGECLOSURE` +2, `SPF-2x4x10` +4 |
-| Cottage | `METAL-26x10` -3, `SHINGLE-BDL` +2 | `CDX-15/32` -2, `UNDERLAY` -1, `DRIP-10` -3, `METAL-26x10` -3, `SPF-2x4x8` -1, `PVC-26x10` +3, `RIDGECLOSURE` +2, `SPF-2x4x10` +4 |
-| Cottage, gable roof | `METAL-26x10` -3, `RIDGECAP-10` -1, `RIDGECLOSURE` -2, `SHINGLE-BDL` +2 | `CDX-15/32` -2, `UNDERLAY` -1, `DRIP-10` -3, `METAL-26x10` -3, `RIDGECLOSURE` +2, `SPF-2x4x10` +5, `SPF-2x4x8` -1, `PVC-26x10` +3 |
-| Breezeway | `CDX-15/32` +5, `METAL-26x10` -7, `RIDGECLOSURE` -2, `ROOF-FAST` -1, `SPF-2x4x8` -11, `PINE-1x4x8` +1, `SPF-2x6x10` +2, `UNDERLAY` +1, `DRIP-10` +5, `SHINGLE-BDL` +5 | `METAL-26x10` -7, `PVC-26x10` +7 |
-| Homestead | `METAL-26x10` -5, `ROOF-FAST` -1, `SHINGLE-BDL` +4 | `CDX-15/32` -3, `UNDERLAY` -1, `DRIP-10` -4, `METAL-26x10` -5, `SPF-2x6x10` -2, `PVC-26x10` +5, `RIDGECLOSURE` +2, `SPF-2x4x10` +6 |
-| Homestead, gable roof | `METAL-26x10` -5, `RIDGECAP-10` -1, `RIDGECLOSURE` -2, `ROOF-FAST` -1, `SHINGLE-BDL` +4 | `CDX-15/32` -3, `UNDERLAY` -1, `DRIP-10` -4, `METAL-26x10` -5, `RIDGECLOSURE` +2, `SPF-2x4x10` +7, `SPF-2x4x8` -3, `PVC-26x10` +5 |
+| Model | Shingle |
+|---|---|
+| Farmhouse | `DRIP-10` +1, `SIDETRIM-10` -2, `RIDGECLOSURE` -4, `BUTYL` -1, `METAL-26x10` -3, `RIDGECAP-10` -1, `STARTER` +1, `SHINGLE-BDL` +3 |
+| Bantam | `DRIP-10` +1, `SIDETRIM-10` -2, `RIDGECLOSURE` -2, `BUTYL` -1, `METAL-26x10` -3, `STARTER` +1, `SHINGLE-BDL` +2 |
+| Cottage | `DRIP-10` +1, `SIDETRIM-10` -2, `RIDGECLOSURE` -2, `BUTYL` -1, `METAL-26x10` -3, `STARTER` +1, `SHINGLE-BDL` +2 |
+| Cottage, gable roof | `DRIP-10` +1, `SIDETRIM-10` -2, `RIDGECLOSURE` -4, `BUTYL` -2, `METAL-26x10` -3, `RIDGECAP-10` -1, `STARTER` +1, `SHINGLE-BDL` +2 |
+| Breezeway | `CDX-15/32` +5, `DRIP-10` +2, `SIDETRIM-10` -3, `RIDGECLOSURE` -4, `BUTYL` -3, `METAL-26x10` -7, `ROOF-FAST` -1, `SPF-2x4x8` -11, `SPF-2x6x10` +2, `UNDERLAY` +1, `STARTER` +1, `SHINGLE-BDL` +5 |
+| Homestead | `DRIP-10` +3, `SIDETRIM-10` -3, `RIDGECLOSURE` -2, `BUTYL` -2, `METAL-26x10` -5, `ROOF-FAST` -1, `STARTER` +1, `SHINGLE-BDL` +4 |
+| Homestead, gable roof | `DRIP-10` +2, `SIDETRIM-10` -3, `RIDGECLOSURE` -4, `BUTYL` -2, `METAL-26x10` -5, `RIDGECAP-10` -1, `ROOF-FAST` -1, `STARTER` +1, `SHINGLE-BDL` +4 |
 
 ## 4. Bantam cut list
 
@@ -128,10 +133,10 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
 | Nest brace | `PT-2x4` | 14" | 2 | 45° both ends |
 | Nest hinge board | `PINE-1x4` | 23-7/8" | 1 |  |
-| Rafter | `SPF-2x4` | 59-15/16" | 5 |  |
-| Fly rafter | `SPF-2x4` | 59-15/16" | 2 |  |
+| Rafter | `SPF-2x4` | 57-1/8" | 5 |  |
+| Fly rafter | `SPF-2x4` | 57-1/8" | 2 |  |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
-| Rake board | `PINE-1x4` | 59-15/16" | 2 |  |
+| Rake board | `PINE-1x4` | 57-1/8" | 2 |  |
 | Run front rail | `PT-2x4` | 48" | 2 |  |
 | Run front upright | `PT-2x4` | 82-1/16" | 2 |  |
 | Run front mid rail | `PT-2x4` | 45" | 1 |  |
@@ -147,7 +152,7 @@ Bantam needs half a sheet of 23/32 plywood. Bill it as 0.5 in the shop packet an
 | Gate stile | `PT-2x4` | 66" | 2 |  |
 | Gate rail | `PT-2x4` | 19" | 3 |  |
 
-Offcut share by stock: `PT-2x4` 5%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 0%, `PINE-1x2` 30%, `PINE-1x4` 14%.
+Offcut share by stock: `PT-2x4` 5%, `PT-4x4` 28%, `SPF-2x4` 10%, `T111-19/32` 0%, `PINE-1x2` 30%, `PINE-1x4` 15%.
 
 ## 5. Cottage cut list
 
@@ -194,10 +199,10 @@ Offcut share by stock: `PT-2x4` 5%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 0%,
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
 | Nest brace | `PT-2x4` | 14" | 2 | 45° both ends |
 | Nest hinge board | `PINE-1x4` | 23-7/8" | 1 |  |
-| Rafter | `SPF-2x4` | 59-15/16" | 5 |  |
-| Fly rafter | `SPF-2x4` | 59-15/16" | 2 |  |
+| Rafter | `SPF-2x4` | 57-1/8" | 5 |  |
+| Fly rafter | `SPF-2x4` | 57-1/8" | 2 |  |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
-| Rake board | `PINE-1x4` | 59-15/16" | 2 |  |
+| Rake board | `PINE-1x4` | 57-1/8" | 2 |  |
 
 Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 5%, `T111-19/32` 0%, `PINE-1x4` 5%, `PINE-1x2` 30%.
 
@@ -264,15 +269,15 @@ Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 5%, `T111-19/32` 0%
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
 | Nest brace | `PT-2x4` | 14" | 2 | 45° both ends |
 | Nest hinge board | `PINE-1x4` | 23-7/8" | 1 |  |
-| Rafter | `SPF-2x6` | 120" | 7 |  |
+| Rafter | `SPF-2x6` | 117-1/8" | 7 |  |
 | Purlin | `SPF-2x4` | 77-1/4" | 6 |  |
 | Purlin | `SPF-2x4` | 96" | 3 |  |
 | Purlin | `SPF-2x4` | 29-1/4" | 6 |  |
 | Fascia | `PINE-1x4` | 78" | 4 |  |
-| Rake board | `PINE-1x4` | 48-5/16" | 2 |  |
-| Rake board | `PINE-1x4` | 71-11/16" | 2 |  |
+| Rake board | `PINE-1x4` | 47-3/16" | 2 |  |
+| Rake board | `PINE-1x4` | 69-7/8" | 2 |  |
 
-Offcut share by stock: `PT-2x4` 11%, `SPF-2x4` 9%, `PT-4x4` 0%, `T111-19/32` 31%, `PINE-1x4` 14%, `PINE-1x2` 30%, `SPF-2x6` 0%.
+Offcut share by stock: `PT-2x4` 11%, `SPF-2x4` 9%, `PT-4x4` 0%, `T111-19/32` 31%, `PINE-1x4` 15%, `PINE-1x2` 30%, `SPF-2x6` 2%.
 
 ## 7. Homestead cut list
 
@@ -318,12 +323,12 @@ Offcut share by stock: `PT-2x4` 11%, `SPF-2x4` 9%, `PT-4x4` 0%, `T111-19/32` 31%
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 4 |  |
 | Nest brace | `PT-2x4` | 14" | 4 | 45° both ends |
 | Nest hinge board | `PINE-1x4` | 23-7/8" | 2 |  |
-| Rafter | `SPF-2x6` | 120" | 5 |  |
-| Fly rafter | `SPF-2x6` | 120" | 2 |  |
+| Rafter | `SPF-2x6` | 117-1/8" | 5 |  |
+| Fly rafter | `SPF-2x6` | 117-1/8" | 2 |  |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
-| Rake board | `PINE-1x4` | 60" | 4 |  |
+| Rake board | `PINE-1x4` | 58-9/16" | 4 |  |
 
-Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 7%, `T111-19/32` 9%, `SPF-2x6` 0%, `PINE-1x2` 35%, `PINE-1x4` 18%.
+Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 7%, `T111-19/32` 9%, `SPF-2x6` 3%, `PINE-1x2` 35%, `PINE-1x4` 19%.
 
 ## 8. Add-on 8x8 run, attached to the Cottage's 4 ft side
 
@@ -400,14 +405,14 @@ Drawing every part in place showed that some of the original numbers could not b
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 2 |  |
 | Nest brace | `PT-2x4` | 14" | 2 | 45° both ends |
 | Nest hinge board | `PINE-1x4` | 23-7/8" | 1 |  |
-| Rafter | `SPF-2x4` | 29-3/16" | 10 | 14° at the ridge |
+| Rafter | `SPF-2x4` | 26-15/16" | 10 | 14° at the ridge |
 | Ceiling tie | `SPF-2x4` | 48" | 3 | top corners cut to the slope |
 | Ridge board | `SPF-2x4` | 106-1/2" | 1 |  |
-| Fly rafter | `SPF-2x4` | 29-3/16" | 4 | 14° at the ridge |
+| Fly rafter | `SPF-2x4` | 26-15/16" | 4 | 14° at the ridge |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
-| Rake board | `PINE-1x4` | 30" | 4 | 14° at the ridge |
+| Rake board | `PINE-1x4` | 27-3/4" | 4 | 14° at the ridge |
 
-Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 22%, `PINE-1x4` 6%, `PINE-1x2` 30%.
+Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 10%, `T111-19/32` 22%, `PINE-1x4` 7%, `PINE-1x2` 30%.
 
 ## 11. Homestead, gable roof cut list
 
@@ -449,14 +454,14 @@ Offcut share by stock: `PT-2x4` 10%, `PT-4x4` 28%, `SPF-2x4` 9%, `T111-19/32` 22
 | Nest shelf arm | `PT-2x4` | 9-7/16" | 4 |  |
 | Nest brace | `PT-2x4` | 14" | 4 | 45° both ends |
 | Nest hinge board | `PINE-1x4` | 23-7/8" | 2 |  |
-| Rafter | `SPF-2x4` | 59-3/16" | 10 | 14° at the ridge |
+| Rafter | `SPF-2x4` | 56-15/16" | 10 | 14° at the ridge |
 | Ceiling tie | `SPF-2x4` | 96" | 3 | top corners cut to the slope |
 | Ridge board | `SPF-2x4` | 106-1/2" | 1 |  |
-| Fly rafter | `SPF-2x4` | 59-3/16" | 4 | 14° at the ridge |
+| Fly rafter | `SPF-2x4` | 56-15/16" | 4 | 14° at the ridge |
 | Fascia | `PINE-1x4` | 54" | 4 |  |
-| Rake board | `PINE-1x4` | 60" | 4 | 14° at the ridge |
+| Rake board | `PINE-1x4` | 57-3/4" | 4 | 14° at the ridge |
 
-Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 12%, `SPF-2x6` 12%, `T111-19/32` 6%, `PINE-1x2` 35%, `PINE-1x4` 18%.
+Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 13%, `SPF-2x6` 12%, `T111-19/32` 6%, `PINE-1x2` 35%, `PINE-1x4` 19%.
 
 ## 12. Gable roof, door trim and nest boxes
 
@@ -469,7 +474,7 @@ Offcut share by stock: `PT-2x4` 2%, `PT-4x4` 0%, `SPF-2x4` 12%, `SPF-2x6` 12%, `
 - Each pair of rafters meets at a 2x4 ridge board, which stands on a post in each side wall. A ceiling tie beside every rafter pair between the side walls keeps the long walls from spreading. **Nobody qualified in structures has checked this yet.**
 - Homestead's rafters span half as far, so they are 2x4 instead of 2x6.
 - Cottage's sides no longer fit two to a sheet, so it takes one more sheet of siding. Its doors are 5-1/8" shorter and the windows move down to match, to leave room for trim under the eaves. The strip above the doors is ripped to 3".
-- Roof plywood is counted from the sheet layout: 3 sheets on Cottage and 4 on Homestead, with the default nest banks cut from the offcuts. The plywood stops 1/8" short at the eaves, under the drip edge, so that four 12" strips fit across one sheet.
+- Roof plywood is counted from the sheet layout: 3 sheets on Cottage and 4 on Homestead, with the default nest banks cut from the offcuts. The plywood reaches the face of the fascia boards.
 
 **Door trim** goes around Cottage's pair of doors: a strip up each outer edge and one over the joint, all on the doors, and a drip strip on the wall above both.
 
@@ -484,7 +489,7 @@ Nobody qualified in structures has checked any of this yet, and no unit has been
 | Cottage and Breezeway double doors | A wall stud between the two doors, with a single block over each | One clear opening 43-1/2" wide. Doubled 2x4 header on two jack studs, and a 2x4 curb below to hold litter in | The stud got in the way of cleaning. The doors now close against each other, behind a strip fixed to one of them |
 | Raised legs | Four braces, front and back only | A 2x4 frame around the feet, and braces on all four sides | Nothing stopped the coop rocking front to back. The frame also holds the bottom of the mesh, so the separate sills are gone |
 | Nest boxes | 1/2" plywood screwed to the wall | Boxes stand on a 2x4 shelf with two braces, and the lid is hinged to a 1x4 board | One 8 ft board per bank carries the weight of anyone leaning on it |
-| Sloping roof ends | Bare rafters or purlin ends | A 1x4 rake board, tucked under the edge of the roofing | Keeps rain off the end grain. Purlins are 1-1/2" shorter to make room |
+| Sloping roof ends | Bare rafters or purlin ends | A 1x4 rake board, tucked under the edge of the plywood | Keeps rain off the end grain. Purlins are 1-1/2" shorter to make room |
 | Siding on Bantam, Cottage and Homestead | Covered 1-7/16" of a 4-1/4" floor frame | Covers all of it | Walls are 2-13/16" lower (2-3/4" on Homestead), so it takes no more sheets. Raised coops have legs 2-13/16" longer, so they are as tall as before. Breezeway's floor frame is inside its panels, which the siding already covers |
 | Windows | Blocks above and below, trim above and below | A stud on each side too, sized to the opening the maker asks for, and 1x2 trim around the flange | They are bought as finished units, screwed through the flange into framing on all four sides. Next to a corner, the corner trim takes the place of one trim board |
 | Cottage nest boxes | On the back | On the left end. A second bank goes in the middle of the back | The boxes sit on either side of a wall stud that stays whole. They are 10" above the floor, below the roost |
@@ -547,14 +552,14 @@ Nobody qualified in structures has checked any of this yet, and no unit has been
 | Skirt board | `PINE-1x4` | 66-3/16" | 1 |  |
 | Skirt board | `PINE-1x4` | 9-1/2" | 2 |  |
 | Roost | `SPF-2x4` | 65" | 1 | broad face up |
-| Rafter | `SPF-2x4` | 39-1/16" | 8 | 37° at the ridge |
-| Fly rafter | `SPF-2x4` | 39-1/16" | 4 | 37° at the ridge |
+| Rafter | `SPF-2x4` | 36-9/16" | 8 | 37° at the ridge |
+| Fly rafter | `SPF-2x4` | 36-9/16" | 4 | 37° at the ridge |
 | Ceiling tie | `SPF-2x4` | 47" | 2 |  |
 | Ridge board | `SPF-2x4` | 82-1/2" | 1 |  |
 | Fascia | `PINE-1x4` | 84" | 2 |  |
-| Rake board | `PINE-1x4` | 40" | 4 | 37° at the ridge |
+| Rake board | `PINE-1x4` | 37-1/2" | 4 | 37° at the ridge |
 
-Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 8%, `PINE-1x4` 13%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
+Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 9%, `PINE-1x4` 4%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
 
 ## 15. Farmhouse + matching 4x8 run cut list
 
@@ -610,14 +615,14 @@ Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 8%, `PINE-1x4` 13%,
 | Skirt board | `PINE-1x4` | 66-3/16" | 1 |  |
 | Skirt board | `PINE-1x4` | 9-1/2" | 2 |  |
 | Roost | `SPF-2x4` | 65" | 1 | broad face up |
-| Rafter | `SPF-2x4` | 39-1/16" | 18 | 37° at the ridge |
-| Fly rafter | `SPF-2x4` | 39-1/16" | 4 | 37° at the ridge |
+| Rafter | `SPF-2x4` | 36-9/16" | 18 | 37° at the ridge |
+| Fly rafter | `SPF-2x4` | 36-9/16" | 4 | 37° at the ridge |
 | Ceiling tie | `SPF-2x4` | 47" | 6 |  |
 | Ridge board | `SPF-2x4` | 75-1/2" | 1 |  |
 | Ridge board | `SPF-2x4` | 103" | 1 |  |
 | Fascia | `PINE-1x4` | 96" | 2 |  |
 | Fascia | `PINE-1x4` | 84" | 2 |  |
-| Rake board | `PINE-1x4` | 40" | 4 | 37° at the ridge |
+| Rake board | `PINE-1x4` | 37-1/2" | 4 | 37° at the ridge |
 | Run side rail | `PT-2x4` | 48" | 8 |  |
 | Run side upright | `PT-2x4` | 68-11/16" | 8 |  |
 | Run side mid rail | `PT-2x4` | 45" | 4 |  |
@@ -632,20 +637,34 @@ Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 8%, `PINE-1x4` 13%,
 | Base rail | `PT-2x4` | 48" | 2 |  |
 | Base tie | `PT-2x4` | 69" | 2 |  |
 
-Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 13%, `SPF-2x4` 7%, `PINE-1x4` 12%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
+Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 13%, `SPF-2x4` 6%, `PINE-1x4` 3%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
 
 ## 16. How the Farmhouse works
 
 Nobody qualified in structures has checked any of this, and no unit has been built from it.
 
 - **The coop** is 4 ft wide and 6 ft deep, on six legs. A peaked end faces front with a barn door in it.
-- **The roof** is 9:12, a 3-4-5 triangle, so every angled roof cut is 37°. Each side is 40" down the slope: a third of a 10 ft panel. The ridge runs front to back on a post in each end wall, and a ceiling tie beside every rafter pair between the walls keeps the sides from spreading.
+- **The roof** is 9:12, a 3-4-5 triangle, so every angled roof cut is 37°. The roofing is 40" down each slope: a third of a 10 ft panel. The ridge runs front to back on a post in each end wall, and a ceiling tie beside every rafter pair between the walls keeps the sides from spreading.
 - **The side walls** carry the rafters. The nest opening takes the place of two studs, so it has a doubled 2x4 header on jack studs.
 - **The front header** is as wide as the wall and takes the place of its top plate, so all four studs stand under it. The door opening is 26" x 45-1/2".
 - **The nest box** is one box with three 15" x 14" nests and a lid on top. It hangs on the outside wall on a 2x3 frame, and its end panels run down to cleats so they work as brackets. The third of a roof panel left over after the roof covers the lid.
 - **2x3s** go where they carry little: the door battens and the nest box frame. Everything that holds up the roof is still 2x4.
-- **The run** is 4 ft wide and 4, 6 or 8 ft long, under the same roof. The space below the coop is closed in with mesh and counts as run. Roof sheets, purlins and fascia boards meet over the first rafter of the run. The ridge board is joined over the post in the coop's back wall.
+- **The run** is 4 ft wide and 4, 6 or 8 ft long, under the same roof. The space below the coop is closed in with mesh and counts as run. Roof sheets and fascia boards meet over the first rafter of the run. The ridge board is joined over the post in the coop's back wall.
 - **Ground anchors** hold it down in wind: 4, or 6 with a run. There is no concrete. Whether that is enough depends on the soil and the wind, which someone qualified has to check.
 - **Siding** takes five sheets: one for each peaked end, one for each side, and one ripped down the middle for the back 2 ft of both sides. The nest box comes from the offcuts.
 - **Hardware cloth** with a run: each side panel's height, the end up to its peak, 16" under three sides of the coop, and a 24" apron all the way around.
+
+
+## 17. How rain is kept out
+
+Before this, the roofing stopped 1/4" to 2" short of the edge boards, and the drip edge was bought but had no place in the design. Nobody has built these edges from this plan yet.
+
+- **Low edges.** Rafters, fly rafters and rake boards are shorter: 2-7/8" on a slanted roof, 2-1/4" on a 3:12 gable and 2-1/2" on Farmhouse. Panels keep the lengths that divide a 10 ft panel, so they now hang 1-3/8" past the fascia. Shingles hang 1/2" past it.
+- **Plywood** runs over the fascia boards to their outer face, so the drip edge has solid wood under it.
+- **Sloping ends.** Shingles hang 1/2" past the rake boards over a drip edge. Metal panels end flush, under a trim that covers their edge.
+- **High edge of a slanted roof.** The roofing is flush with the front of the board, under a cap that lies on the roofing and covers the board.
+- **Breezeway's metal roof** has no plywood, so its fascia boards now cover the ends of the purlins. It has no second layer if a panel leaks.
+- **Counts.** Trim comes in 10 ft lengths, with 5% added for laps and corners. Side trim replaces drip edge at the sloping ends of a metal roof. Foam strips come in 12 ft packs, counted once for the low edges and once for the ridge or high edge. Butyl tape goes under both, under the side trim and, at 3:12, between the panels.
+- **Nest lids** get a rubber strip over the hinge joint.
+- **PVC** was dropped as a roof. Its maker limits it to open, ventilated structures, and it has no second layer.
 

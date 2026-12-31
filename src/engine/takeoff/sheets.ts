@@ -31,7 +31,7 @@ export interface Sheet {
 export const SHEET: Size = [96, 48];
 const PLYWOOD = ['PLY-23/32', 'CDX-15/32'] as const satisfies readonly (Material & Sku)[];
 /** Flat goods worth giving a size for. Mesh is cut to fit on the coop. */
-const FLAT = new Set<Material>([...PLYWOOD, 'T111-19/32', 'METAL', 'PVC', 'VINYL']);
+const FLAT = new Set<Material>([...PLYWOOD, 'T111-19/32', 'METAL', 'VINYL']);
 const EPSILON = 1e-6;
 
 /** Face size of a flat part, measured along its slope. */

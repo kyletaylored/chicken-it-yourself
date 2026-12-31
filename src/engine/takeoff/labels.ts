@@ -11,7 +11,6 @@ const LETTER: Partial<Record<Material, string>> = {
   'PLY-23/32': 'G',
   'CDX-15/32': 'H',
   METAL: 'J',
-  PVC: 'J',
   VINYL: 'K',
   'PINE-1x2': 'L',
   'SPF-2x3': 'M',

@@ -19,7 +19,6 @@
   "UNDERLAY": 35,
   "DRIP-10": 9,
   "METAL-26x10": 32,
-  "PVC-26x10": 23,
   "RIDGECAP-10": 22,
   "RIDGECLOSURE": 8,
   "WIN-12x18": 50,
@@ -37,5 +36,10 @@
   "CAULK": 7,
   "STAIN-GAL": 38,
   "PAVER": 3,
-  "ANCHOR": 9
+  "ANCHOR": 9,
+  "STARTER": 50,
+  "SIDETRIM-10": 18,
+  "HIGHCAP-10": 20,
+  "BUTYL": 12,
+  "RUBBER-FT": 2
 }

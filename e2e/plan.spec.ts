@@ -3,24 +3,36 @@ import { expect, test } from '@playwright/test';
 import { noOverflow, openPlan, watchErrors } from './helpers';
 
 // An address from before roof shapes were added, which still has to work.
-const CUSTOM = '?v=1&m=cottage&r=pvc&f=bare&w=shutter-18x23-4&n=2&run=none&c=slate-blue';
+const CUSTOM = '?v=1&m=cottage&r=shingle&f=bare&w=shutter-18x23-4&n=2&run=none&c=slate-blue';
 
 test('shows the plan for the design in the address', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`plan/${CUSTOM}`);
   const summary = page.getByRole('region', { name: 'Summary' });
-  await expect(summary).toContainText('Slanted, corrugated PVC');
+  await expect(summary).toContainText('Slanted, asphalt shingles');
   await expect(summary).toContainText('Slate blue');
   await expect(
     page.getByRole('region', { name: 'Sizes' }).getByRole('img', { name: 'Front of the Cottage' }),
   ).toContainText(`2' 11-3/8"`);
-  await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Purlin');
+  await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Fly rafter');
+  await expect(page.getByRole('region', { name: 'Keeping rain out' })).toContainText(
+    'two layers of underlayment',
+  );
   await expect(page.getByRole('link', { name: 'Change the design' })).toHaveAttribute(
     'href',
     `/chicken-it-yourself/design/${CUSTOM.replace('&f=', '&s=slant&f=')}`,
   );
   await noOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test('an old link with a PVC roof opens with metal, and says so', async ({ page }) => {
+  await page.goto('plan/?v=1&m=cottage&r=pvc&f=bare');
+  await expect(page.getByRole('region', { name: 'Summary' })).toContainText(
+    'Slanted, corrugated metal',
+  );
+  await expect(page.locator('.notice')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Keeping rain out' })).toContainText('side trim');
 });
 
 test('fits the biggest plan on a phone', async ({ page }) => {
@@ -34,21 +46,21 @@ test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await openPlan(page);
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   const total = shopping.locator('.grand td');
-  await expect(total).toHaveText('$1,307.94');
+  await expect(total).toHaveText('$1,384.94');
   await shopping.getByLabel('Price of 2x4x8 stud').fill('5');
-  await expect(total).toHaveText('$1,324.44');
+  await expect(total).toHaveText('$1,401.44');
   await shopping.getByLabel('Already have: Exterior caulk').check();
-  await expect(total).toHaveText('$1,309.04');
+  await expect(total).toHaveText('$1,386.04');
   await shopping.getByLabel('Sales tax, percent').fill('8.25');
-  await expect(total).toHaveText('$1,417.04');
+  await expect(total).toHaveText('$1,500.39');
 
   await page.reload();
-  await expect(total).toHaveText('$1,417.04');
+  await expect(total).toHaveText('$1,500.39');
   await page.goto('design/');
-  await expect(page.locator('.total')).toHaveText('About $1,420');
+  await expect(page.locator('.total')).toHaveText('About $1,500');
   await openPlan(page);
   await page.getByRole('button', { name: 'Reset my prices' }).click();
-  await expect(total).toHaveText('$1,307.94');
+  await expect(total).toHaveText('$1,384.94');
 });
 
 test('emptying a price brings ours back', async ({ page }) => {

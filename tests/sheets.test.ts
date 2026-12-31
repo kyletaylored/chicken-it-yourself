@@ -37,11 +37,6 @@ describe('plywood layout', () => {
           sheets.filter((s) => s.sku === sku).length,
         );
   });
-
-  it('buys a second sheet for two nest banks under a PVC roof', () => {
-    const { items } = takeoff(cottage({ roof: 'pvc', nestBanks: 2 }), { prices: SEED_PRICES });
-    expect(items.find((i) => i.sku === 'CDX-15/32')?.qty).toBe(2);
-  });
 });
 
 describe('labels', () => {
@@ -61,10 +56,10 @@ describe('labels', () => {
 
 describe('cost options', () => {
   it('prices a change with contingency and tax', () => {
-    const change = { roof: 'pvc' } as const;
-    expect(costOfChange(cottage(), change, { prices: SEED_PRICES })).toBeCloseTo(-128.92, 2);
+    const change = { floor: 'bare' } as const;
+    expect(costOfChange(cottage(), change, { prices: SEED_PRICES })).toBeCloseTo(-85.8, 2);
     expect(costOfChange(cottage(), change, { prices: SEED_PRICES, taxRate: 0.0825 })).toBeCloseTo(
-      -128.92 * 1.0825,
+      -85.8 * 1.0825,
       1,
     );
   });

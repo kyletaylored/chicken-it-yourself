@@ -82,11 +82,11 @@ test('works without 3D', async ({ page }) => {
   await page.goto('design/');
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
   await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
-  await page.getByRole('radio', { name: /Corrugated PVC/ }).check();
-  await expect(page.locator('.total')).toHaveText('About $1,180');
+  await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
+  await expect(page.locator('.total')).toHaveText('About $1,370');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter/ }).click();
-  await expect(page.locator('.picked')).toContainText('cut to 59-15/16 in');
+  await expect(page.locator('.picked')).toContainText('cut to 57-1/8 in');
   await page.getByRole('link', { name: 'Get the plan' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Cottage: your plan');
 });

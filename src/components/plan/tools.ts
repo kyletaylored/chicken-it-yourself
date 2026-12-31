@@ -13,7 +13,7 @@ export function toolsFor({ roof, floor }: Design): string[] {
     roof === 'shingle'
       ? 'Hammer and utility knife, for the shingles'
       : 'Tin snips or a fine-tooth blade rated for your roof panels',
-    'Tin snips, for the hardware cloth',
+    'Tin snips, for the hardware cloth and metal trim',
     ...(floor === 'vinyl' ? ['Utility knife and notched trowel, for the vinyl'] : []),
     'Caulk gun',
     'Brushes or a roller',

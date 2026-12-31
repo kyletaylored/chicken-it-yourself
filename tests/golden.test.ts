@@ -44,7 +44,6 @@ describe.each(CONFIGURATIONS)('%s matches REFERENCE-TAKEOFF.md', (name, design) 
       name,
       metal.subtotal.toFixed(2),
       build(design, { roof: 'shingle' }).subtotal.toFixed(2),
-      build(design, { roof: 'pvc' }).subtotal.toFixed(2),
       build(design, { floor: 'bare' }).subtotal.toFixed(2),
       String(metal.cuts.reduce((n, c) => n + c.qty, 0)),
       metal.hardwareClothFt.toFixed(1),
@@ -64,7 +63,7 @@ describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (na
     const table = referenceTable('Shopping list changes by roof material (relative to metal)');
     const row = table.find((r) => r[0] === name)!;
     const metal = quantities(defaults);
-    for (const [i, roof] of (['shingle', 'pvc'] as const).entries()) {
+    for (const [i, roof] of (['shingle'] as const).entries()) {
       const other = quantities(defaults, { roof });
       const changed = [...new Set([...Object.keys(metal), ...Object.keys(other)])]
         .map((sku) => [sku, (other[sku] ?? 0) - (metal[sku] ?? 0)] as const)
@@ -99,13 +98,13 @@ it('the attached 8x8 run adds the cuts in section 8', () => {
 
 it('the cheapest Cottage costs what the reference says', () => {
   const cheap = coop('cottage', {
-    roof: 'pvc',
+    roof: 'shingle',
     floor: 'bare',
     windows: { type: 'slider', size: '18x23', count: 0 },
   });
   const run = { kind: 'attached', length: 96 } as const;
   const costs = [build(cheap), build(cheap, { run })].map((t) => t.subtotal);
-  expect(costs).toEqual([857.04, 1294.74]);
+  expect(costs).toEqual([1033.18, 1470.88]);
 });
 
 it('adds contingency, then tax', () => {

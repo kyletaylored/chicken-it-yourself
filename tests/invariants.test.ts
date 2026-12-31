@@ -87,7 +87,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([72, 72, 480, 240, 1344, 27]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 320, 160, 896, 27]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -178,6 +178,35 @@ describe.each(solidVariants)('%s', (_, d) => {
     for (const x of all.flatMap((b) => [b.min[k], b.max[k]])) {
       if (x === left || x === right) continue;
       expect(rafters.some((b) => b.min[k] < x && x < b.max[k])).toBe(true);
+    }
+  });
+
+  it('sheds rain past the boards at the edges of the roof', () => {
+    const { roof, roofShape } = d;
+    const extent = (name: RegExp) => {
+      const all = parts.filter((p) => name.test(p.name)).map((p) => bounds(p.shape));
+      expect(all.length, String(name)).toBeGreaterThan(0);
+      return [0, 1].map((k) => [
+        Math.min(...all.map((b) => b.min[k]!)),
+        Math.max(...all.map((b) => b.max[k]!)),
+      ]) as [[number, number], [number, number]];
+    };
+    const [skin, boards] = [extent(/^(Roof panel|Shingles$)/), extent(/^(Fascia|Rake board)$/)];
+    const past = (k: 0 | 1) => [boards[k][0] - skin[k][0], skin[k][1] - boards[k][1]];
+    // The ridge, and so the low edges, run front to back on Farmhouse and Homestead's gable.
+    const turned = roofShape === 'gable' && d.model !== 'cottage';
+    const [down, along] = turned ? ([0, 1] as const) : ([1, 0] as const);
+    const [high, low] = past(down);
+    const ample = roof === 'metal' ? 1.3 : 0.5;
+    expect(low).toBeGreaterThan(ample);
+    if (roofShape === 'gable') expect(high).toBeGreaterThan(ample);
+    // Water off a one-slope roof's high edge meets only the cap, which covers the whole board.
+    else expect(extent(/^High edge cap$/)[down][0]).toBeLessThan(boards[down][0]);
+    if (roof === 'shingle') expect(Math.min(...past(along))).toBeCloseTo(0.5, 6);
+    else {
+      const trim = extent(/^Side trim$/)[along];
+      expect(trim[0]).toBeLessThan(boards[along][0]);
+      expect(trim[1]).toBeGreaterThan(boards[along][1]);
     }
   });
 

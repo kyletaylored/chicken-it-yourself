@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const MODEL_IDS = ['farmhouse', 'bantam', 'cottage', 'breezeway', 'homestead'] as const;
-export const ROOFS = ['metal', 'shingle', 'pvc'] as const;
+export const ROOFS = ['metal', 'shingle'] as const;
 export const ROOF_SHAPES = ['slant', 'gable'] as const;
 export const FLOORS = ['bare', 'vinyl'] as const;
 export const WINDOW_TYPES = ['slider', 'shutter'] as const;

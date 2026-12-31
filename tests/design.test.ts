@@ -41,7 +41,8 @@ describe('page address', () => {
 
   it.each([
     ['m=mansion', 'm'],
-    ['v=2&r=pvc', 'v'],
+    ['v=2&r=shingle', 'v'],
+    ['r=pvc', 'r'],
     ['r=thatch', 'r'],
     ['w=slider-18x23-9', 'w'],
     ['w=slider-18x23-1e0', 'w'],
@@ -90,8 +91,7 @@ describe('flock and messages', () => {
     expect(run({}, 9).messages[0]).toEqual({ level: 'error', code: 'flock-over-max' });
   });
 
-  it('warns about PVC over an enclosed coop', () => {
-    expect(codes(run({ roof: 'pvc' }))).toContain('pvc-enclosed');
+  it('says what to plan for', () => {
     expect(codes(run())).toEqual(['outdoor-space', 'check-local-rules']);
   });
 });
@@ -131,7 +131,7 @@ describe('flock size with a run', () => {
     ]);
     expect(codes(coop('cottage', attached(96)))).not.toContain('permit-footprint');
     expect(codes(coop('farmhouse', attached(96)))).toEqual(['check-local-rules']);
-    expect(codes(coop('breezeway', { roof: 'pvc' }))).toEqual(['check-local-rules']);
+    expect(codes(coop('breezeway'))).toEqual(['check-local-rules']);
   });
 });
 

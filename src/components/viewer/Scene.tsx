@@ -274,7 +274,6 @@ function useTextures(): Partial<Record<Finish, CanvasTexture>> {
       siding: grooves,
       doors: grooves,
       metal: lines({ every: 2.67, width: 0.4, dark: 0.82, across: false }),
-      pvc: lines({ every: 2.67, width: 0.4, dark: 0.88, across: false }),
       shingle: lines({ every: 5.6, width: 0.1, dark: 0.6, across: true }),
     };
   }, []);

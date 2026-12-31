@@ -11,7 +11,6 @@ export type MessageCode =
   | 'flock-over-max'
   | 'flock-tight'
   | 'outdoor-space'
-  | 'pvc-enclosed'
   | 'mesh-top-snow'
   | 'permit-footprint'
   | 'check-local-rules';
@@ -48,7 +47,6 @@ export function messagesFor(
   const say = (level: Message['level'], code: MessageCode) => messages.push({ level, code });
   if (birds !== undefined && birds > flock.max) say('error', 'flock-over-max');
   else if (birds !== undefined && birds > flock.roomy) say('note', 'flock-tight');
-  if (design.roof === 'pvc' && design.model !== 'breezeway') say('warning', 'pvc-enclosed');
   if (design.run.kind !== 'none' && !MODELS[design.model].addOnRun?.roofed)
     say('warning', 'mesh-top-snow');
   if (!facts.runSqFt) say('note', 'outdoor-space');

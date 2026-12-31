@@ -14,7 +14,8 @@ export type Finish =
   | 'plywood'
   | 'metal'
   | 'shingle'
-  | 'pvc'
+  | 'flashing'
+  | 'rubber'
   | 'mesh'
   | 'vinyl'
   | 'paver'
@@ -61,8 +62,10 @@ export function finishOf({ name, material }: Part): Finish {
       return 'metal';
     case 'SHINGLE':
       return 'shingle';
-    case 'PVC':
-      return 'pvc';
+    case 'FLASHING':
+      return 'flashing';
+    case 'RUBBER':
+      return 'rubber';
     case 'HC':
       return 'mesh';
     case 'VINYL':
@@ -93,7 +96,7 @@ const CEDAR = '#c08a52';
 
 /** The Farmhouse has a wood door and a dark roof. Other doors match the siding. */
 const STYLE: Partial<Record<ModelId, { doors: string; roof: Partial<Record<Finish, string>> }>> = {
-  farmhouse: { doors: CEDAR, roof: { metal: '#454c52', shingle: '#4d4a49' } },
+  farmhouse: { doors: CEDAR, roof: { metal: '#454c52', shingle: '#4d4a49', flashing: '#3b4146' } },
 };
 
 /** What each part is painted, unless someone picks their own colors. */
@@ -126,7 +129,8 @@ export function colorsFor(color: Design['color'], model: ModelId): Record<Finish
     plywood: '#cfa977',
     metal: '#8b969b',
     shingle: '#4d4a49',
-    pvc: '#e9e6dc',
+    flashing: '#7c868b',
+    rubber: '#2f3133',
     mesh: '#8a9296',
     vinyl: '#c9c2b4',
     paver: '#a9a59d',

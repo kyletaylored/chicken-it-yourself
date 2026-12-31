@@ -9,7 +9,7 @@ import { coop, cottage, SEED_PRICES } from './helpers';
 
 const full = [
   cottage({ nestBanks: 2, windows: { type: 'slider', size: '18x23', count: 4 } }),
-  cottage({ roof: 'pvc', windows: { type: 'shutter', size: '12x18', count: 4 } }),
+  cottage({ roof: 'shingle', windows: { type: 'shutter', size: '12x18', count: 4 } }),
   cottage({ roof: 'shingle' }),
   coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
   coop('bantam'),

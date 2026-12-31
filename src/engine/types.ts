@@ -26,7 +26,8 @@ export type Material =
   | 'HC'
   | 'METAL'
   | 'SHINGLE'
-  | 'PVC'
+  | 'FLASHING'
+  | 'RUBBER'
   | 'VINYL'
   | 'WINDOW'
   | 'GLASS'
@@ -93,6 +94,8 @@ export interface CoopFacts {
   runSqFt: number;
   roofLengthIn: number;
   roofWidthIn: number;
+  /** Inches the roof rises for every 12 across. */
+  roofRise: 3 | 9;
   sidingSqFt: number;
   roostInches: number;
   nestBoxes: number;

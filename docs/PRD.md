@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | In development. M0 to M4 built, framing revised once with the owner; see section 14 |
-| Date | 2026-12-28, updated 2026-12-29 |
+| Date | 2026-12-28, updated 2026-12-31 |
 | Audience | The site owner, and the coding agent building the site |
 | Companion | [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md): expected cut lists, shopping lists and totals |
 
@@ -20,7 +20,7 @@ The site is also the owner's production tool. Every design is made from one smal
 ### 2.1 Goals
 
 1. A first-time builder can go from "I have six hens" to a printed plan without needing help.
-2. All launch models share one kit of materials: 39 stock items cover all five models, all three roofs, both window sizes and every run size.
+2. All launch models share one kit of materials: 43 stock items cover all five models, both roofs, both window sizes and every run size.
 3. A customer's request reaches the owner with a complete, buildable design attached.
 4. The owner can open any design as a shop packet and prepare for a one-day installation.
 
@@ -59,8 +59,8 @@ DIY builders get the full plan for free, with no email required. The build offer
 | Topic | Decision | Reason |
 |---|---|---|
 | Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
-| "Vinyl" roof | Corrugated PVC panels | Confirmed by the owner |
-| Roof shape | Single slope, 3:12, on the first four models. Cottage and Homestead also offer a gable at the same pitch. Farmhouse has a 9:12 gable | One pitch works for shingle, metal and PVC, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
+| "Vinyl" roof | Corrugated PVC panels, since dropped | The owner first confirmed PVC, then agreed to drop it: the maker limits it to open, ventilated structures, and nothing under it stops a leak. It could come back as a cover for separate runs |
+| Roof shape | Single slope, 3:12, on the first four models. Cottage and Homestead also offer a gable at the same pitch. Farmhouse has a 9:12 gable | One pitch works for shingle and metal, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
 | New look | A new set of designs, one at a time: Farmhouse (built), then Garden cottage, Cedar coop and run, Modern, and an A-frame. The first four models stay until the owner decides | The owner wasn't happy with the look of the first four, and approved mockups of these |
 | Launch models | Five on the shared kit, a mobile one later | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
 | Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
@@ -100,7 +100,7 @@ Tractor Supply rates its own 4x8 plan at 4 to 6 birds and its 8x8 at 6 to 9. Our
 
 - **Shingles** need at least a 2:12 slope, with doubled underlayment below 4:12. At 3:12 we always double it.
 - **Metal panels** need 3:12 when seams are not sealed.
-- **PVC panels** (Palruf) need 1.5:12, with supports no more than 24 in apart. The maker lists 20 psf at 24 in spacing and 30 psf at 16 in. It also says the panels are for open, ventilated structures, so the PVC option on an enclosed coop needs checking (V3, section 15).
+- **PVC panels** are not offered. The maker says they are for open, ventilated structures, and every roof here covers an enclosed coop.
 - **T1-11 siding** can go directly on studs 24 in apart only if the panel is stamped for a 24 in span. The shopping list must say so.
 - **Vinyl flooring** is widely reported as easy to clean. The common complaint is that it is slippery, so the instructions call for sealed edges and bedding on top.
 
@@ -135,7 +135,7 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 1. **Nested sides.** On 4 ft deep coops the front is 53-15/16 in and the back is 41-15/16 in. Together with a saw cut they use exactly one 96 in sheet. The two sloped sides also come from one sheet with a single diagonal cut. The whole 4x8 shell takes **three sheets of siding with no waste beyond the saw cuts.**
 2. **Openings fit between studs.** Windows, single doors, pop doors and nest banks each fit in one stud bay or on either side of a stud, so only the walk-in door and the double doors need a header.
 3. **Doors are the cut-outs.** The siding removed for an access door becomes the door.
-4. **One roof length.** 8 ft deep roofs use a full 10 ft metal or PVC panel. 4 ft deep roofs use half of one.
+4. **One roof length.** 8 ft deep roofs use a full 10 ft metal panel. 4 ft deep roofs use half of one.
 
 ### 6.3 Stud bays
 
@@ -168,12 +168,26 @@ An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does 
 | Window | An opening block above and below, and a side stud on each side, all to the size the window's maker asks for. 1x2 trim butts against the flange on all four sides; beside a corner, the corner trim takes the place of one board |
 | Double doors (Cottage, Breezeway) | No stud between them. Two 2x4 headers at 46-1/2 on a jack at each side, and a 2x4 on edge on the bottom plate to hold litter in. A strip fixed to one door covers the joint |
 | Nest bank | Plywood boxes on a pressure-treated 2x4 shelf: 2 rails at 23-7/8, 2 arms and 2 braces, all from one 8 ft board. The lid hinges on a 1x4 board |
-| Rafters | `W/24 + 1`, two ties each. 2x4 at 59-15/16 for 4 ft depth, 2x6 at 120 for 8 ft depth. Two extra fly rafters when sheathed. A 1x4 fascia at both eaves and a 1x4 rake board on both sloping ends, tucked under the roofing |
+| Rafters | `W/24 + 1`, two ties each. 2x4 at 57-1/8 for 4 ft depth, 2x6 at 117-1/8 for 8 ft depth, so that 60 and 120 in panels hang past them. Two extra fly rafters when sheathed. A 1x4 fascia at both eaves and a 1x4 rake board on both sloping ends, under the plywood |
 | Roof width | `W + 12`. Sheathing and purlin joints land on rafters, and neighboring rows are staggered |
 | Run panel | 2 rails at 48, 2 uprights at height minus 3, 1 mid rail at 45, all pressure treated. A gate panel's mid rail goes over the gate, and a gate post stands beside it |
 | Panel under a sloping roof | Bottom rail level, top rail at width / cos, 2 uprights cut to the slope |
 
 The space between rafters is left open at both eaves and covered with hardware cloth. That is the permanent ventilation: about 13% of floor area on raised coops and 11% on Homestead.
+
+**Keeping rain out.** The roofing hangs past the edge boards, and bent metal covers what it does not. An invariant test checks this on every design. The plan page lists the layers in order under "Keeping rain out".
+
+| Edge | Shingles | Metal |
+|---|---|---|
+| Low | Drip edge on the bare plywood, underlayment over it, starter strip, shingles 1/2 in past the fascia | Drip edge, underlayment, foam strip in butyl tape, panels 1-3/8 in past the fascia |
+| Sloping ends | Drip edge over the underlayment, starter strip, shingles 1/2 in past the rake board | Side trim over the panels, on butyl tape |
+| Ridge | Cap shingles | Ridge cap on foam strips |
+| High edge of a slanted roof | Cap on top of the shingles, down over the board | The same cap, on foam strips |
+
+- At 3:12, underlayment goes on double and metal panels get butyl tape between them. At 9:12, neither is needed.
+- Breezeway's metal roof is screwed to purlins, with no underlayment and no second layer if a panel leaks.
+- A rubber strip covers the hinge joint of every nest box lid.
+- The guidance came from search summaries, because the makers' own pages could not be opened during research. Sources disagree on whether drip edge goes over or under the underlayment on metal roofs. The plan tells builders to follow the instructions that come with their roofing (V3).
 
 **Farmhouse** differs in a few ways, explained in section 16 of the reference take-off:
 
@@ -220,7 +234,7 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 | Option | Choices | Default |
 |---|---|---|
 | Roof shape | Slanted; gable on Cottage and Homestead. Farmhouse is always a gable | Slanted |
-| Roof material | Metal, shingle, PVC | Metal |
+| Roof material | Metal, shingle | Metal |
 | Floor | Bare plywood, sheet vinyl | Vinyl |
 | Window type | Ready-made sliding window, screened opening with hinged shutter | Sliding glass |
 | Window size | 12x18, 18x23 | 18x23 |
@@ -278,15 +292,18 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 |---|---|
 | Deck plywood | Floor area / 32, rounded up to half sheets |
 | Roof sheathing (shingle; metal on every model but Breezeway) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
-| Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came up one sheet short on Cottage with a PVC roof and two banks, and one sheet over on Homestead |
-| Purlins (PVC everywhere; metal on Breezeway) | 4 rows for 4 ft depth, 6 rows for 8 ft depth, no sheathing. Gable: 3 or 4 rows on each side |
+| Nest bank, ramp and pop door plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came out one sheet over on Homestead |
+| Purlins (metal on Breezeway) | 6 rows, no sheathing |
 | Farmhouse roofing | Both sides are 40 in, so three pieces come from a 10 ft panel. The nest box lid takes one more piece, or 14 sq ft of shingles |
-| Metal or PVC panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth. A gable uses the same number, cut shorter |
-| Panel closures | 2 per roof on purlins, plus 2 under a gable's ridge cap |
-| Ridge cap (metal or PVC gable) | Roof width / 10 ft, rounded up. Shingle gables use cut-up shingles instead |
+| Metal panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth. A gable uses the same number, cut shorter |
+| Foam closure strips | 12 ft packs: the low edges, plus the same again for the ridge cap or high-edge cap |
+| Butyl tape | 50 ft rolls: under the foam strips and side trim and, below 4:12, along the laps between panels |
+| Ridge cap (metal gable) | Roof width / 10 ft, rounded up. Shingle gables use cut-up shingles instead |
 | Shingle bundles | (Roof area x 1.15, plus 1 sq ft per foot of ridge) / 33.3, rounded up |
 | Underlayment | 1 roll per sheathed roof (at least 400 sq ft, enough for two layers on the largest roof) |
-| Drip edge | Sheathed roof perimeter / 10 ft, rounded up |
+| Drip edge, side trim, high-edge cap | 10 ft lengths, with 5% added for laps and corners. Drip edge: the low edges, plus the sloping ends under shingles. Side trim: the sloping ends of a metal roof. High-edge cap: the width of a slanted roof |
+| Starter strip | Shingle roofs: low edges and sloping ends / 100 ft, rounded up |
+| Rubber strip | Per foot, the width of each nest box, rounded up |
 | Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
 | Vinyl | Floor area x 1.25, rounded up, plus 1 adhesive kit |
 | Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Bantam, Cottage and Homestead, 12 ft on Breezeway). 6 in tall on 4 ft deep models, 8 in on 8 ft deep. Divide the area by 4 ft to get roll feet. On Farmhouse, two 6 in strips along the sides, run included |
@@ -321,7 +338,6 @@ Roost length is 65 in on Farmhouse, 41 on Bantam, 89 on Cottage and Breezeway, a
 |---|---|---|
 | Flock is over the maximum | Error | Suggest the next model or a longer run |
 | Flock is between roomy and maximum | Note | It fits, but more space is better |
-| PVC roof on an enclosed coop | Warning | Lighter roof and warmer interior; see maker's guidance |
 | Mesh-top run | Warning | Clear snow promptly |
 | Total footprint over 120 sq ft | Note | Often the point where permits start. Local rules vary |
 | Every design | Note | Check zoning, setbacks and HOA rules before building |
@@ -353,12 +369,15 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `HC-48x50` | 48 in x 50 ft | 135.00 | Assumed |
 | `HC-48x100` | 48 in x 100 ft, 19 gauge | 235.40 | Listing; others 133 to 260 |
 | `SHINGLE-BDL` | Architectural shingle bundle | 44.97 | Listing |
+| `STARTER` | Starter strip shingles, 100 ft bundle | 50.00 | Assumed |
 | `UNDERLAY` | Underlayment roll | 35.00 | Assumed |
 | `DRIP-10` | Drip edge, 10 ft | 9.00 | Assumed |
 | `METAL-26x10` | Corrugated metal, 26 in x 10 ft | 32.00 | Assumed, scaled from an 8 ft listing |
-| `PVC-26x10` | Corrugated PVC, 26 in x 10 ft | 23.00 | Assumed, scaled from an 8 ft listing at 18.03 |
 | `RIDGECAP-10` | Ridge cap, 10 ft | 22.00 | Assumed |
-| `RIDGECLOSURE` | Foam closure strips, pack | 8.00 | Assumed |
+| `SIDETRIM-10` | Metal roof side (gable) trim, 10 ft | 18.00 | Assumed |
+| `HIGHCAP-10` | High-edge cap for a one-slope roof, 10 ft | 20.00 | Assumed |
+| `RIDGECLOSURE` | Foam closure strips, 12 ft pack | 8.00 | Assumed |
+| `BUTYL` | Butyl sealing tape, 50 ft roll | 12.00 | Assumed |
 | `WIN-12x18` | 12x18 flush-mount shed window with screen | 50.00 | Listing |
 | `WIN-18x23` | 18x23 flush-mount shed window with screen | 61.00 | Listing |
 | `VINYL-SF` | Sheet vinyl, per sq ft | 1.50 | Listing range 1 to 3 |
@@ -371,6 +390,7 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `HINGE-PR` | Exterior hinge pair | 8.00 | Assumed |
 | `LATCH` | Two-step predator-resistant latch | 8.00 | Assumed |
 | `POPKIT` | Pop door track and cord | 15.00 | Assumed |
+| `RUBBER-FT` | EPDM rubber strip, 6 in wide, per ft | 2.00 | Assumed |
 | `CAULK` | Exterior caulk | 7.00 | Assumed |
 | `STAIN-GAL` | Exterior stain, gallon | 38.00 | Assumed |
 | `PAVER` | Concrete paver, 12 x 12 | 3.00 | Assumed |
@@ -382,22 +402,22 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
-| Farmhouse | $1,342 | $1,477 |
-| Farmhouse + matching 4x4 run | $1,794 | $1,974 |
-| Farmhouse + matching 4x6 run | $1,985 | $2,184 |
-| Farmhouse + matching 4x8 run | $2,035 | $2,238 |
-| Bantam | $1,140 | $1,254 |
-| Cottage | $1,189 | $1,308 |
-| Cottage, gable roof | $1,292 | $1,421 |
-| Cottage + attached 8x8 run | $1,627 | $1,789 |
-| Breezeway | $1,787 | $1,966 |
-| Homestead | $1,877 | $2,065 |
-| Homestead, gable roof | $1,919 | $2,111 |
-| Homestead + attached 8x16 run | $2,507 | $2,757 |
+| Farmhouse | $1,393 | $1,533 |
+| Farmhouse + matching 4x4 run | $1,859 | $2,045 |
+| Farmhouse + matching 4x6 run | $2,060 | $2,266 |
+| Farmhouse + matching 4x8 run | $2,109 | $2,320 |
+| Bantam | $1,210 | $1,331 |
+| Cottage | $1,259 | $1,385 |
+| Cottage, gable roof | $1,363 | $1,499 |
+| Cottage + attached 8x8 run | $1,697 | $1,866 |
+| Breezeway | $1,955 | $2,151 |
+| Homestead | $1,972 | $2,169 |
+| Homestead, gable roof | $2,003 | $2,204 |
+| Homestead + attached 8x16 run | $2,602 | $2,862 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
-- Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, PVC roof instead of metal -$129.
-- Offer "ways to save". Cottage with a PVC roof, bare floor and no windows drops to about $857 before contingency.
+- Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, shingles instead of metal -$12.
+- Offer "ways to save". Cottage with a shingle roof, bare floor and no windows drops to about $1,033 before contingency.
 - Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
 - Tools are listed separately and are not in the estimate.
 
@@ -569,7 +589,7 @@ type ModelId = 'farmhouse' | 'bantam' | 'cottage' | 'breezeway' | 'homestead';
 interface Design {
   v: 1;
   model: ModelId;
-  roof: 'metal' | 'shingle' | 'pvc';
+  roof: 'metal' | 'shingle';
   roofShape: 'slant' | 'gable';
   floor: 'bare' | 'vinyl';
   windows: { type: 'slider' | 'shutter'; size: '12x18' | '18x23'; count: number };
@@ -682,11 +702,11 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 |---|---|---|
 | V1 | Rafter sizes and spacing against the current IRC or AWC span tables for the owner's snow load, especially 2x6 at 24 in over 8 ft | Structural. Research did not find a usable table |
 | V2 | 2x4 deck joists at 24 in, legs and bracing with birds, bedding and a person's weight | Structural |
-| V3 | PVC maker's guidance for use over an enclosed, vented coop | The maker limits panels to open, ventilated structures |
+| V3 | The rain edges in 6.4 against the makers' own instructions for the shingles, panels and trim bought | Only search summaries could be read. Also decide whether Breezeway's metal roof needs plywood over the coop |
 | V4 | Window rough openings against the exact product bought | Listings vary by seller |
 | V5 | Wind anchoring for every raised coop and mesh run | Only Farmhouse has anchors so far, and nobody has checked their number or strength. Tall light coops can tip |
 | V9 | Farmhouse's 9:12 roof framing, front header and nest box brackets | Structural |
-| V6 | Every price marked "Assumed" | 29 of the 39 items in the price book |
+| V6 | Every price marked "Assumed" | 33 of the 43 items in the price book |
 | V7 | GitHub Pages terms, read in full by the owner | See 12.5 |
 | V8 | Extension figures in 5.1 against the original pages | See 5.4 |
 
@@ -712,7 +732,7 @@ These are outside the website but should be settled before the first paid build:
 
 **Common designs:** [Tractor Supply plans](https://www.tractorsupply.com/a/diy-chicken-coop-plans), [My Outdoor Plans 4x8](https://myoutdoorplans.com/animals/4x8-chicken-coop-plans/), [Ana White coops](https://ana-white.com/woodworking-projects/categories/buildings/chicken-coops?page=0), [Community Chickens](https://www.communitychickens.com/5-practical-chicken-coop-designs/)
 
-**Materials:** [GAF minimum slope](https://www.gaf.com/en-us/blog/residential-roofing/minimum-slope-for-shingles-what-contractors-need-to-know-281474980375031), [metal roof slope](https://todayshomeowner.com/roofing/guides/minimum-slope-for-metal-roof/), [Palruf PVC](https://images.thdstatic.com/catalog/pdfImages/fc/fc2e730c-250a-4908-861a-28f8d3864f88.pdf), [APA wall installation](https://buildgp.com/wp-content/uploads/2018/11/APA-wall-installation-pdf.pdf), [vinyl coop floors](https://www.backyardchickens.com/threads/linoleum-coop-floors.1594047)
+**Materials:** [GAF minimum slope](https://www.gaf.com/en-us/blog/residential-roofing/minimum-slope-for-shingles-what-contractors-need-to-know-281474980375031), [metal roof slope](https://todayshomeowner.com/roofing/guides/minimum-slope-for-metal-roof/), [drip edge order](https://www.asphaltroofing.org/installation-of-drip-edge-at-eaves-and-rakes/), [starter strip and overhang](https://www.finehomebuilding.com/project-guides/roofing/the-starter-course), [underlayment and slopes, 2021 IRC](https://codes.iccsafe.org/content/IRC2021P3/chapter-9-roof-assemblies), [high edge of a shed roof](https://www.malarkeyroofing.com/app/uploads/2021/05/SteepSlope30-ShedRoof-Flashing-11-19.pdf), [metal panel edges](https://www.bestbuymetals.com/wp-content/uploads/2019/02/r-panel-install-guide.pdf), [metal on treated lumber](https://www.atas.com/wp-content/uploads/2019/07/Metal-Panels-and-Preservative-Treated-Lumber-Revised.pdf), [Palruf PVC](https://images.thdstatic.com/catalog/pdfImages/fc/fc2e730c-250a-4908-861a-28f8d3864f88.pdf), [APA wall installation](https://buildgp.com/wp-content/uploads/2018/11/APA-wall-installation-pdf.pdf), [vinyl coop floors](https://www.backyardchickens.com/threads/linoleum-coop-floors.1594047)
 
 **Prices:** [lumber](https://constructlytools.com/cost-estimators/lumber-cost-calculator/), [T1-11](https://www.homedepot.com/b/Building-Materials-Siding-Wood-Siding/Wood/N-5yc1vZc8ajZ1z0vir2), [plywood](https://www.homedepot.com/b/Lumber-Composites-Plywood-Sheathing-Plywood/N-5yc1vZc7q5), [hardware cloth](https://www.homedepot.com/p/1-2-in-48-in-x-100-ft-19-Gauge-Double-Layer-Hot-Dip-Galvanized-Hardware-Cloth-Roll-OGSA05017/335140504), [shingles](https://theroofingbrief.com/cheapest-place-to-buy-shingles/), [metal panels](https://www.metalroofingsheet.net/metal-roofing-sheets/8ft-roofing-sheet-26-gauge/8ft-dark-gray-corrugated-metal-roofing-panel/), [PVC panels](https://www.homedepot.com/b/Building-Materials-Roofing-Roof-Panels/8-ft/Corrugated/N-5yc1vZaq4rZ1z11605Z1z1tkqu), [shed windows](https://www.walmart.com/c/kp/shed-window)
 

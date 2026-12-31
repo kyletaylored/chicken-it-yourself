@@ -31,7 +31,6 @@ export const pricesChecked = longDate(new Date(`${PRICES_CHECKED}T00:00:00Z`), '
 export const ROOF_NAMES: Record<Design['roof'], string> = {
   metal: 'Corrugated metal',
   shingle: 'Asphalt shingles',
-  pvc: 'Corrugated PVC',
 };
 export const SHAPE_NAMES: Record<Design['roofShape'], string> = {
   slant: 'Slanted',
@@ -101,8 +100,6 @@ export function messageText(code: MessageCode, plan: Takeoff): string {
       return plan.layout.design.run.kind === 'detached'
         ? 'Your hens will need you to walk them to this run, so the flock size counts only the coop.'
         : 'This coop has no run. Plan on at least 8 sq ft of outdoor space per hen; 10 is better.';
-    case 'pvc-enclosed':
-      return "PVC panels are light and can make a closed coop hot. Check the maker's guidance before you buy.";
     case 'mesh-top-snow':
       return 'Snow can pile up on a wire mesh top. Clear it promptly.';
     case 'permit-footprint':

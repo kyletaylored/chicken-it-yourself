@@ -18,9 +18,9 @@ export function areaAndCountItems(
 
   const { roofLengthIn, roofWidthIn, coopFloorSqFt } = facts;
   const { lidRoofIn = 0 } = facts;
+  /** Breezeway's metal is screwed to purlins. Every other roof has plywood under it. */
+  const sheathed = design.roof === 'shingle' || design.model !== 'breezeway';
   const roofArea = (roofLengthIn * roofWidthIn) / 144;
-  const sheathed =
-    design.roof === 'shingle' || (design.roof === 'metal' && design.model !== 'breezeway');
 
   buy(
     'PAVER',
@@ -36,27 +36,40 @@ export function areaAndCountItems(
 
   // Counted from the layout: going by area came up a sheet short on some designs.
   buy('CDX-15/32', sheets.filter((s) => s.sku === 'CDX-15/32').length);
-  if (sheathed) {
-    buy('UNDERLAY', 1);
-    buy('DRIP-10', Math.ceil((2 * (roofLengthIn + roofWidthIn)) / 120));
-  } else buy('RIDGECLOSURE', 2);
   const gable = design.roofShape === 'gable';
+  // Both low edges of a gable, and the foam and tape under both sides of its ridge cap.
+  const sides = gable ? 2 : 1;
+  const lowEdges = sides * roofWidthIn;
+  const slopingEdges = 2 * roofLengthIn;
+  /** 10 ft lengths, with 5% for laps and corners. */
+  const lengths = (inches: number) => Math.ceil((inches * 1.05) / 120);
+  if (!gable) buy('HIGHCAP-10', lengths(roofWidthIn));
   if (design.roof === 'shingle') {
+    buy('UNDERLAY', 1);
+    buy('DRIP-10', lengths(lowEdges + slopingEdges));
+    buy('STARTER', Math.ceil((lowEdges + slopingEdges) / 1200));
     // The ridge takes a foot-wide strip of cut-up shingles.
     const ridge = gable ? roofWidthIn / 12 : 0;
     const lid = (lidRoofIn * 52) / 144;
     buy('SHINGLE-BDL', Math.ceil((roofArea * 1.15 + ridge + lid) / 33.3));
     buy('ROOF-FAST', 1);
   } else {
+    if (sheathed) buy('UNDERLAY', 1);
+    buy('DRIP-10', lengths(lowEdges));
+    buy('SIDETRIM-10', lengths(slopingEdges));
     // Every length down the slope divides a 10 ft panel evenly.
-    const panelFeet = (Math.ceil(roofWidthIn / 24) * roofLengthIn + lidRoofIn) / 12;
-    buy(design.roof === 'metal' ? 'METAL-26x10' : 'PVC-26x10', Math.ceil(panelFeet / 10));
-    if (gable) {
-      buy('RIDGECAP-10', Math.ceil(roofWidthIn / 120));
-      buy('RIDGECLOSURE', 2);
-    }
+    const across = Math.ceil(roofWidthIn / 24);
+    buy('METAL-26x10', Math.ceil((across * roofLengthIn + lidRoofIn) / 120));
+    if (gable) buy('RIDGECAP-10', Math.ceil(roofWidthIn / 120));
+    // The strips under the low edge and under the cap have opposite shapes, so they are not shared.
+    buy('RIDGECLOSURE', 2 * Math.ceil(lowEdges / 144));
+    // Under the closures and the side trim. Below 4 in 12, between the panels too.
+    const laps = facts.roofRise < 4 ? (across - 1) * roofLengthIn : 0;
+    buy('BUTYL', Math.ceil((2 * lowEdges + slopingEdges + laps) / 600));
     buy('ROOF-FAST', Math.ceil(roofArea / 70));
   }
+  for (const { name, shape } of parts)
+    if (name === 'Nest lid seal') buy('RUBBER-FT', Math.ceil((shape.to - shape.from) / 12));
   // One where each rafter crosses a wall: twice under a slanted roof, once in each half of a gable.
   buy('TIE', (gable ? 1 : 2) * count((p) => p.name === 'Rafter'));
 
