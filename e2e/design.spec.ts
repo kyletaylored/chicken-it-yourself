@@ -10,14 +10,14 @@ test('the home page leads to the designer', async ({ page }) => {
 
 test('A2: changing the roof changes the picture, cost and shopping list', async ({ page }) => {
   const errors = await openDesign(page);
-  await expect(page.locator('.total')).toHaveText('About $1,380');
+  await expect(page.locator('.total')).toHaveText('About $1,390');
   await changesPicture(page, () => choose(page, 'Roof', /Asphalt shingles/));
-  await expect(page.locator('.total')).toHaveText('About $1,370');
+  await expect(page.locator('.total')).toHaveText('About $1,380');
   await page.getByRole('link', { name: 'Get the plan' }).click();
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   await expect(shopping).toContainText('Architectural shingles');
   await expect(shopping).not.toContainText('Corrugated metal panel');
-  await expect(shopping).toContainText('$1,372.78');
+  await expect(shopping).toContainText('$1,377.62');
   expect(errors).toEqual([]);
 });
 
@@ -135,7 +135,7 @@ test('the A-frame comes with a metal roof and one square window', async ({ page 
   await choose(page, 'Roof', /Asphalt shingles/);
   await changesPicture(page, () => choose(page, 'Coop', /A-frame/));
   await expect(page).toHaveURL(/m=aframe&r=metal.*w=slider-18x23-0/);
-  await expect(page.locator('.total')).toHaveText('About $1,690');
+  await expect(page.locator('.total')).toHaveText('About $1,660');
   await expect(await choice(page, 'Roof', /Asphalt shingles/)).toBeDisabled();
   // Going on to another coop brings its windows back.
   await choose(page, 'Coop', /Farmhouse/);

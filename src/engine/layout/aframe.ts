@@ -38,7 +38,7 @@ const MIDDLE = W / 2;
 /** Beside the middle legs, not over them. */
 const JOISTS = [0, 16.25, 32.75, 52, 70.5] as const;
 const LEFT = [0, 19.5, 39, D - LUMBER_T] as const;
-/** Clear width of the hatch's opening. With the frame around it, one sheet of plywood covers it. */
+/** Clear width of the hatch's opening. One sheet of plywood fits in it. */
 const OPENING: Span = [D / 2 - 22.125, D / 2 + 22.125];
 /** The inner two stand on both sides of the opening. */
 const RIGHT = [0, OPENING[0] - LUMBER_T, OPENING[1], D - LUMBER_T] as const;

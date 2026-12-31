@@ -38,9 +38,9 @@ export function rainSteps({ design, facts }: Layout): string[] {
   const hatch =
     model === 'aframe'
       ? [
-          'Frame the hatch opening with 2x4s standing on edge on top of the plywood, and screw flashing down the outside of both sides, with its flat leg over the panels beside the opening.',
-          'Above the opening, screw the ramp board from the roof plywood up to the top of that frame, and close both ends with scraps. Lay the rubber sheet from 4 in under the upper panels, down the ramp and 4 in onto the hatch. Leave it loose over the hinge, and put no screws through it there.',
-          'Put foam weatherstrip on top of the frame. The edge boards of the hatch hang down outside it, like the lid of a shoebox, so rain drips onto the roof and not into the coop.',
+          'Lay foam weatherstrip on the stops and crosspieces around the hatch opening. The hatch closes on it, level with the roof.',
+          "Lap the hatch's panels about 2 in over the ones beside them, with no butyl tape there, so the hatch can lift.",
+          "Cut a 10 in strip from the rubber sheet. Tuck it 4 in under the panels above the hatch and lay the rest over the hinges, on top of the hatch's own panels. Set foam strips under it to fill the ribs, and put no screws through the part that lies on the hatch.",
           'Spray the closed hatch with a hose and look inside before any hens move in.',
         ]
       : [];

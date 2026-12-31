@@ -1,103 +1,22 @@
-import { formatInches, type Layout, type ModelId, type Part } from '../../engine';
-import { bounds, type Vec3 } from '../../engine/geometry';
-import { plural } from '../text';
+import { formatInches, type Layout } from '../../../engine';
+import { bounds } from '../../../engine/geometry';
+import { plural } from '../../text';
+import {
+  BACK,
+  END_WALLS,
+  FRONT,
+  isIn,
+  marks,
+  flatRafter,
+  ROOF_BOARDS,
+  SIDE_WALLS,
+  type Draft,
+} from './shared';
 
-/** One stage of the build. Every part of the coop is added by exactly one of them. */
-export interface Step {
-  id: string;
-  title: string;
-  /** Parts built or fitted in this step. */
-  adds: Part[];
-  /** Parts built earlier that are lifted into place now. */
-  places: Part[];
-  /** What already stands there, less anything left out of the picture to see past it. */
-  around: Part[];
-  /** Direction to look from, in engine axes. */
-  from: Vec3;
-  /** Pieces built on the ground are drawn apart. */
-  spread: boolean;
-  /** Tools and hardware. */
-  needs: string[];
-  how: string[];
-  check: string;
-}
-
-interface Draft extends Pick<Step, 'id' | 'title' | 'needs' | 'how' | 'check'> {
-  adds?: (part: Part) => boolean;
-  places?: (part: Part) => boolean;
-  from?: Vec3;
-  /** Built on the ground, and drawn without the rest. */
-  apart?: boolean;
-  hides?: (part: Part) => boolean;
-}
-
-const FRONT: Vec3 = [0.75, -1, 0.5];
-const BACK: Vec3 = [0.75, 1, 0.5];
-
-const isIn =
-  (...assemblies: string[]) =>
-  (part: Part) =>
-    assemblies.includes(part.assembly);
-const SIDE_WALLS = isIn('wall-left', 'wall-right');
-const END_WALLS = isIn('wall-front', 'wall-back');
-/** Roof boards that go on before the roofing. */
-const ROOF_BOARDS = new Set(['Fascia', 'Rake board', 'Roof sheathing']);
-
-const list = (items: readonly string[]) =>
-  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
-
-const DRAFTS: Partial<Record<ModelId, (layout: Layout) => Draft[]>> = { farmhouse };
-
-/** The build in order, for the coops whose steps are written. */
-export function buildSteps(layout: Layout): Step[] | undefined {
-  const drafts = DRAFTS[layout.design.model]?.(layout);
-  if (!drafts) return undefined;
-  const standing: Part[] = [];
-  return drafts.map((draft) => {
-    const { adds = () => false, places = () => false, from = FRONT, apart = false } = draft;
-    const { hides = () => false, id, title, needs, how, check } = draft;
-    const [added, placed] = [layout.parts.filter(adds), layout.parts.filter(places)];
-    const around = apart ? [] : standing.filter((part) => !hides(part));
-    if (!apart) standing.push(...added, ...placed);
-    return {
-      id,
-      title,
-      needs,
-      how,
-      check,
-      from,
-      spread: apart,
-      adds: added,
-      places: placed,
-      around,
-    };
-  });
-}
-
-/** Where matching boards start, measured along an axis from the front or left of the framing. */
-function marks(parts: readonly Part[], axis: 0 | 1, name: string, assembly: string): string {
-  const starts = parts
-    .filter((p) => p.name === name && p.assembly === assembly)
-    .map((p) => bounds(p.shape).min[axis]!);
-  return `${list([...new Set(starts)].sort((a, b) => a - b).map((n) => formatInches(n).replace(' in', '')))} in`;
-}
-
-/** The notch that seats a rafter on its wall: how far down the lower edge, and how deep. */
-export function rafterNotch(parts: readonly Part[]) {
-  const [ridge, inner, outer, heel] = parts.find((p) => p.name === 'Rafter')!.shape.profile;
-  const apart = (a = ridge!, b = ridge!) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  return {
-    from: apart(ridge, inner),
-    to: apart(ridge, heel),
-    level: apart(inner, outer),
-    plumb: apart(outer, heel),
-  };
-}
-
-function farmhouse({ design, parts, facts }: Layout): Draft[] {
+export function farmhouse({ design, parts, facts }: Layout): Draft[] {
   const { windows, roof, floor } = design;
   const run = design.run.kind !== 'none';
-  const notch = rafterNotch(parts);
+  const notch = flatRafter(parts).notches[0]!;
   const inches = formatInches;
   const size = (name: string, axis: 0 | 1 | 2) => {
     const { min, max } = bounds(parts.find((p) => p.name === name)!.shape);

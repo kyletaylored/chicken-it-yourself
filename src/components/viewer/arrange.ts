@@ -1,4 +1,4 @@
-import type { Assembly, Layer, ModelId, Part } from '../../engine';
+import type { Assembly, Layer, Layout, ModelId, Part } from '../../engine';
 import { bounds, type Vec3 } from '../../engine/geometry';
 
 export const LAYERS: readonly { id: Exclude<Layer, 'floor' | 'fixture'>; name: string }[] = [
@@ -146,4 +146,49 @@ export function framing(
   const reach = ({ min, max }: (typeof boxes)[number]) =>
     Math.hypot(...center.map((c, i) => Math.max(c - min[i]!, max[i]! - c)));
   return { center, radius: Math.max(...boxes.map(reach)) };
+}
+
+/** Where each hen would like to stand: loose in the yard, or as a share of the way across the run. */
+const FLOCK = [
+  { color: '#a5562b', turn: 2.4, yard: [124, 6], run: [0.22, 0.3] },
+  { color: '#f3ede0', turn: 0.5, yard: [24, -34], run: [0.55, 0.2] },
+  { color: '#3d3735', turn: 3.5, yard: [58, -44], run: [0.84, 0.36] },
+] as const;
+/** Room for a hen on every side, best first, and how tall it is. */
+export const HEN = { room: [20, 13, 8], height: 17 } as const;
+/** Steps to try around a spot, nearest first. */
+const NEARBY = Array.from({ length: 31 * 31 }, (_, i) => [(i % 31) - 15, Math.floor(i / 31) - 15])
+  .map(([x, y]) => [x! * 4, y! * 4] as const)
+  .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+
+/** Each hen in the nearest clear spot to where it would like to be. In a small run, one may not fit. */
+export function henSpots({ parts, facts }: Layout) {
+  const inside = facts.runInside;
+  const low = parts
+    .map((p) => bounds(p.shape))
+    .filter(({ min, max }) => min[2] < HEN.height && max[2] > 0.5);
+  const taken: (readonly [number, number])[] = [];
+  const clear = (x: number, y: number, room: number) =>
+    (!inside ||
+      (x > inside[0] + room &&
+        x < inside[1] - room &&
+        y > inside[2] + room &&
+        y < inside[3] - room)) &&
+    taken.every(([a, b]) => Math.hypot(a - x, b - y) > 2 * room) &&
+    low.every(
+      ({ min, max }) =>
+        x < min[0] - room || x > max[0] + room || y < min[1] - room || y > max[1] + room,
+    );
+  return FLOCK.flatMap(({ color, turn, yard, run }) => {
+    const [x, y] = inside
+      ? [inside[0] + run[0] * (inside[1] - inside[0]), inside[2] + run[1] * (inside[3] - inside[2])]
+      : yard;
+    const step = HEN.room
+      .map((room) => NEARBY.find(([a, b]) => clear(x + a, y + b, room)))
+      .find((found) => found);
+    if (!step) return [];
+    const spot = [x + step[0], y + step[1]] as const;
+    taken.push(spot);
+    return [{ color, turn, position: [...spot, 0] as Vec3 }];
+  });
 }

@@ -162,7 +162,6 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
                     layout={built}
                     model={design.model}
                     parts={parts}
-                    runInside={built.facts.runInside}
                     visible={visible}
                     selected={selected}
                     color={design.color}

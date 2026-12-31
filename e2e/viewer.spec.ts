@@ -83,7 +83,7 @@ test('works without 3D', async ({ page }) => {
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
   await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
   await choose(page, 'Roof', /Asphalt shingles/);
-  await expect(page.locator('.total')).toHaveText('About $1,370');
+  await expect(page.locator('.total')).toHaveText('About $1,380');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter/ }).click();
   await expect(page.locator('.picked')).toContainText('cut to 57-1/8 in');

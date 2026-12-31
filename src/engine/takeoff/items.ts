@@ -92,8 +92,7 @@ export function areaAndCountItems(
     count((p) => p.material === 'VENT' && !p.unit),
   );
   const hatches = named('Hatch plywood');
-  for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'LFLASH-10', 'EPDM-5x5'] as const)
-    buy(sku, hatches);
+  for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'EPDM-5x5'] as const) buy(sku, hatches);
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
   const tallGate = ['breezeway', 'farmhouse', 'garden'].includes(design.model);

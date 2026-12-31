@@ -571,3 +571,16 @@ export function roost(
 ) {
   add(tag, 'Roost', 'roost', 'SPF-2x4', cut(length), shape, 'fixture', { note: 'broad face up' });
 }
+
+/** A 2x4 across the studs at each end of the roosts, which rest on it. `top` is their underside. */
+export function roostCleats(
+  { add }: Kit,
+  ends: readonly (readonly [Wall, readonly [number, number]])[],
+  top: number,
+) {
+  for (const [w, u] of ends) {
+    const shape = wallBox(w, u, [-D2X4 - LUMBER_T, -D2X4], [top - D2X4, top]);
+    const tag = `ROOST-CLEAT-${w.faces[0]!.toUpperCase()}`;
+    add(tag, 'Roost cleat', 'roost', 'SPF-2x4', cut(u[1] - u[0]), shape, 'frame');
+  }
+}

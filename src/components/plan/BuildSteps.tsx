@@ -40,7 +40,7 @@ export default function BuildSteps({ steps, plan }: Props) {
               </ol>
               <p className="banner">
                 <span>
-                  <strong>Check:</strong> {step.check}
+                  <strong>Check:</strong> {whole(step.check)}
                 </span>
               </p>
             </div>

@@ -21,6 +21,7 @@ import {
   popDoor,
   ramp,
   roost,
+  roostCleats,
   windowMeshFt,
   windows,
 } from './openings';
@@ -123,6 +124,16 @@ export function layoutBreezeway(design: Design): Layout {
   const roostLength = D - 7;
   const bar = wallBox(partition, y, [-28, D2X4 - 28], [FLOOR + 24, FLOOR + 25.5]);
   roost(kit, 'ROOST', bar, roostLength);
+  // From the corner post to the stud in the middle.
+  const cleat = [D2X4, (COOP + LUMBER_T) / 2] as const;
+  roostCleats(
+    kit,
+    [
+      [front, cleat],
+      [back, cleat],
+    ],
+    FLOOR + 24,
+  );
   ramp(kit, partition, PARTITION[3]!, FLOOR, 60);
   const open = design.roof !== 'shingle';
   roof(kit, { ...design, W, D, top: TOP, rafters: RAFTERS, open });

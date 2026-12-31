@@ -419,19 +419,16 @@
 .rafter polygon {
   fill: #f2dfc0;
   stroke: var(--ink);
-  stroke-width: 0.12;
 }
 .rafter path {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 0.1;
 }
 .rafter text {
-  font-size: 1.3px;
   font-weight: 600;
   text-anchor: middle;
 }
-.steps .how .size {
+.steps .size {
   white-space: nowrap;
 }
 .steps .how {

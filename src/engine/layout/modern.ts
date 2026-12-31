@@ -14,6 +14,7 @@ import {
   popDoor,
   ramp,
   roost,
+  roostCleats,
   windowMeshFt,
   windows,
 } from './openings';
@@ -127,6 +128,16 @@ export function layoutModern(design: Design): Layout {
     const bar = box(D2X4, W - D2X4, y, y + D2X4, FLOOR + 30, FLOOR + 31.5);
     roost(kit, `ROOST-${i + 1}`, bar, roostLength);
   }
+  // Both roosts share a cleat at each end, across the studs in the middle and beside them.
+  const cleat = [(D - LUMBER_T) / 2, ROOSTS[1] + D2X4] as const;
+  roostCleats(
+    kit,
+    [
+      [left, cleat],
+      [right, cleat],
+    ],
+    FLOOR + 30,
+  );
   leanRoof(kit, {
     roof: design.roof,
     W,

@@ -1,17 +1,17 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`the picture of the A-frame shows it as it is now 1`] = `"d5c5aa36d1e6"`;
+exports[`the picture of the A-frame shows it as it is now 1`] = `"e2ca09d68432"`;
 
-exports[`the picture of the Bantam shows it as it is now 1`] = `"e6ef76ca95ee"`;
+exports[`the picture of the Bantam shows it as it is now 1`] = `"cbbcd7ac3340"`;
 
-exports[`the picture of the Breezeway shows it as it is now 1`] = `"3f83b6861661"`;
+exports[`the picture of the Breezeway shows it as it is now 1`] = `"0a7678ddbf8a"`;
 
-exports[`the picture of the Cottage shows it as it is now 1`] = `"23d81e47615b"`;
+exports[`the picture of the Cottage shows it as it is now 1`] = `"b7b869ed191d"`;
 
 exports[`the picture of the Farmhouse shows it as it is now 1`] = `"d9654f0e326c"`;
 
-exports[`the picture of the Garden cottage shows it as it is now 1`] = `"410001ec872d"`;
+exports[`the picture of the Garden cottage shows it as it is now 1`] = `"14d0312dc73e"`;
 
-exports[`the picture of the Homestead shows it as it is now 1`] = `"ba5b027a4b48"`;
+exports[`the picture of the Homestead shows it as it is now 1`] = `"bf103aa1fa1c"`;
 
-exports[`the picture of the Modern shows it as it is now 1`] = `"6b3448079997"`;
+exports[`the picture of the Modern shows it as it is now 1`] = `"b8b60b64551f"`;

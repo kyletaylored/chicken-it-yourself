@@ -15,7 +15,16 @@ import {
   type Wall,
 } from './kit';
 import { LID_ROOF_IN, nestBox, nestFrame, type NestBox } from './nestbox';
-import { DOOR, innerWindow, popDoor, ramp, roost, windowMeshFt, windows } from './openings';
+import {
+  DOOR,
+  innerWindow,
+  popDoor,
+  ramp,
+  roost,
+  roostCleats,
+  windowMeshFt,
+  windows,
+} from './openings';
 import { runEndMesh, runGate, runPanels, runPeak, runSides } from './peakedrun';
 import { apron, underMesh } from './run';
 import {
@@ -129,23 +138,12 @@ export function layoutFarmhouse(design: Design): Layout {
   const roostLength = D - 2 * D2X4;
   const bar = box(ROOST_X, ROOST_X + D2X4, D2X4, D - D2X4, FLOOR + 24, FLOOR + 25.5);
   roost(kit, 'ROOST', bar, roostLength);
-  // Neither end of the roost lines up with a stud, so it rests on a cleat across two of them.
-  for (const [tag, w, u] of [
-    ['F', front, [D2X4, ROOST_X + D2X4]],
-    ['B', back, [D2X4, (W + LUMBER_T) / 2]],
-  ] as const) {
-    const z = [FLOOR + 24 - D2X4, FLOOR + 24] as const;
-    const shape = wallBox(w, u, [-D2X4 - LUMBER_T, -D2X4], z);
-    kit.add(
-      `ROOST-CLEAT-${tag}`,
-      'Roost cleat',
-      'roost',
-      'SPF-2x4',
-      cut(u[1] - u[0]),
-      shape,
-      'frame',
-    );
-  }
+  // Neither end of the roost lines up with a stud.
+  const cleats = [
+    [front, [D2X4, ROOST_X + D2X4]],
+    [back, [D2X4, (W + LUMBER_T) / 2]],
+  ] as const;
+  roostCleats(kit, cleats, FLOOR + 24);
 
   const rafters = [...STUDS, ...(run ? runRafters(run) : [])];
   const ends = run ? 3 : 2;

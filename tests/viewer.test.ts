@@ -1,11 +1,11 @@
 import type { BufferAttribute } from 'three';
 import { describe, expect, it } from 'vitest';
-import { explodeOffset, framing, isVisible } from '../src/components/viewer/arrange';
+import { explodeOffset, framing, HEN, henSpots, isVisible } from '../src/components/viewer/arrange';
 import { solidGeometry } from '../src/components/viewer/solids';
-import { formatInches, layout, partGroups, takeoff } from '../src/engine';
+import { formatInches, layout, MODELS, partGroups, takeoff } from '../src/engine';
 import { MODEL_IDS } from '../src/engine/design';
 import { bounds, polygonArea } from '../src/engine/geometry';
-import { coop, cottage, SEED_PRICES } from './helpers';
+import { allRuns, coop, cottage, SEED_PRICES } from './helpers';
 
 const full = [
   cottage({ nestBanks: 2, windows: { type: 'slider', size: '18x23', count: 4 } }),
@@ -129,3 +129,24 @@ it.each([
   [48.578, '48-9/16 in'],
   [0.75, '3/4 in'],
 ])('writes %f as %s', (length, text) => expect(formatInches(length)).toBe(text));
+
+it('keeps the hens clear of every coop, ramp and run', () => {
+  const designs = [...Object.values(MODELS).map((m) => m.defaults), ...allRuns()];
+  for (const d of designs) {
+    const built = layout(d);
+    const hens = henSpots(built);
+    expect(hens.length, d.model).toBeGreaterThan(built.facts.runInside ? 0 : 2);
+    for (const { color, position } of hens) {
+      const [x, y] = position;
+      const hit = built.parts.filter((p) => {
+        const { min, max } = bounds(p.shape);
+        const near = x > min[0] - 7 && x < max[0] + 7 && y > min[1] - 7 && y < max[1] + 7;
+        return near && min[2] < HEN.height && max[2] > 0.5;
+      });
+      expect(
+        hit.map((p) => p.id),
+        `${d.model} ${color}`,
+      ).toEqual([]);
+    }
+  }
+});

@@ -164,11 +164,7 @@ export default function Plan() {
 
       <section aria-labelledby="steps">
         <h2 id="steps">Build steps</h2>
-        {steps ? (
-          <BuildSteps steps={steps} plan={plan} />
-        ) : (
-          <p>Only the Farmhouse has them so far.</p>
-        )}
+        <BuildSteps steps={steps} plan={plan} />
       </section>
 
       <section aria-labelledby="small-print">

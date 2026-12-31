@@ -58,7 +58,6 @@ export const PRICE_BOOK = {
   'RIDGECAP-10': item('Ridge cap, 10 ft', 'Roofing', 22),
   'SIDETRIM-10': item('Metal roof side (gable) trim, 10 ft', 'Roofing', 18),
   'HIGHCAP-10': item('High-edge cap for a one-slope roof, 10 ft', 'Roofing', 20),
-  'LFLASH-10': item('L-shaped roof flashing, 10 ft', 'Roofing', 14),
   'EPDM-5x5': item('EPDM rubber sheet, 5 x 5 ft', 'Roofing', 25),
   RIDGECLOSURE: item('Foam closure strips, 12 ft pack', 'Roofing', 8),
   BUTYL: item('Butyl sealing tape, 50 ft roll', 'Roofing', 12),

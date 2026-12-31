@@ -46,21 +46,21 @@ test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await openPlan(page);
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   const total = shopping.locator('.grand td');
-  await expect(total).toHaveText('$1,384.94');
+  await expect(total).toHaveText('$1,389.78');
   await shopping.getByLabel('Price of 2x4x8 stud').fill('5');
-  await expect(total).toHaveText('$1,401.44');
+  await expect(total).toHaveText('$1,406.94');
   await shopping.getByLabel('Already have: Exterior caulk').check();
-  await expect(total).toHaveText('$1,386.04');
+  await expect(total).toHaveText('$1,391.54');
   await shopping.getByLabel('Sales tax, percent').fill('8.25');
-  await expect(total).toHaveText('$1,500.39');
+  await expect(total).toHaveText('$1,506.35');
 
   await page.reload();
-  await expect(total).toHaveText('$1,500.39');
+  await expect(total).toHaveText('$1,506.35');
   await page.goto('design/');
-  await expect(page.locator('.total')).toHaveText('About $1,500');
+  await expect(page.locator('.total')).toHaveText('About $1,510');
   await openPlan(page);
   await page.getByRole('button', { name: 'Reset my prices' }).click();
-  await expect(total).toHaveText('$1,384.94');
+  await expect(total).toHaveText('$1,389.78');
 });
 
 test('emptying a price brings ours back', async ({ page }) => {
@@ -78,7 +78,7 @@ test('downloads the shopping list', async ({ page }) => {
   await page.getByRole('button', { name: /spreadsheet/ }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('coop-shopping-list.csv');
-  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,25,4.40,110.00,');
+  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,26,4.40,114.40,');
 });
 
 test('A4: prints without navigation or cut-off tables', async ({ page }) => {
@@ -125,11 +125,4 @@ test('without 3D, build steps use flat drawings', async ({ page }) => {
   const steps = page.getByRole('region', { name: 'Build steps' });
   await expect(steps.getByRole('img')).toHaveCount(14);
   await expect(steps.locator('img')).toHaveCount(0);
-});
-
-test('a coop without steps says so', async ({ page }) => {
-  await page.goto('plan/?v=1&m=garden');
-  await expect(page.getByRole('region', { name: 'Build steps' })).toContainText(
-    'Only the Farmhouse has them so far.',
-  );
 });

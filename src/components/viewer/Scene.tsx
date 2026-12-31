@@ -17,7 +17,7 @@ import {
 import type { Design, Layout, ModelId, Part } from '../../engine';
 import type { Vec3 } from '../../engine/geometry';
 import { colorsFor, finishOf, INK, type Finish } from '../appearance';
-import { explodeOffset, framing, VIEWS, type ViewId } from './arrange';
+import { explodeOffset, framing, VIEWS, type ViewId, henSpots } from './arrange';
 import Sizes from './Sizes';
 import { solidGeometry } from './solids';
 
@@ -31,7 +31,6 @@ interface Props {
   layout: Layout;
   model: ModelId;
   parts: readonly Part[];
-  runInside: Layout['facts']['runInside'];
   visible: ReadonlySet<string>;
   selected: ReadonlySet<string>;
   color: Design['color'];
@@ -75,32 +74,12 @@ export default function Scene(props: Props) {
         <Coop {...props} />
         {props.sizes && <Sizes layout={props.layout} />}
         {props.person && <Person position={[-34, -30, 0]} />}
-        {props.hens &&
-          FLOCK.map(({ color, turn, yard, run }) => (
-            <Hen key={color} position={henSpot(yard, run, props.runInside)} {...{ turn, color }} />
-          ))}
+        {props.hens && henSpots(props.layout).map((hen) => <Hen key={hen.color} {...hen} />)}
         <Yard />
       </group>
       <Sky />
     </Canvas>
   );
-}
-
-/** Where each hen stands: loose in the yard, or as a share of the way across the run. */
-const FLOCK = [
-  { color: '#a5562b', turn: 2.4, yard: [124, 6], run: [0.22, 0.3] },
-  { color: '#f3ede0', turn: 0.5, yard: [24, -34], run: [0.55, 0.14] },
-  { color: '#3d3735', turn: 3.5, yard: [58, -44], run: [0.84, 0.36] },
-] as const;
-
-function henSpot(
-  yard: readonly [number, number],
-  run: readonly [number, number],
-  inside: Props['runInside'],
-): Vec3 {
-  if (!inside) return [...yard, 0];
-  const [x0, x1, y0, y1] = inside;
-  return [x0 + run[0] * (x1 - x0), y0 + run[1] * (y1 - y0), 0];
 }
 
 /** Lights the coop from the front right, with shadows wide enough for it pulled apart. */

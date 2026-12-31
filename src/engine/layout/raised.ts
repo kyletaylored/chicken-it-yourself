@@ -22,6 +22,7 @@ import {
   popDoor,
   ramp,
   roost,
+  roostCleats,
   splitNestBank,
   windowMeshFt,
   windows,
@@ -204,6 +205,15 @@ function layoutRaised(design: Design, shape: Shape): Layout {
 
   const roostLength = W - 7;
   roost(kit, 'ROOST', box(D2X4, W - D2X4, 17.5, 21, FLOOR + 24, FLOOR + 25.5), roostLength);
+  const cleat = [STUDS_Y[0], STUDS_Y[1] + LUMBER_T] as const;
+  roostCleats(
+    kit,
+    [
+      [left, cleat],
+      [right, cleat],
+    ],
+    FLOOR + 24,
+  );
   ramp(kit, right, popBay, FLOOR, shape.rampLength);
   roof(kit, { ...design, W: shape.roofW, D, top: TOP, rafters: shape.rafters });
 

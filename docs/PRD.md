@@ -221,15 +221,14 @@ The space between rafters is left open at both eaves and covered with hardware c
 
 ### 6.5 Roof hatch
 
-Part of A-frame's right slope lifts up for cleaning. Rain is kept out in five places:
+Part of A-frame's right slope lifts up for cleaning. It lies in the roof, level with it. Rain is kept out in four places:
 
-1. A raised frame of 2x4s on edge stands on the plywood around the opening, with flashing up the outside of its sides.
-2. The hatch lies on that frame, on foam strip, and its edge boards hang down outside it.
-3. Above the opening, a plywood ramp leads water up and over the top of the frame, while still falling away from the ridge.
-4. A rubber sheet runs from under the upper panels, over the ramp and the hinges, onto the hatch.
-5. The hatch runs past the low edge of the roof, so there is no seam at the bottom.
+1. The hatch's panels lap about 2 in over the ones beside them, like any other joint in the roof.
+2. A rubber strip runs from under the panels above, over the hinges, onto the hatch's own panels.
+3. The hatch closes on foam strip, on stops inside the opening.
+4. The hatch runs past the low edge of the roof, so there is no seam at the bottom.
 
-It weighs about 60 lb, and needs gas struts, two latches and two pairs of hinges.
+It weighs about 55 lb, and needs gas struts, two latches and two pairs of hinges.
 
 Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md), which is the contract where a rule here is less specific.
 
@@ -337,7 +336,7 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Farmhouse roofing | Both sides are 40 in, so three pieces come from a 10 ft panel. The nest box lid takes one more piece, or 14 sq ft of shingles |
 | Modern roofing | One 8 ft panel per 24 in of roof width, rounded up, plus one for the lid |
 | A-frame roofing | Three 8 ft panels on the left and four on the right. The nest box lid comes from the hatch's offcuts |
-| Roof hatch | Gas struts, weatherstrip, L flashing and a 5x5 ft rubber sheet, 1 of each |
+| Roof hatch | Gas struts, weatherstrip and a 5x5 ft rubber sheet, 1 of each |
 | A-frame floor plywood | 1-1/2 sheets, because the pieces don't fit on one |
 | Garden cottage roofing | Both sides are 60 in, so two pieces come from a 10 ft panel. The lid is the same as Farmhouse's |
 | Metal panels | Roof width / 24, rounded up. Halve and round up for 4 ft depth. A gable uses the same number, cut shorter |
@@ -425,7 +424,6 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `RIDGECAP-10` | Ridge cap, 10 ft | 22.00 | Assumed |
 | `SIDETRIM-10` | Metal roof side (gable) trim, 10 ft | 18.00 | Assumed |
 | `HIGHCAP-10` | High-edge cap for a one-slope roof, 10 ft | 20.00 | Assumed |
-| `LFLASH-10` | L-shaped roof flashing, 10 ft | 14.00 | Assumed |
 | `EPDM-5x5` | EPDM rubber sheet, 5 x 5 ft | 25.00 | Assumed |
 | `RIDGECLOSURE` | Foam closure strips, 12 ft pack | 8.00 | Assumed |
 | `BUTYL` | Butyl sealing tape, 50 ft roll | 12.00 | Assumed |
@@ -752,7 +750,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
 | M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 24 of the reference take-off |
-| M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Farmhouse steps are built** and follow the roof, floor, windows and run. Steps for the other coops and the shop packet come next |
+| M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Steps for all eight coops are built** and follow the roof, floor, windows and run. The shop packet comes next |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
 | M8 | Public launch | Section 15 is complete |
@@ -776,6 +774,7 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 | V10 | Garden cottage's 2x6 ridge beam (8 ft spans, no ties, over the run too), how the rafters are fastened to it, and the header under its front post | Structural |
 | V11 | Modern's 2x4 rafters (5 ft 5 in between walls, 24 in apart, notched 1-1/8 in at the walls) against local snow, and the header over its long window | Structural |
 | V12 | A-frame's frame: how the rafters are held at the floor and ridge, the opening in the right slope, wind on such tall sides, the struts, and whether the hatch stays dry | Structural, and a hose test on the first build |
+| V13 | Small framing gaps found while writing the build steps: gates on Bantam, Breezeway and the add-on runs have no diagonal brace; the nest hinge board on the four older coops meets the studs only; some floor plywood joints cross the joists with no block under them; the front fly rafters on Modern are held only by the roof boards around them | Not decided yet |
 | V6 | Every price marked "Assumed" | 33 of the 43 items in the price book |
 | V7 | GitHub Pages terms, read in full by the owner | See 12.5 |
 | V8 | Extension figures in 5.1 against the original pages | See 5.4 |

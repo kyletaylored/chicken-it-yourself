@@ -13,6 +13,7 @@ import {
   nestNotch,
   popDoor,
   roost,
+  roostCleats,
   windowMeshFt,
   windows,
 } from './openings';
@@ -227,6 +228,18 @@ export function layoutHomestead(design: Design): Layout {
       box(x, x + D2X4, D2X4, D - D2X4, FLOOR + 36, FLOOR + 37.5),
       roostLength,
     );
+  // From the corner to the stud in the middle.
+  const cleat = gable
+    ? ([(W - LUMBER_T) / 2, W - D2X4] as const)
+    : ([D2X4, (W + LUMBER_T) / 2] as const);
+  roostCleats(
+    coop,
+    [
+      [wall('front', 0, 'wall-front'), cleat],
+      [wall('back', D, 'wall-back'), cleat],
+    ],
+    FLOOR + 36,
+  );
   roof(coop, { ...design, W, D, top: TOP, rafters: STUDS_X });
 
   const coopSqFt = (W * D) / 144;

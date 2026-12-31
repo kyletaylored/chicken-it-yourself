@@ -291,8 +291,8 @@ export function addOnRunMeshFt(run: Design['run'], shared: number): number {
 export const addOnRunSqFt = (run: Design['run']) =>
   run.kind === 'none' ? 0 : (run.length * RUN_WIDTH) / 144;
 
-/** Clear path between a coop and a run that stands on its own. */
-const DETACHED_GAP = 36;
+/** Space between a coop and a run that stands on its own, so there is a path past the coop's ramp. */
+const DETACHED_GAP = 96;
 
 /** Left end of an add-on run: against the coop's corner trim, or a path away. */
 export const runStart = (kind: 'attached' | 'detached', W: number) =>

@@ -68,7 +68,7 @@ describe('cost options', () => {
     const all = takeoff(cottage(), { prices: SEED_PRICES });
     const some = takeoff(cottage(), { prices: SEED_PRICES, owned: new Set(['SPF-2x4x8']) });
     const line = some.items.find((i) => i.sku === 'SPF-2x4x8')!;
-    expect(line).toMatchObject({ qty: 25, owned: true, total: 0 });
-    expect(some.subtotal).toBeCloseTo(all.subtotal - 25 * 4.4, 2);
+    expect(line).toMatchObject({ qty: 26, owned: true, total: 0 });
+    expect(some.subtotal).toBeCloseTo(all.subtotal - 26 * 4.4, 2);
   });
 });

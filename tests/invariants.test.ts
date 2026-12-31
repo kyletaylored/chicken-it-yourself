@@ -67,6 +67,25 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
       }
   });
 
+  it('rests both ends of every roost on something', () => {
+    const near = (a: Part, b: Part) => {
+      const [p, q] = [bounds(a.shape), bounds(b.shape)];
+      return [0, 1, 2].every((i) => p.min[i]! <= q.max[i]! + 0.01 && q.min[i]! <= p.max[i]! + 0.01);
+    };
+    for (const d of designs) {
+      const { parts } = layout(d);
+      const cleats = parts.filter((p) => /^Roost (cleat|leg)$/.test(p.name));
+      for (const r of parts.filter((p) => p.name === 'Roost'))
+        expect(
+          cleats.filter((c) => near(c, r)),
+          `${label(d)} ${r.id}`,
+        ).toHaveLength(2);
+      const studs = parts.filter((p) => p.layer === 'frame' && /^wall/.test(p.assembly));
+      for (const c of cleats.filter((p) => p.name === 'Roost cleat'))
+        expect(studs.filter((s) => near(c, s)).length, `${label(d)} ${c.id}`).toBeGreaterThan(1);
+    }
+  });
+
   it('never cuts two openings into the same space', () => {
     for (const d of designs)
       for (const p of layout(d).parts) {
@@ -578,7 +597,8 @@ describe('A-frame geometry', () => {
   it('opens the hatch without hitting anything', () => {
     const moving = parts.filter((p) => p.assembly === 'hatch' && p.name !== 'Gas strut' && p.solid);
     const still = parts.filter((p) => p.assembly !== 'hatch');
-    const hinge = find('HATCH').shape.profile[0]!;
+    // On its outer face, at the top.
+    const hinge = find('HATCH').shape.profile[3]!;
     for (let a = 5; a <= 75; a += 5)
       expect(hits(swing(moving, hinge, a), still), `${a}°`).toEqual([]);
   });
@@ -603,16 +623,25 @@ describe('A-frame geometry', () => {
     expect(sill - floor).toBeGreaterThan(2 * (top - floor));
   });
 
-  it('covers the raised frame on every side of the hatch', () => {
-    const lid = bounds(find('HATCH').shape);
-    for (const p of named('Raised hatch frame')) {
-      const { min, max } = bounds(p.shape);
-      expect(lid.min[1]).toBeLessThan(min[1]);
-      expect(lid.max[1]).toBeGreaterThan(max[1]);
-    }
-    const edge = bounds(find('HATCH-EDGE-L').shape);
-    const side = bounds(find('HATCH-CURB-L').shape);
-    expect(edge.max[1]).toBeLessThan(side.min[1]);
+  it('sets the hatch level with the roof, under panels that lap its joints', () => {
+    // Height above the slope, from any corner of a part's outline.
+    const heights = (id: string) =>
+      find(id).shape.profile.map(([x, z]) => Math.round((2 * x + z) * 1e6) / 1e6);
+    expect(Math.max(...heights('HATCH'))).toBe(Math.max(...heights('SHEATHING-R2')));
+    expect(Math.min(...heights('HATCH'))).toBe(Math.min(...heights('SHEATHING-R2')));
+    const across = (name: string) => {
+      const all = named(name).map((p) => bounds(p.shape));
+      return [
+        Math.min(...all.map((b) => b.min[1])),
+        Math.max(...all.map((b) => b.max[1])),
+      ] as const;
+    };
+    const [from, to] = across('Hatch panel');
+    const [front, back] = named('Roof panel beside the hatch').map((p) => p.shape);
+    expect(front!.to - from).toBeGreaterThanOrEqual(1.99);
+    expect(to - back!.from).toBeGreaterThanOrEqual(1.99);
+    // The rubber covers the hatch's whole width.
+    expect(across('Rubber over the hatch hinge')).toEqual([from, to]);
   });
 
   it('cuts the hatch and each side of the roof from whole sheets and panels', () => {
@@ -652,6 +681,18 @@ describe('attached runs', () => {
         ...parts.filter((p) => p.name === 'Fly rafter').map((p) => bounds(p.shape).min[2]),
       );
       expect(eave, label(d)).toBeGreaterThan(top - 1);
+    }
+  });
+
+  it('stands a detached run clear of the ramp', () => {
+    for (const model of ['cottage', 'homestead'] as const) {
+      const { parts } = layout(coop(model, { run: { kind: 'detached', length: 96 } }));
+      const near = (run: boolean) =>
+        parts
+          .filter((p) => /^(run|gate)/.test(p.assembly) === run && p.material !== 'HC')
+          .map((p) => bounds(p.shape));
+      const coopEnd = Math.max(...near(false).map((b) => b.max[0]));
+      expect(Math.min(...near(true).map((b) => b.min[0])) - coopEnd).toBeGreaterThan(30);
     }
   });
 
