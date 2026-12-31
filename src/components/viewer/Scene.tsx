@@ -186,6 +186,7 @@ const OPENING_TIME = 0.8;
 function Moving({ move, open, children }: { move: Move; open: boolean; children: ReactNode }) {
   const group = useRef<Group>(null);
   const share = useRef(open ? 1 : 0);
+  const resting = useRef(true);
   const { turn, slide } = move;
   const about = useMemo(() => new Vector3(...(turn?.about ?? [0, 0, 1])), [turn]);
   useFrame(({ invalidate }, delta) => {
@@ -193,13 +194,14 @@ function Moving({ move, open, children }: { move: Move; open: boolean; children:
     if (!g) return;
     const goal = open ? 1 : 0;
     // After a rest, the first frame counts all the time since the last one.
-    const step = smooth() ? Math.min(delta, 1 / 30) / OPENING_TIME : 1;
+    const step = smooth() ? (resting.current ? 1 / 60 : delta) / OPENING_TIME : 1;
     const now = share.current;
     share.current = goal > now ? Math.min(goal, now + step) : Math.max(goal, now - step);
     const at = share.current;
     const eased = at * at * (3 - 2 * at);
     if (turn) g.quaternion.setFromAxisAngle(about, (eased * turn.degrees * Math.PI) / 180);
     if (slide) g.position.set(...slide).multiplyScalar(eased);
+    resting.current = at === goal;
     if (at !== goal) invalidate();
   });
   const at = turn?.at ?? ([0, 0, 0] as const);

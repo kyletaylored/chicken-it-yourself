@@ -25,7 +25,16 @@ import CoopDrawing from '../CoopDrawing';
 import Icon from '../Icon';
 import SizedDrawing from '../SizedDrawing';
 import { COLOR_NAMES, plural, SHAPE_NAMES } from '../text';
-import { isVisible, LAYERS, VIEWS, type ViewId } from './arrange';
+import {
+  isVisible,
+  LAYERS,
+  sectionName,
+  sectionOf,
+  sectionsIn,
+  VIEWS,
+  type SectionId,
+  type ViewId,
+} from './arrange';
 import type { CameraHandle } from './Scene';
 import './viewer.css';
 
@@ -60,6 +69,7 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
   const [mode, setMode] = useState<'waiting' | '3d' | 'flat'>('waiting');
   const [view, setView] = useState<ViewId>('corner');
   const [hidden, setHidden] = useState<ReadonlySet<Layer>>(new Set());
+  const [away, setAway] = useState<ReadonlySet<SectionId>>(new Set());
   const [exploded, setExploded] = useState(0);
   const [sizes, setSizes] = useState(false);
   const [person, setPerson] = useState(false);
@@ -81,9 +91,18 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
   const groups = useMemo(() => partGroups(parts), [parts]);
   const group = groups.find((g) => g.key === chosen?.key);
   const visible = useMemo(
-    () => new Set(parts.filter((p) => isVisible(p, hidden, view)).map((p) => p.id)),
-    [parts, hidden, view],
+    () =>
+      new Set(
+        parts
+          .filter((p) => isVisible(p, hidden, view) && !away.has(sectionOf(design.model, p)))
+          .map((p) => p.id),
+      ),
+    [parts, hidden, view, away],
   );
+  const sections = useMemo(() => sectionsIn(design.model, parts), [parts]);
+  const gone = sections.filter((id) => away.has(id));
+  const picked = chosen?.part ?? parts.find((p) => p.id === group?.partIds[0]);
+  const section = picked && sectionOf(design.model, picked);
   const selected = useMemo(() => {
     if (!group || !chosen?.part) return new Set(group?.partIds);
     const whole = chosen.part.unit ?? chosen.part.id;
@@ -123,8 +142,18 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
       if (!next.delete(layer)) next.add(layer);
       return next;
     });
+  /** Hides a large part, or puts it back. */
+  const putAway = (id: SectionId) => {
+    setAway((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+    setChosen(undefined);
+  };
   const reset = () => {
     setHidden(new Set());
+    setAway(new Set());
     setExploded(0);
     setChosen(undefined);
     setOpened(new Set());
@@ -204,15 +233,30 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
                   {group.length !== undefined && <>, cut to {formatInches(group.length)}</>}
                   {group.size && <>, {formatSize(group.size)}</>}
                   {group.note && <> ({group.note})</>}.{' '}
-                  {group.qty === 1 ? 'The coop has one.' : `The coop has ${group.qty}.`}
+                  <span className="count">
+                    {group.qty === 1 ? 'The coop has one.' : `The coop has ${group.qty}.`}
+                  </span>
                 </p>
                 {chosen?.part && group.qty > 1 && (
                   <button type="button" onClick={() => setChosen({ key: group.key })}>
                     Show all
                   </button>
                 )}
+                {mode !== 'flat' && section && (
+                  <button type="button" onClick={() => putAway(section)}>
+                    {away.has(section) ? 'Show' : 'Hide'} {sectionName(section).toLowerCase()}
+                  </button>
+                )}
                 <button type="button" onClick={() => setChosen(undefined)}>
                   Clear
+                </button>
+              </>
+            )}
+            {!group && mode !== 'flat' && gone.length > 0 && (
+              <>
+                <p>Hidden: {gone.map((id) => sectionName(id).toLowerCase()).join(', ')}</p>
+                <button type="button" onClick={() => setAway(new Set())}>
+                  Put back
                 </button>
               </>
             )}
@@ -309,6 +353,15 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
                   <input type="checkbox" checked={person} onChange={() => setPerson(!person)} />
                   Person, 5 ft 8 in
                 </label>
+              </fieldset>
+              <fieldset>
+                <legend>Large parts</legend>
+                {sections.map((id) => (
+                  <label key={id}>
+                    <input type="checkbox" checked={!away.has(id)} onChange={() => putAway(id)} />
+                    {sectionName(id)}
+                  </label>
+                ))}
               </fieldset>
               <fieldset>
                 <legend>Open</legend>

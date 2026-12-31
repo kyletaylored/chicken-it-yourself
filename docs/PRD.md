@@ -524,6 +524,7 @@ Both lead to the same configurator with choices filled in.
 
 - Rotate, zoom and reset. Presets for front, back, inside and top.
 - **Layers:** show or hide roof, siding, framing and hardware cloth. "Inside" hides the roof and the front wall.
+- **Large parts:** hide the roof, a wall, the run and so on, each with everything fixed to it. Do it from a part someone picked, or with checkboxes. The bar over the picture says what is hidden, with a button to put it back.
 - **Exploded view** slider that separates the assemblies.
 - Select a part to see its name, material and cut length, and highlight its line in the cut list.
 - **Open doors** button that opens every door, lid, gate and hatch the way it really opens. Clicking a door opens that one. "Look closer" has a checkbox for each, and there a click tells what a part is instead.

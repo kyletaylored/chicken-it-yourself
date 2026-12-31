@@ -19,6 +19,47 @@ export const VIEWS: Record<ViewId, { name: string; from: Vec3 }> = {
   inside: { name: 'Inside', from: [0.3, -1, 0.75] },
 };
 
+const wall = (side: 'front' | 'back' | 'left' | 'right') =>
+  [`wall-${side}`, `windows-${side}`, `trim-${side}`, `pop-door-${side}`] as const;
+
+/** The large parts of a coop, each with everything fixed to it, that can be hidden one by one. */
+const SECTIONS = {
+  roof: { name: 'Roof', has: ['roof', 'roof-frame', 'hatch'] },
+  front: { name: 'Front wall', has: [...wall('front'), 'doors'] },
+  back: { name: 'Back wall', has: wall('back') },
+  left: { name: 'Left wall', has: wall('left') },
+  right: { name: 'Right wall', has: wall('right') },
+  partition: { name: 'Partition', has: ['partition'] },
+  nests: { name: 'Nest boxes', has: ['nests-front', 'nests-back', 'nests-left', 'nests-right'] },
+  roosts: { name: 'Roosts', has: ['roost'] },
+  floor: { name: 'Floor', has: ['deck'] },
+  base: { name: 'Base', has: ['base'] },
+  ramp: { name: 'Ramp', has: ['ramp'] },
+  porch: { name: 'Porch', has: ['porch'] },
+  run: {
+    name: 'Run',
+    has: ['run', 'run-front', 'run-back', 'run-left', 'run-right', 'run-top', 'gate', 'apron'],
+  },
+} satisfies Record<string, { name: string; has: readonly Assembly[] }>;
+export type SectionId = keyof typeof SECTIONS;
+export const sectionName = (id: SectionId) => SECTIONS[id].name;
+const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
+const SECTION_OF = new Map<Assembly, SectionId>(
+  SECTION_IDS.flatMap((id) => SECTIONS[id].has.map((a) => [a, id] as const)),
+);
+
+export function sectionOf(model: ModelId, { assembly }: Part): SectionId {
+  // On Breezeway, the doors and the chicken door are in the wall between coop and run.
+  const inside = model === 'breezeway' && (assembly === 'doors' || assembly === 'pop-door-right');
+  return inside ? 'partition' : SECTION_OF.get(assembly)!;
+}
+
+/** The sections a coop has, in a fixed order. */
+export function sectionsIn(model: ModelId, parts: readonly Part[]): SectionId[] {
+  const found = new Set(parts.map((p) => sectionOf(model, p)));
+  return SECTION_IDS.filter((id) => found.has(id));
+}
+
 /** Taken away to look inside: the front wall and everything overhead. */
 const INSIDE_HIDES = new Set<Assembly>([
   'wall-front',

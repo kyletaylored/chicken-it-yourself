@@ -139,3 +139,19 @@ test('clicking a door opens it', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Close doors' })).toBeVisible();
   await expect(page.locator('.picked')).toBeEmpty();
 });
+
+test('hides a large part, and puts it back', async ({ page }) => {
+  const errors = await openDesign(page);
+  const picked = page.locator('.picked');
+  await page.getByRole('button', { name: 'Look closer' }).click();
+  await page.getByRole('button', { name: /^Front siding/ }).click();
+  await changesPicture(page, () => picked.getByRole('button', { name: 'Hide front wall' }).click());
+  await expect(picked).toContainText('Hidden: front wall');
+  await expect(page.getByLabel('Front wall')).not.toBeChecked();
+  await changesPicture(page, () => page.getByLabel('Roof', { exact: true }).last().uncheck());
+  await expect(picked).toContainText('Hidden: roof, front wall');
+  await changesPicture(page, () => picked.getByRole('button', { name: 'Put back' }).click());
+  await expect(picked).toBeEmpty();
+  await expect(page.getByLabel('Front wall')).toBeChecked();
+  expect(errors).toEqual([]);
+});

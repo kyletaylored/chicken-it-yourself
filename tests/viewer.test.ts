@@ -1,6 +1,14 @@
 import type { BufferAttribute } from 'three';
 import { describe, expect, it } from 'vitest';
-import { explodeOffset, framing, HEN, henSpots, isVisible } from '../src/components/viewer/arrange';
+import {
+  explodeOffset,
+  framing,
+  HEN,
+  henSpots,
+  isVisible,
+  sectionOf,
+  sectionsIn,
+} from '../src/components/viewer/arrange';
 import { solidGeometry } from '../src/components/viewer/solids';
 import { formatInches, layout, MODELS, partGroups, takeoff } from '../src/engine';
 import { MODEL_IDS } from '../src/engine/design';
@@ -89,6 +97,16 @@ describe('views', () => {
       expect(names).toContain('Gate stile');
       expect([...names].some((n) => /^(Front|Door) stud$/.test(n))).toBe(true);
       expect(names).not.toContain('Side siding');
+    }
+  });
+
+  it('puts every part in one of the large parts that can be hidden', () => {
+    for (const model of MODEL_IDS) {
+      const { parts } = layout(coop(model));
+      const sections = sectionsIn(model, parts);
+      for (const p of parts) expect(sections, `${model} ${p.id}`).toContain(sectionOf(model, p));
+      for (const door of parts.filter((p) => p.name === 'Access door'))
+        expect(sectionOf(model, door)).toBe(model === 'breezeway' ? 'partition' : 'front');
     }
   });
 
