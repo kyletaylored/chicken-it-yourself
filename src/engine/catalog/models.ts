@@ -18,6 +18,8 @@ export interface ModelInfo {
   maxNestBanks: number;
   /** Boxes in each nest bank. */
   nestsPerBank: number;
+  /** You can stand up inside it, or inside its run, to tend the hens. */
+  walkIn?: true;
   /** Its own run is part of the design. */
   builtInRun?: true;
   /** Runs that can be added. */
@@ -94,6 +96,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     name: 'Garden cottage',
     summary: 'A walk-in coop with a tall barn door.',
     size: [8, 80 / 12],
+    walkIn: true,
     maxWindows: 5,
     // The larger ones don't fit beside the door.
     windowSizes: ['12x18'],
@@ -122,6 +125,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     name: 'Modern',
     summary: 'A walk-in coop with clean lines and a high, long window.',
     size: [8, 6],
+    walkIn: true,
     maxWindows: 2,
     windowSizes: EITHER,
     longWindow: true,
@@ -198,6 +202,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     name: 'Breezeway',
     summary: 'A coop inside a covered, walk-in run.',
     size: [8, 12],
+    walkIn: true,
     maxWindows: 4,
     windowSizes: EITHER,
     maxNestBanks: 2,
@@ -212,6 +217,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     name: 'Homestead',
     summary: 'A big walk-in coop for a bigger flock.',
     size: [8, 8],
+    walkIn: true,
     maxWindows: 6,
     windowSizes: EITHER,
     maxNestBanks: 4,

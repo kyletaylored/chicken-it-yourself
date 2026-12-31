@@ -4,12 +4,24 @@ import { expect, it } from 'vitest';
 import { colorsFor } from '../src/components/appearance';
 import { layout, MODELS } from '../src/engine';
 
-it.each(Object.values(MODELS))('the picture of the $name shows it as it is now', (model) => {
-  const { id, defaults } = model;
-  expect(existsSync(`public/coops/${id}.webp`)).toBe(true);
+const pictures = Object.values(MODELS).flatMap(({ id, defaults, addOnRun }) => [
+  { id, picture: id, design: defaults },
+  ...(addOnRun
+    ? [
+        {
+          id,
+          picture: `${id}-run`,
+          design: { ...defaults, run: { kind: 'attached', length: addOnRun.suggested } } as const,
+        },
+      ]
+    : []),
+]);
+
+it.each(pictures)('the picture $picture shows the coop as it is now', ({ id, picture, design }) => {
+  expect(existsSync(`public/coops/${picture}.webp`)).toBe(true);
   const looks = JSON.stringify([
-    layout(defaults).parts.map(({ name, material, shape }) => [name, material, shape]),
-    colorsFor(defaults.color, id),
+    layout(design).parts.map(({ name, material, shape }) => [name, material, shape]),
+    colorsFor(design.color, id),
   ]);
   // If this fails, the coop has changed: run `npm run build`, then `npm run pictures`.
   expect(createHash('sha256').update(looks).digest('hex').slice(0, 12)).toMatchSnapshot();

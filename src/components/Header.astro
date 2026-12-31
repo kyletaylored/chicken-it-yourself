@@ -6,6 +6,7 @@ import Logo from './Logo.astro';
 const here = Astro.url.pathname;
 const pages = [
   { name: 'Coops', link: links.coops },
+  { name: 'Help me choose', link: links.choose },
   { name: 'How it works', link: links.how },
   { name: 'Have us build it', link: links.build },
 ];
@@ -67,7 +68,7 @@ const pages = [
   nav .button {
     white-space: nowrap;
   }
-  @media (max-width: 52rem) {
+  @media (max-width: 64rem) {
     .site-header {
       gap: var(--space-3);
     }

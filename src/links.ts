@@ -9,5 +9,6 @@ export const links = {
   coops: `${base}#coops`,
   how: `${base}#how`,
   build: `${base}#build`,
+  choose: `${base}choose/`,
   design: designLink('farmhouse'),
 };

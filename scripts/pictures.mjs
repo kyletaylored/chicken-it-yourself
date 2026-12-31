@@ -26,8 +26,17 @@ const models = [
   'breezeway',
   'homestead',
 ];
+const runs = { farmhouse: 96, garden: 144, modern: 144, cottage: 96, homestead: 192 };
 const pictures = [
   ...models.map((id) => ({ name: id, query: `?m=${id}`, width: 1280, height: 960, out: 960 })),
+  // For "Help me choose", at the length the designer starts with.
+  ...Object.entries(runs).map(([id, length]) => ({
+    name: `${id}-run`,
+    query: `?m=${id}&run=attached-${length}`,
+    width: 1280,
+    height: 960,
+    out: 960,
+  })),
   // The coop stands right of the middle, to leave room for words.
   {
     name: 'hero',
@@ -49,7 +58,7 @@ async function take(browser, { name, query, width, height, crop, out, apart }) {
     await page.getByLabel('Pull the coop apart').fill(apart);
   }
   await page.addStyleTag({ content: FULL_SCREEN });
-  if (models.includes(name)) {
+  if (models.includes(name.replace('-run', ''))) {
     // Room around the coop for the hens, whatever shape the picture is cut to.
     await page.waitForTimeout(1000);
     await page.locator('.stage').focus();

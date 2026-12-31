@@ -15,6 +15,11 @@ export default function Configurator() {
   const { design, wishes, notice, setDesign, undo, redo } = useDesign();
   const { options } = usePrices();
   const [birds, setBirds] = useState<number>();
+  // "Help me choose" passes on the number of hens.
+  useEffect(() => {
+    const hens = new URLSearchParams(window.location.search).get('hens');
+    if (hens && /^[1-9]\d?$/.test(hens)) setBirds(Number(hens));
+  }, []);
   const plan = useMemo(
     () => takeoff(design, { ...options, ...(birds ? { birds } : {}) }),
     [design, options, birds],

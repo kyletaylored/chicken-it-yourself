@@ -497,7 +497,8 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Page | Purpose |
 |---|---|
-| `/` | What CIY is, every coop with its picture, what the plan includes, and the build service. "Help me choose" comes later |
+| `/` | What CIY is, every coop with its picture, what the plan includes, and the build service |
+| `/choose/` | "Help me choose": five questions and two suggestions |
 | `/coops/` | Gallery, filterable by flock size, footprint and walk-in |
 | `/coops/[model]/` | One model: images, facts, default cost, "Customize" and "Get the plan" |
 | `/design/` | The configurator |
@@ -510,7 +511,11 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 ### 10.2 Two ways in
 
 - **Browse:** choose a model, then adjust it.
-- **Help me choose:** three questions. How many birds? How much yard space? Do you want to walk inside? It recommends one model and one alternative, sized to the *roomy* figure, and says why.
+- **Help me choose:** five questions on one page. How many hens? In a run or loose in the yard? How much room? Do you want to walk inside? What budget? The answer changes as they go.
+  - It suggests the cheapest coop, with or without a run, that fits every answer and holds the flock at its *roomy* figure. It also suggests the cheapest one of another model, and says why each fits.
+  - If nothing fits everything, it says so and shows the closest one with what it misses. The number of hens matters most, then the run, room, walking in, budget and last a snug fit.
+  - Room is measured around the coop, its roof, nest boxes and run, but not the mesh lying on the ground.
+  - The answers are in the page address, and the designer opens with the same number of hens.
 
 Both lead to the same configurator with choices filled in.
 
@@ -763,7 +768,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
 | M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 25 of the reference take-off |
 | M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Steps for all eight coops are built** and follow the roof, floor, windows and run. The shop packet comes next |
-| M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
+| M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass. **Home, chooser and the quote form are built** |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
 | M8 | Public launch | Section 15 is complete |
 

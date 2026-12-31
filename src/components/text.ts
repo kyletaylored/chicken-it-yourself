@@ -145,5 +145,5 @@ function moreRoom({ flock, layout: { design, facts } }: Takeoff): string {
 }
 
 /** Made by scripts/pictures.mjs from the same 3D view as the designer. */
-export const coopImage = (model: Design['model']) =>
-  `${import.meta.env.BASE_URL}coops/${model}.webp`;
+export const coopImage = (model: Design['model'], withRun = false) =>
+  `${import.meta.env.BASE_URL}coops/${model}${withRun ? '-run' : ''}.webp`;

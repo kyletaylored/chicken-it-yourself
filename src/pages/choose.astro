@@ -1,0 +1,30 @@
+---
+import { candidates } from '../components/choose/candidates';
+import Chooser from '../components/choose/Chooser';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title={`Help me choose | ${site.name}`}
+  description="Answer five quick questions and find the chicken coop that fits your hens, yard and budget."
+>
+  <main class="wrap">
+    <h1>Find your coop</h1>
+    <p class="lead">Five quick questions. The answer changes as you go.</p>
+    <Chooser client:load coops={candidates()} />
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: var(--space-7) var(--space-8);
+  }
+  h1 {
+    font-size: var(--size-h2);
+  }
+  .lead {
+    margin: var(--space-3) 0 var(--space-6);
+    color: var(--muted);
+  }
+</style>
