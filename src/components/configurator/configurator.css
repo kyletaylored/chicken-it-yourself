@@ -301,8 +301,18 @@
   color: var(--yolk);
   font-weight: 700;
 }
-.bar .button {
+.bar .offers {
+  display: grid;
   flex: none;
+  margin-left: auto;
+  gap: var(--space-1);
+  justify-items: center;
+}
+.bar .offers > a:not(.button) {
+  padding-block: 0.15rem;
+  color: var(--on-pine);
+  font-size: var(--size-small);
+  font-weight: 600;
 }
 
 /* Phones and tablets: the coop on top, the panel under it. */

@@ -65,7 +65,7 @@ DIY builders get the full plan for free, with no email required. The build offer
 | Launch models | Five on the shared kit, a mobile one later | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
 | Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
 | Service area | Within 30 miles of Denton, Texas | Owner's answer |
-| Quote requests | Sent to the owner's email through a form service (M6) | Owner's answer. The address lives in the form service's settings, never in the site or repository, where it would attract spam |
+| Quote requests | Sent to the owner's email through a form service that the owner is building on Cloudflare | Owner's answer. The form is built and stays closed until `quoteEndpoint` is set; see [QUOTE-SERVICE.md](QUOTE-SERVICE.md). The address lives in the form service's settings, never in the site or repository, where it would attract spam |
 
 ### 4.2 Still needed from the owner
 
@@ -546,7 +546,7 @@ Actions: print or save as PDF (using the browser), download the shopping list as
 
 Fields: name, email, optional phone, ZIP code, preferred timing, whether the ground is level, whether a truck and trailer can reach the site, notes. The design link, summary and estimate are attached automatically.
 
-- Send through a form service, since the site has no server. Published free limits found in research were 50 requests a month for Formspree and about 250 for Web3Forms. Put the choice behind a small adapter so it can change.
+- Send to the owner's own form service, since the site has no server. [QUOTE-SERVICE.md](QUOTE-SERVICE.md) is the contract. Until its address is set, the page says quotes open soon and nothing can be sent.
 - Include a hidden spam trap field. Do not ask for a street address or payment details.
 - If sending fails, keep what was typed and offer a "copy request" button.
 - State plainly that this is a request and not an order, and who receives the information.

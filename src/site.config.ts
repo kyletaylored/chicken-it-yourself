@@ -16,6 +16,12 @@ export const site = {
   /** 'request' shows "Request a build quote" and never a price. */
   buildPricing: 'request',
 
+  /**
+   * Where the quote form sends requests, such as 'https://quotes.example.workers.dev/'.
+   * Quotes stay closed while it is empty. docs/QUOTE-SERVICE.md says what the service must do.
+   */
+  quoteEndpoint: '' as string,
+
   /** Keep search engines away until the pre-launch checks in PRD section 15 are done. */
   indexable: false,
 } as const;

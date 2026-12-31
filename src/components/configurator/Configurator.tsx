@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { estimate, MODELS, takeoff } from '../../engine';
+import { site } from '../../site.config';
 import CopyLink from '../CopyLink';
 import Icon from '../Icon';
 import { pricesChecked, roughly } from '../text';
@@ -77,9 +78,14 @@ export default function Configurator() {
                     : `${plan.flock.roomy} hens, ${plan.flock.max} at most`}
                 </span>
               </p>
-              <a className="button primary" href={pageFor('plan', design)}>
-                Get the plan
-              </a>
+              <div className="offers">
+                <a className="button primary" href={pageFor('plan', design)}>
+                  Get the plan
+                </a>
+                {site.quoteEndpoint && (
+                  <a href={pageFor('build-for-me', design)}>Have us build it</a>
+                )}
+              </div>
             </div>
           </>
         }

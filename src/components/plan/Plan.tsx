@@ -1,23 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { estimate, MODELS, takeoff } from '../../engine';
+import { site } from '../../site.config';
 import CoopDrawing from '../CoopDrawing';
 import SizedDrawing, { arrange } from '../SizedDrawing';
 import { elevation } from '../elevation';
 import CopyLink from '../CopyLink';
 import Messages from '../Messages';
-import {
-  describeColor,
-  describeRoof,
-  describeRun,
-  describeWindows,
-  feetAndInches,
-  flockText,
-  FLOOR_NAMES,
-  pricesChecked,
-  roughly,
-  sizeText,
-  today,
-} from '../text';
+import { describeDesign, pricesChecked, roughly, today } from '../text';
 import { pageFor, useDesign } from '../useDesign';
 import { usePrices } from '../usePrices';
 import { CutList, cutSummary, CuttingDiagrams } from './CutList';
@@ -56,14 +45,7 @@ export default function Plan() {
     .map((view) => `${arrange(plan.layout, view).area.width}fr`)
     .join(' ');
   const facts = [
-    ['Flock', flockText(plan)],
-    ['Size', `${sizeText(design)}. ${feetAndInches(plan.overallHeightIn)} tall`],
-    ['Run', describeRun(design)],
-    ['Roof', describeRoof(design)],
-    ['Floor', FLOOR_NAMES[design.floor]],
-    ['Windows', describeWindows(design)],
-    ['Nest boxes', String(plan.layout.facts.nestBoxes)],
-    ['Color', describeColor(design.color)],
+    ...describeDesign(plan),
     ['Materials', `About ${roughly(estimate(plan.subtotal, options.taxRate))}, a rough estimate`],
     ['To cut', cutSummary(plan)],
   ];
@@ -83,6 +65,11 @@ export default function Plan() {
         <a className="button" href={link}>
           Change the design
         </a>
+        {site.quoteEndpoint && (
+          <a className="button" href={pageFor('build-for-me', design)}>
+            Have us build it
+          </a>
+        )}
         <CopyLink path={pageFor('plan', design)} />
       </p>
 

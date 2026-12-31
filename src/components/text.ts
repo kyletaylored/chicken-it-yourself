@@ -102,6 +102,21 @@ export function describeRun({ model, run }: Design): string {
 export const flockText = ({ flock }: Takeoff) =>
   `${plural(flock.roomy, 'hen')} with room to spare, ${flock.max} at most`;
 
+/** The choices in a design, as short lines. */
+export function describeDesign(plan: Takeoff): [string, string][] {
+  const { design, facts } = plan.layout;
+  return [
+    ['Flock', flockText(plan)],
+    ['Size', `${sizeText(design)}. ${feetAndInches(plan.overallHeightIn)} tall`],
+    ['Run', describeRun(design)],
+    ['Roof', describeRoof(design)],
+    ['Floor', FLOOR_NAMES[design.floor]],
+    ['Windows', describeWindows(design)],
+    ['Nest boxes', String(facts.nestBoxes)],
+    ['Color', describeColor(design.color)],
+  ];
+}
+
 export function messageText(code: MessageCode, plan: Takeoff): string {
   const { flock } = plan;
   switch (code) {

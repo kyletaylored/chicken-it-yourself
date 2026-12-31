@@ -72,6 +72,12 @@ The rules that keep the designer from getting confusing:
 6. **Show what it costs.** Every choice carries its price difference, and the total is always on screen.
 7. A radio button or switch is always a real one underneath, so the keyboard and screen readers work.
 
+## Forms
+
+- Ask only for what we need, and mark the optional ones. The label sits above its field, never inside it.
+- If sending fails, say so and keep every answer.
+- Never show "sent" unless it was.
+
 ## Words
 
 - **Short and sweet.** A headline is about five words, and the line under it is one short sentence or two very short ones. If a sentence can go, cut it. Warnings and measurements keep the words they need.

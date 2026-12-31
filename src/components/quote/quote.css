@@ -1,0 +1,100 @@
+.quote {
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+}
+.quote .lead {
+  margin: var(--space-3) 0 0;
+}
+.quote-sent {
+  padding-block: var(--space-7);
+}
+.asked {
+  align-self: start;
+  padding: var(--space-5);
+  border-radius: var(--radius-large);
+  background: var(--shell);
+}
+.asked .notice {
+  margin-top: var(--space-3);
+}
+.asked dl {
+  margin: var(--space-4) 0 var(--space-5);
+}
+.asked dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line-strong);
+}
+.asked dt {
+  font-weight: 600;
+}
+.asked dd {
+  margin: 0;
+}
+.quote form {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 38rem;
+}
+.quote fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quote legend {
+  padding: 0 0 var(--space-2);
+  font-weight: 600;
+}
+.quote legend .muted {
+  font-weight: 400;
+}
+.quote .choices {
+  --columns: 3;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.by-hand {
+  flex-basis: 100%;
+}
+.quote form > p {
+  margin: 0;
+}
+.quote [role='alert']:empty,
+.trap {
+  position: absolute;
+}
+.trap {
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+@media (min-width: 60rem) {
+  .quote {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+  .quote > :first-child {
+    grid-column: 1 / -1;
+  }
+  .asked {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@media (max-width: 30rem) {
+  .quote .choice {
+    padding-inline: 0.6rem;
+  }
+}

@@ -1,0 +1,23 @@
+---
+import QuoteForm from '../components/quote/QuoteForm';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const { place, radiusMiles } = site.serviceArea;
+---
+
+<Base title={`Have us build it | ${site.name}`}>
+  <main class="wrap">
+    <QuoteForm
+      client:load
+      endpoint={site.quoteEndpoint}
+      area={`${radiusMiles} miles of ${place}`}
+    />
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: var(--space-7) var(--space-8);
+  }
+</style>

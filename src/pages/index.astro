@@ -135,7 +135,11 @@ const total = roughly(estimate(plan.subtotal));
           <p class="lead">
             In your yard, within {site.serviceArea.radiusMiles} miles of {site.serviceArea.place}.
           </p>
-          <p>Quotes open soon. Design yours now and save the link.</p>
+          <p>
+            {site.quoteEndpoint
+              ? 'Design yours, then ask for a quote.'
+              : 'Quotes open soon. Design yours now and save the link.'}
+          </p>
           <p>
             <a class="button primary large" href={designLink('modern')}>
               Design the Modern
