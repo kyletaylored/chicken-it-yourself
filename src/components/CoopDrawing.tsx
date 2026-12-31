@@ -9,11 +9,13 @@ interface Props {
   label: string;
   /** Replaces the area shown, to make room for what is drawn on top. */
   viewBox?: string;
+  /** Drawn pale, behind what matters. */
+  pale?: ReadonlySet<string>;
   children?: ReactNode;
 }
 
 /** Flat drawing of a coop. Needs no JavaScript, so it also stands in when 3D is unavailable. */
-export default function CoopDrawing({ layout, view, label, viewBox, children }: Props) {
+export default function CoopDrawing({ layout, view, label, viewBox, pale, children }: Props) {
   const { outlines, viewBox: whole } = elevation(layout.parts, view);
   const colors = colorsFor(layout.design.color, layout.design.model);
   return (
@@ -34,6 +36,7 @@ export default function CoopDrawing({ layout, view, label, viewBox, children }: 
             key={id}
             d={path}
             fill={colors[finish]}
+            {...(pale?.has(id) ? { opacity: 0.25 } : {})}
             {...(finish === 'mesh' ? { fillOpacity: 0.35 } : {})}
           />
         );

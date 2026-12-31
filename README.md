@@ -7,7 +7,7 @@ A static site for choosing a chicken coop, seeing it in 3D, and getting the shop
 - [Quote service](docs/QUOTE-SERVICE.md): what the form sends, and how to turn it on
 - [Reference take-off](docs/REFERENCE-TAKEOFF.md): the expected numbers, which the tests read directly
 
-**Status:** M0 to M4 are built: all eight coops, with or without an add-on run, can be designed in 3D and printed as a plan, without build steps yet. The designs are unbuilt and have not had a structural review. Don't build from them yet.
+**Status:** M0 to M4 are built: all eight coops, with or without an add-on run, can be designed in 3D and printed as a plan. The Farmhouse has build steps; the others don't yet. The designs are unbuilt and have not had a structural review. Don't build from them yet.
 
 ## Develop
 

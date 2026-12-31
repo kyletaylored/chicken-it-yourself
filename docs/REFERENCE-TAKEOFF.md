@@ -22,10 +22,10 @@ Companion to [PRD.md](PRD.md). These are the expected engine outputs for the def
 
 | Configuration | Metal | Shingle | Metal, bare floor | Lumber, trim and siding pieces | HC feet |
 |---|---:|---:|---:|---:|---:|
-| Farmhouse | 1393.30 | 1389.21 | 1330.30 | 144 | 3.5 |
-| Farmhouse + matching 4x4 run | 1858.70 | 1786.58 | 1795.70 | 181 | 43.8 |
-| Farmhouse + matching 4x6 run | 2059.90 | 1980.78 | 1996.90 | 194 | 58.3 |
-| Farmhouse + matching 4x8 run | 2109.45 | 2034.30 | 2046.45 | 197 | 60.8 |
+| Farmhouse | 1393.30 | 1389.21 | 1330.30 | 146 | 3.5 |
+| Farmhouse + matching 4x4 run | 1863.10 | 1790.98 | 1800.10 | 183 | 43.8 |
+| Farmhouse + matching 4x6 run | 2059.90 | 1980.78 | 1996.90 | 196 | 58.3 |
+| Farmhouse + matching 4x8 run | 2109.45 | 2034.30 | 2046.45 | 199 | 60.8 |
 | Garden cottage | 2189.29 | 2107.17 | 2070.79 | 175 | 5.5 |
 | Garden cottage + matching 8 ft run | 2959.94 | 2867.70 | 2841.44 | 227 | 64.3 |
 | Garden cottage + matching 12 ft run | 3277.79 | 3101.52 | 3159.29 | 245 | 80.2 |
@@ -49,7 +49,7 @@ Cheapest valid Cottage (shingle roof, no windows, bare floor): $1033.18 alone, $
 | SKU | Farmhouse | Farmhouse + matching 4x4 run | Farmhouse + matching 4x6 run | Farmhouse + matching 4x8 run | Garden cottage | Garden cottage + matching 8 ft run | Garden cottage + matching 12 ft run | Garden cottage + matching 16 ft run | Modern | A-frame | Bantam | Cottage | Cottage + attached 8x8 run | Cottage + detached 8x8 run | Cottage, gable roof | Breezeway | Homestead | Homestead, gable roof | Homestead + attached 8x16 run |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `SPF-2x3x8` | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 4 | 4 | 10 |  |  |  |  |  |  |  |  |  |
-| `SPF-2x4x8` | 28 | 31 | 33 | 33 | 44 | 52 | 56 | 60 | 42 | 18 | 18 | 25 | 25 | 25 | 28 | 27 | 36 | 51 | 36 |
+| `SPF-2x4x8` | 28 | 32 | 33 | 33 | 44 | 52 | 56 | 60 | 42 | 18 | 18 | 25 | 25 | 25 | 28 | 27 | 36 | 51 | 36 |
 | `SPF-2x4x10` |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | 1 |  |  | 1 |  |
 | `SPF-2x6x8` |  |  |  |  |  |  | 2 |  |  | 1 |  |  |  |  |  |  | 1 | 1 | 1 |
 | `SPF-2x6x10` |  |  |  |  | 1 | 2 | 1 | 3 |  |  |  |  |  |  |  | 7 | 7 |  | 7 |
@@ -572,6 +572,8 @@ Nobody qualified in structures has checked any of this yet, and no unit has been
 | Skirt board | `PINE-1x4` | 66-3/16" | 1 |  |
 | Skirt board | `PINE-1x4` | 9-1/2" | 2 |  |
 | Roost | `SPF-2x4` | 65" | 1 | broad face up |
+| Roost cleat | `SPF-2x4` | 13" | 1 |  |
+| Roost cleat | `SPF-2x4` | 21-1/4" | 1 |  |
 | Rafter | `SPF-2x4` | 36-9/16" | 8 | 37° at the ridge |
 | Fly rafter | `SPF-2x4` | 36-9/16" | 4 | 37° at the ridge |
 | Ceiling tie | `SPF-2x4` | 47" | 2 |  |
@@ -579,7 +581,7 @@ Nobody qualified in structures has checked any of this yet, and no unit has been
 | Fascia | `PINE-1x4` | 84" | 2 |  |
 | Rake board | `PINE-1x4` | 37-1/2" | 4 | 37° at the ridge |
 
-Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 9%, `PINE-1x4` 4%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
+Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 7%, `PINE-1x4` 4%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
 
 ## 15. Farmhouse + matching 4x8 run cut list
 
@@ -635,6 +637,8 @@ Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 9%, `PINE-1x4` 4%, 
 | Skirt board | `PINE-1x4` | 66-3/16" | 1 |  |
 | Skirt board | `PINE-1x4` | 9-1/2" | 2 |  |
 | Roost | `SPF-2x4` | 65" | 1 | broad face up |
+| Roost cleat | `SPF-2x4` | 13" | 1 |  |
+| Roost cleat | `SPF-2x4` | 21-1/4" | 1 |  |
 | Rafter | `SPF-2x4` | 36-9/16" | 18 | 37° at the ridge |
 | Fly rafter | `SPF-2x4` | 36-9/16" | 4 | 37° at the ridge |
 | Ceiling tie | `SPF-2x4` | 47" | 6 |  |
@@ -657,7 +661,7 @@ Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 21%, `SPF-2x4` 9%, `PINE-1x4` 4%, 
 | Base rail | `PT-2x4` | 48" | 2 |  |
 | Base tie | `PT-2x4` | 69" | 2 |  |
 
-Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 13%, `SPF-2x4` 6%, `PINE-1x4` 3%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
+Offcut share by stock: `PT-4x4` 42%, `PT-2x4` 13%, `SPF-2x4` 5%, `PINE-1x4` 3%, `PINE-1x2` 19%, `SPF-2x3` 6%, `T111-19/32` 22%.
 
 ## 16. How the Farmhouse works
 
@@ -667,6 +671,7 @@ Nobody qualified in structures has checked any of this, and no unit has been bui
 - **The roof** is 9:12, a 3-4-5 triangle, so every angled roof cut is 37°. The roofing is 40" down each slope: a third of a 10 ft panel. The ridge runs front to back on a post in each end wall, and a ceiling tie beside every rafter pair between the walls keeps the sides from spreading.
 - **The side walls** carry the rafters. The nest opening takes the place of two studs, so it has a doubled 2x4 header on jack studs.
 - **The front header** is as wide as the wall and takes the place of its top plate, so all four studs stand under it. The door opening is 26" x 45-1/2".
+- **The roost** rests on a 2x4 cleat at each end. The front one crosses the two studs left of the door and reaches 5-1/2" past them into the doorway. The back one crosses the left and middle studs. Until 2026-12-31 the plan had no cleats, and nothing held the roost up.
 - **The nest box** is one box with three 15" x 14" nests and a lid on top. It hangs on the outside wall on a 2x3 frame, and its end panels run down to cleats so they work as brackets. The third of a roof panel left over after the roof covers the lid.
 - **2x3s** go where they carry little: the door battens and the nest box frame. Everything that holds up the roof is still 2x4.
 - **The run** is 4 ft wide and 4, 6 or 8 ft long, under the same roof. The space below the coop is closed in with mesh and counts as run. Roof sheets and fascia boards meet over the first rafter of the run. The ridge board is joined over the post in the coop's back wall.

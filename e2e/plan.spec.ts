@@ -101,3 +101,35 @@ test('A4: prints without navigation or cut-off tables', async ({ page }) => {
     .evaluateAll((all) => all.filter((e) => getComputedStyle(e).breakInside !== 'avoid').length);
   expect(splits).toBe(0);
 });
+
+test('A2: shows build steps with pictures that follow the design', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('plan/?v=1&m=farmhouse');
+  const steps = page.getByRole('region', { name: 'Build steps' });
+  await expect(steps.getByRole('heading', { level: 3 })).toHaveCount(14);
+  await expect(steps.locator('.step-picture img')).toHaveCount(13, { timeout: 30_000 });
+  await expect(steps).toContainText('Save what is left over');
+  await noOverflow(page);
+  await page.goto('plan/?v=1&m=farmhouse&r=shingle&run=attached-96');
+  await expect(steps.getByRole('heading', { level: 3 })).toHaveCount(16);
+  await expect(steps).toContainText('Save enough shingles');
+  await expect(steps).toContainText('Close in the run');
+  expect(errors).toEqual([]);
+});
+
+test('without 3D, build steps use flat drawings', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('plan/?v=1&m=farmhouse');
+  const steps = page.getByRole('region', { name: 'Build steps' });
+  await expect(steps.getByRole('img')).toHaveCount(14);
+  await expect(steps.locator('img')).toHaveCount(0);
+});
+
+test('a coop without steps says so', async ({ page }) => {
+  await page.goto('plan/?v=1&m=garden');
+  await expect(page.getByRole('region', { name: 'Build steps' })).toContainText(
+    'Only the Farmhouse has them so far.',
+  );
+});

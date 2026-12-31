@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { estimate, MODELS, takeoff } from '../../engine';
+import { estimate, layout, MODELS, takeoff } from '../../engine';
 import { site } from '../../site.config';
 import CoopDrawing from '../CoopDrawing';
 import SizedDrawing, { arrange } from '../SizedDrawing';
@@ -11,6 +11,8 @@ import { pageFor, useDesign } from '../useDesign';
 import { usePrices } from '../usePrices';
 import { CutList, cutSummary, CuttingDiagrams } from './CutList';
 import ShoppingList from './ShoppingList';
+import BuildSteps from './BuildSteps';
+import { buildSteps } from './steps';
 import { rainSteps } from './rain';
 import { SAFETY, toolsFor } from './tools';
 import './plan.css';
@@ -30,6 +32,8 @@ export default function Plan() {
   const { design, notice, ready } = useDesign();
   const { settings, update, options, saved } = usePrices();
   const plan = useMemo(() => takeoff(design, options), [design, options]);
+  // Not from the plan, which changes with every price typed and would redraw the pictures.
+  const steps = useMemo(() => buildSteps(layout(design)), [design]);
   const { name, addOnRun, builtInRun } = MODELS[design.model];
   useEffect(() => {
     document.title = document.title.replace(/^\w+/, name);
@@ -160,7 +164,11 @@ export default function Plan() {
 
       <section aria-labelledby="steps">
         <h2 id="steps">Build steps</h2>
-        <p>We're still writing these.</p>
+        {steps ? (
+          <BuildSteps steps={steps} plan={plan} />
+        ) : (
+          <p>Only the Farmhouse has them so far.</p>
+        )}
       </section>
 
       <section aria-labelledby="small-print">

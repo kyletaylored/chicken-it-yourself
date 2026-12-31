@@ -361,3 +361,135 @@
     display: none;
   }
 }
+
+/* Build steps: the picture beside what to do, then the pieces. */
+.plan .steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.plan .steps h3 {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0;
+  font-size: 1.5rem;
+}
+.steps .count {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--pine);
+  color: var(--on-pine);
+  font-size: 1.125rem;
+}
+.plan .step-picture {
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-large);
+  background: var(--meadow);
+}
+.step-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.step-picture.rafter {
+  aspect-ratio: auto;
+  padding-block: var(--space-5);
+}
+.rafter svg {
+  display: block;
+  width: 100%;
+}
+.rafter polygon {
+  fill: #f2dfc0;
+  stroke: var(--ink);
+  stroke-width: 0.12;
+}
+.rafter path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.1;
+}
+.rafter text {
+  font-size: 1.3px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.steps .how .size {
+  white-space: nowrap;
+}
+.steps .how {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.25rem;
+}
+.steps .how li {
+  max-width: 65ch;
+  margin-bottom: var(--space-2);
+}
+.plan .steps .banner {
+  max-width: none;
+  margin: 0;
+}
+.plan .pieces {
+  grid-column: 1 / -1;
+  columns: 3 17rem;
+  column-gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--size-small);
+}
+.pieces li {
+  display: flex;
+  gap: var(--space-2);
+  padding-block: 0.25rem;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+.pieces b {
+  min-width: 2rem;
+}
+.pieces span {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  text-align: right;
+}
+@media screen and (max-width: 48rem) {
+  .steps > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .steps > li {
+    gap: 0.5rem 1.25rem;
+    padding-block: 0.9rem;
+  }
+  .plan .step-picture {
+    padding: 0;
+    background: none;
+  }
+  .plan .steps h3 {
+    font-size: 1.15rem;
+  }
+  .steps .count {
+    border: 1px solid var(--ink);
+    background: none;
+    color: var(--ink);
+  }
+}

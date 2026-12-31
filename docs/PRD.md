@@ -752,7 +752,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
 | M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 24 of the reference take-off |
-| M5 | Build steps and shop packet | Owner reviews the Cottage packet |
+| M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Farmhouse steps are built** and follow the roof, floor, windows and run. Steps for the other coops and the shop packet come next |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
 | M8 | Public launch | Section 15 is complete |
