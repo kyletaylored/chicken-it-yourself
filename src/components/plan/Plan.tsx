@@ -34,13 +34,13 @@ export default function Plan({ children }: { children?: ReactNode }) {
   const { design, notice, ready } = useDesign();
   const { settings, update, options, saved } = usePrices();
   const plan = useMemo(() => takeoff(design, options), [design, options]);
-  const { name, addOnRun } = MODELS[design.model];
+  const { name, addOnRun, builtInRun } = MODELS[design.model];
   useEffect(() => {
     document.title = document.title.replace(/^\w+/, name);
   }, [name]);
   const link = pageFor('design', design);
   // A run hides the coop from the right, unless it is behind the coop.
-  const side = addOnRun && (addOnRun.roofed || design.run.kind === 'none') ? 'right' : 'left';
+  const side = !builtInRun && (addOnRun?.roofed || design.run.kind === 'none') ? 'right' : 'left';
   // Columns as wide as each drawing, so both are at the same scale.
   const columns = (['front', side] as const)
     .map((view) => `${elevation(plan.layout.parts, view).viewBox.split(' ')[2]}fr`)

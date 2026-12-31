@@ -10,10 +10,13 @@ export interface ModelInfo {
   /** Depth and width of the coop and any built-in run, in feet. */
   size: readonly [number, number];
   maxWindows: number;
+  windowSizes: readonly Design['windows']['size'][];
   maxNestBanks: number;
   /** Boxes in each nest bank. */
   nestsPerBank: number;
-  /** Runs that can be added. Absent if the model comes with its own. */
+  /** Its own run is part of the design. */
+  builtInRun?: true;
+  /** Runs that can be added. */
   addOnRun?: {
     kinds: readonly ('attached' | 'detached')[];
     /** In inches. */
@@ -46,6 +49,7 @@ const meshTopRun = (suggested: RunLength) => ({
 });
 
 const windows = (count: number) => ({ type: 'slider', size: '18x23', count }) as const;
+const EITHER = ['12x18', '18x23'] as const;
 
 /** PRD sections 7.1 and 7.4. */
 export const MODELS: Record<ModelId, ModelInfo> = {
@@ -56,6 +60,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       'A raised 4x6 coop with a steep roof and a barn door, with or without a matching run behind it.',
     size: [6, 4],
     maxWindows: 2,
+    windowSizes: EITHER,
     maxNestBanks: 1,
     nestsPerBank: 3,
     addOnRun: { kinds: ['attached'], lengths: [48, 72, 96], suggested: 96, roofed: true },
@@ -69,14 +74,37 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       color: 'sage',
     },
   },
+  garden: {
+    id: 'garden',
+    name: 'Garden cottage',
+    summary:
+      'A walk-in coop with a steep roof, a barn door you can stand up in, and nest boxes you open from outside.',
+    size: [8, 80 / 12],
+    maxWindows: 5,
+    // The larger ones don't fit beside the door.
+    windowSizes: ['12x18'],
+    maxNestBanks: 1,
+    nestsPerBank: 3,
+    roofShapes: ['gable'],
+    defaults: {
+      ...base,
+      model: 'garden',
+      roofShape: 'gable',
+      windows: { type: 'slider', size: '12x18', count: 5 },
+      nestBanks: 1,
+      color: 'slate-blue',
+    },
+  },
   bantam: {
     id: 'bantam',
     name: 'Bantam',
     summary: 'A raised 4x4 coop with a run below and beside it, all under one roof.',
     size: [4, 8],
     maxWindows: 2,
+    windowSizes: EITHER,
     maxNestBanks: 1,
     nestsPerBank: 2,
+    builtInRun: true,
     roofShapes: SLANT,
     defaults: { ...base, model: 'bantam', windows: windows(1), nestBanks: 1 },
   },
@@ -86,6 +114,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     summary: 'A raised 4x8 coop you tend from outside, with or without a run.',
     size: [4, 8],
     maxWindows: 4,
+    windowSizes: EITHER,
     maxNestBanks: 2,
     nestsPerBank: 2,
     addOnRun: meshTopRun(96),
@@ -98,8 +127,10 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     summary: 'A 4x8 coop inside a covered 8x12 run you can walk into.',
     size: [8, 12],
     maxWindows: 4,
+    windowSizes: EITHER,
     maxNestBanks: 2,
     nestsPerBank: 2,
+    builtInRun: true,
     roofShapes: SLANT,
     defaults: { ...base, model: 'breezeway', windows: windows(1), nestBanks: 1 },
   },
@@ -109,6 +140,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     summary: 'An 8x8 walk-in coop for a bigger flock, with or without a run.',
     size: [8, 8],
     maxWindows: 6,
+    windowSizes: EITHER,
     maxNestBanks: 4,
     nestsPerBank: 2,
     addOnRun: meshTopRun(192),

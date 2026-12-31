@@ -58,7 +58,7 @@ test('changing coops keeps the choices that still fit', async ({ page }) => {
   await page.getByRole('radio', { name: 'Sage' }).check();
   await page.getByRole('radio', { name: /Asphalt shingles/ }).check();
   await page.getByRole('radio', { name: /Attached to the coop/ }).check();
-  for (const name of ['Farmhouse', 'Homestead', 'Breezeway', 'Bantam']) {
+  for (const name of ['Farmhouse', 'Garden cottage', 'Homestead', 'Breezeway', 'Bantam']) {
     await changesPicture(page, () => page.getByRole('radio', { name: RegExp(name) }).check());
     await expect(page.getByRole('radio', { name: 'Sage' })).toBeChecked();
     await expect(page.getByRole('radio', { name: /Asphalt shingles/ })).toBeChecked();
@@ -100,6 +100,16 @@ test('adds a run, sizes it and prints it in the plan', async ({ page }) => {
     '8 ft by 12 ft, attached to the coop',
   );
   await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Run panel upright');
+});
+
+test('the Garden cottage has its own window size and no run', async ({ page }) => {
+  await openDesign(page);
+  await changesPicture(page, () => page.getByRole('radio', { name: /Garden cottage/ }).check());
+  await expect(page).toHaveURL(/m=garden.*s=gable.*w=slider-12x18-5.*run=none/);
+  await expect(page.getByRole('radio', { name: '18 x 23 in' })).toBeDisabled();
+  await expect(page.getByText("Bigger windows don't fit beside the door.")).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'No run' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Slanted' })).toBeDisabled();
 });
 
 test('the Farmhouse takes a run under its own roof', async ({ page }) => {

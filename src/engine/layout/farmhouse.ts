@@ -1,15 +1,5 @@
 import type { Design } from '../design';
-import {
-  D2X3,
-  D2X4,
-  DECK_PLY_T,
-  FULL_LAP,
-  KERF,
-  LUMBER_T,
-  OUT,
-  SIDING_T,
-  TRIM_1X2,
-} from '../constants';
+import { D2X3, D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T } from '../constants';
 import { box, braces, rect } from '../geometry';
 import type { Layout, Point } from '../types';
 import { baseFrame, deck, legBraces, legs, paver, vinyl } from './base';
@@ -26,9 +16,20 @@ import {
   type Kit,
   type Wall,
 } from './kit';
-import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
-import { DOOR, innerWindow, POP, popDoor, ramp, roost, windowMeshFt, windows } from './openings';
+import { LID_ROOF_IN, nestBox, nestFrame, type NestBox } from './nestbox';
+import { DOOR, innerWindow, popDoor, ramp, roost, windowMeshFt, windows } from './openings';
 import { apron, panel, underMesh } from './run';
+import {
+  barnFace,
+  peakedHeight,
+  peakedOutline,
+  peakedTrim,
+  popTrim,
+  strapHinges,
+  THICK,
+  type Body,
+  type Span,
+} from './peaked';
 import {
   RAFTER_V,
   ridgeHeights,
@@ -48,6 +49,7 @@ const HEIGHT = 54;
 /** Top of the wall plates. */
 const PLATE = FLOOR + HEIGHT;
 const BOTTOM = FLOOR - FULL_LAP;
+const BODY: Body = { W, D, floor: FLOOR, height: HEIGHT };
 const STUDS = [0, 23.25, 47.25, 70.5] as const;
 const LEG_BRACE = 16;
 
@@ -61,8 +63,6 @@ const NESTS = { middle: 36, count: 3, z: FLOOR + 7.5, bottom: BOTTOM };
 const ROOST_X = 13;
 const RAMP = 42;
 
-/** The corner boards on the sides stop under the rafters. The ones on the ends go up to the roof. */
-const CORNER = { sides: HEIGHT + FULL_LAP - 2.125, ends: HEIGHT + FULL_LAP + 2 };
 /** The run starts at the outside of the coop's corner trim. */
 const RUN = D + OUT;
 /** Middle of the rafters where full sheets of roof plywood end, 8 ft from the front of the roof. */
@@ -127,13 +127,13 @@ export function layoutFarmhouse(design: Design): Layout {
   endPlate(kit, back, 'BACK-PLATE-TOP', 'Back plate', [HEIGHT - LUMBER_T, HEIGHT]);
   const popBay = baysBetween(backStuds)[1]!;
   popDoor(kit, back, popBay, FLOOR);
-  popTrim(kit, back, center(popBay));
+  popTrim(kit, back, center(popBay), FLOOR);
   ramp(kit, back, popBay, FLOOR, RAMP);
 
   sideSiding(kit, left, right);
   endSiding(kit, front, 'FRONT-SIDING', 'End siding');
   endSiding(kit, back, 'BACK-SIDING', 'End siding');
-  trim(kit, [front, back, left, right]);
+  peakedTrim(kit, { front, back, left, right }, BODY, NESTS);
 
   const roostLength = D - 2 * D2X4;
   const bar = box(ROOST_X, ROOST_X + D2X4, D2X4, D - D2X4, FLOOR + 24, FLOOR + 25.5);
@@ -177,8 +177,6 @@ export function layoutFarmhouse(design: Design): Layout {
   };
 }
 
-type Span = readonly [number, number];
-const THICK = [-D2X4, 0] as const;
 /** The end walls fit between the side walls. */
 const INNER: Span = [D2X4, W - D2X4];
 
@@ -229,7 +227,6 @@ function frontWall(kit: Kit, w: Wall) {
 function barnDoor(kit: Kit, w: Wall) {
   const [u0, u1] = [OPENING[0] - DOOR.lap, OPENING[1] + DOOR.lap];
   const [z0, z1] = [FLOOR + SILL - DOOR.lap, FLOOR + HEAD + DOOR.lap];
-  const height = z1 - z0;
   w.holes.push(rect(u0, u1, z0, z1));
   kit.add(
     'DOOR-LEAF',
@@ -253,96 +250,13 @@ function barnDoor(kit: Kit, w: Wall) {
       { note: 'on the inside, for the hinge screws' },
     );
 
-  const out = [SIDING_T, OUT] as const;
-  const face = (tag: string, name: string, length: number, outline: readonly Point[], note = '') =>
-    kit.add(
-      tag,
-      name,
-      'doors',
-      'PINE-1x4',
-      cut(length),
-      wallSheet(w, out, outline),
-      'siding',
-      note ? { note } : {},
-    );
-  const [a0, a1] = [u0 + D2X4, u1 - D2X4];
-  const [b0, b1] = [z0 + D2X4, z1 - D2X4];
-  face('DOOR-STILE-1', 'Barn door stile', height, rect(u0, a0, z0, z1));
-  face('DOOR-STILE-2', 'Barn door stile', height, rect(a1, u1, z0, z1));
-  face('DOOR-RAIL-1', 'Barn door rail', a1 - a0, rect(a0, a1, z0, b0));
-  face('DOOR-RAIL-2', 'Barn door rail', a1 - a0, rect(a0, a1, b1, z1));
-  braces([a0, a1], [b0, b1], D2X4, true).forEach(({ outline, length }, i) =>
-    face(
-      `DOOR-X-${i + 1}`,
-      i ? 'Barn door short brace' : 'Barn door brace',
-      length,
-      outline,
-      i ? 'cut to meet the long brace' : 'from the bottom hinge up to the latch side',
-    ),
-  );
-
-  // Casing on the wall around it, down to the skirt boards.
-  const skirt = BOTTOM + D2X4;
-  const casing = (tag: string, length: number, outline: readonly Point[]) =>
-    kit.add(
-      `DOOR-TRIM-${tag}`,
-      'Door trim',
-      'trim-front',
-      'PINE-1x4',
-      cut(length),
-      wallSheet(w, out, outline),
-      'siding',
-    );
-  casing('L', z1 - skirt, rect(u0 - D2X4, u0, skirt, z1));
-  casing('R', z1 - skirt, rect(u1, u1 + D2X4, skirt, z1));
-  casing('TOP', u1 - u0 + 2 * D2X4, rect(u0 - D2X4, u1 + D2X4, z1, z1 + D2X4));
-
-  strapHinges(kit, w, 'DOOR', 'doors', u0, [z0 + D2X4 / 2, z1 - D2X4 / 2], 1);
-  for (const [i, z] of [z0 + 22, z0 + 34].entries())
-    hardware(kit, w, `DOOR-LATCH-${i + 1}`, 'Latch', 'doors', {
-      u: [u1 - 2.5, u1 + 1.5],
-      z: [z - 1, z + 1],
-      v: OUT,
-    });
-}
-
-/** A pair of strap hinges, long arm toward the door or gate. */
-function strapHinges(
-  kit: Kit,
-  w: Wall,
-  tag: string,
-  assembly: 'doors' | 'gate',
-  edge: number,
-  heights: readonly number[],
-  toward: 1 | -1,
-  v = OUT,
-) {
-  heights.forEach((z, i) => {
-    const [a, b] = [edge - 1.5 * toward, edge + 9 * toward];
-    hardware(kit, w, `${tag}-HINGE-${i + 1}`, 'Strap hinge', assembly, {
-      u: [Math.min(a, b), Math.max(a, b)],
-      z: [z - 0.8, z + 0.8],
-      v,
-    });
+  barnFace(kit, w, {
+    u: [u0, u1],
+    z: [z0, z1],
+    skirt: BOTTOM + D2X4,
+    hinges: [z0 + D2X4 / 2, z1 - D2X4 / 2],
+    latches: [z0 + 22, z0 + 34],
   });
-}
-
-function popTrim({ add }: Kit, w: Wall, middle: number) {
-  const [u0, u1] = [middle - POP.width / 2, middle + POP.width / 2];
-  const [z0, z1] = [FLOOR + POP.sill, FLOOR + POP.sill + POP.height];
-  const strip = (tag: string, length: number, u: Span, z: Span) =>
-    add(
-      `POP-TRIM-${tag}`,
-      'Pop door trim',
-      `trim-${w.faces}`,
-      'PINE-1x2',
-      cut(length),
-      wallBox(w, u, [SIDING_T, OUT], z),
-      'siding',
-    );
-  strip('L', POP.height, [u0 - TRIM_1X2, u0], [z0, z1]);
-  strip('R', POP.height, [u1, u1 + TRIM_1X2], [z0, z1]);
-  strip('TOP', POP.width + 2 * TRIM_1X2, [u0 - TRIM_1X2, u1 + TRIM_1X2], [z1, z1 + TRIM_1X2]);
 }
 
 /** One full sheet and half of another on each side. The two halves come from one sheet. */
@@ -370,83 +284,16 @@ function sideSiding({ add }: Kit, left: Wall, right: Wall) {
 
 /** One sheet with a point, notched at the top for the ridge board. */
 function endSiding({ add }: Kit, w: Wall, tag: string, name: string) {
-  const under = steepUnder(W, PLATE);
-  const roof = (x: number) => under(x) + RAFTER_V;
-  const [r0, r1] = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2];
-  const notch = ridgeHeights(W, PLATE)[0];
-  const outline: Point[] = [
-    [0, BOTTOM],
-    [W, BOTTOM],
-    [W, roof(W)],
-    [r1, roof(r1)],
-    [r1, notch],
-    [r0, notch],
-    [r0, roof(r0)],
-    [0, roof(0)],
-  ];
   add(
     tag,
     name,
     w.assembly,
     'T111-19/32',
-    cut(roof(r0) - BOTTOM),
-    wallSheet(w, [0, SIDING_T], outline, w.holes),
+    cut(peakedHeight(BODY, [0, W])),
+    wallSheet(w, [0, SIDING_T], peakedOutline(BODY, [0, W]), w.holes),
     'siding',
     { note: 'comes to a point, 61-1/2 in at both edges, notched for the ridge board' },
   );
-}
-
-/** Corner boards, and skirt boards between them around the bottom. */
-function trim({ add }: Kit, [front, back, left, right]: readonly [Wall, Wall, Wall, Wall]) {
-  const out = [SIDING_T, OUT] as const;
-  const corner = (w: Wall, tag: string, u: number, length: number) =>
-    add(
-      `TRIM-${tag}`,
-      'Corner trim',
-      `trim-${w.faces}`,
-      'PINE-1x4',
-      cut(length),
-      wallBox(w, [u, u + D2X4], out, [BOTTOM, BOTTOM + length]),
-      'siding',
-    );
-  const skirt = (w: Wall, tag: string, u: Span) =>
-    add(
-      `SKIRT-${tag}`,
-      'Skirt board',
-      `trim-${w.faces}`,
-      'PINE-1x4',
-      cut(u[1] - u[0]),
-      wallBox(w, u, out, [BOTTOM, BOTTOM + D2X4]),
-      'siding',
-    );
-  // The boards on the ends cover the edges of the boards on the sides.
-  const ends: Span = [-OUT, W + OUT - D2X4];
-  for (const [tag, w] of [
-    ['F', front],
-    ['B', back],
-  ] as const) {
-    corner(w, `${tag}L`, ends[0], CORNER.ends);
-    corner(w, `${tag}R`, ends[1], CORNER.ends);
-    skirt(w, tag, [ends[0] + D2X4, ends[1]]);
-  }
-  const sides: Span = [-SIDING_T, D + SIDING_T - D2X4];
-  for (const [tag, w] of [
-    ['L', left],
-    ['R', right],
-  ] as const) {
-    corner(w, `${tag}F`, sides[0], CORNER.sides);
-    corner(w, `${tag}B`, sides[1], CORNER.sides);
-  }
-  const clear: Span = [sides[0] + D2X4, sides[1]];
-  skirt(left, 'L', clear);
-  const box = nestBoxSpan();
-  skirt(right, 'R1', [clear[0], box[0]]);
-  skirt(right, 'R2', [box[1], clear[1]]);
-}
-
-function nestBoxSpan(): Span {
-  const half = nestOpening(NESTS.count) / 2 + SIDING_T;
-  return [NESTS.middle - half, NESTS.middle + half];
 }
 
 /** From where the roof plywood is joined to the end of the run, no more than 24 in apart. */

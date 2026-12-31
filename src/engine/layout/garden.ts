@@ -1,0 +1,323 @@
+import type { Design } from '../design';
+import { D2X3, D2X4, D2X6, DECK_PLY_T, LUMBER_T, SIDING_T } from '../constants';
+import { box, rect } from '../geometry';
+import type { Layout } from '../types';
+import { deck, paver, vinyl } from './base';
+import { baysBetween, center, cut, startKit, wall, wallSheet, type Kit, type Wall } from './kit';
+import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
+import {
+  DOOR,
+  innerWindow,
+  popDoor,
+  ramp,
+  roost,
+  windowMeshFt,
+  windows,
+  type WindowSlot,
+} from './openings';
+import {
+  barnFace,
+  bottomOf,
+  framer,
+  peakedHeight,
+  peakedOutline,
+  peakedTrim,
+  plateOf,
+  popTrim,
+  SKIRT,
+  THICK,
+  type Body,
+  type Span,
+} from './peaked';
+import { ridgeHeights, steepEaveMeshFt, steepRoof, steepRoofSize, steepUnder } from './steep';
+import { longSiding, longWall } from './walls';
+
+/**
+ * A walk-in coop on skids, with a steep roof and a door in the peaked end that faces front. It is
+ * 6 ft 8 in wide so that each side of the roof is half a 10 ft panel. The walls are as tall as they
+ * can be with a peak that still comes out of an 8 ft sheet of siding.
+ */
+const [W, D] = [80, 96] as const;
+const DECK_TOP = 2 * D2X4;
+const FLOOR = DECK_TOP + DECK_PLY_T;
+const HEIGHT = 59;
+const BODY: Body = { W, D, floor: FLOOR, height: HEIGHT, ridge: D2X6 };
+const PLATE = plateOf(BODY);
+const BOTTOM = bottomOf(BODY);
+const STUDS = [0, 23.25, 47.25, 71.25, 94.5] as const;
+const BAYS = baysBetween(STUDS);
+/** The end walls fit between the side walls. */
+const INNER: Span = [D2X4, W - D2X4];
+
+/** The doorway starts at the floor. The bottom plate is cut out of it. */
+const OPENING: Span = [25.75, 54.25];
+const HEAD = 72;
+/** Edges of the middle siding sheets, over a stud. The front ones hide behind the door's casing. */
+const SEAMS = { front: [23.5, 56.5], back: [16, 64] } as const;
+
+const WINDOW_HEAD = 54.625;
+/** Middle of a window beside the door, from the corner. Its side stud fits against the corner's. */
+const FRONT_WINDOW = 12.625;
+const NESTS = { middle: D / 2, count: 3, z: FLOOR + 7.5, bottom: BOTTOM };
+const RAMP = 30;
+const ROOSTS = [62.75, 78.75] as const;
+const ROOF = { length: 60, frontOverhang: 12 } as const;
+
+export function layoutGarden(design: Design): Layout {
+  const kit = startKit('GAR');
+  const sheet = (tag: string) => (u: number) => `${tag}-SIDING-${u < 48 ? 1 : 2}`;
+  const front = wall('front', 0, 'wall-front', (u) =>
+    u < SEAMS.front[0]
+      ? 'FRONT-SIDING-L'
+      : u > SEAMS.front[1]
+        ? 'FRONT-SIDING-R'
+        : 'FRONT-SIDING-M',
+  );
+  const back = wall('back', D, 'wall-back');
+  const left = wall('left', 0, 'wall-left', sheet('LEFT'));
+  const right = wall('right', W, 'wall-right', sheet('RIGHT'));
+
+  for (const [i, x] of [0, (W - D2X4) / 2, W - D2X4].entries()) {
+    const shape = box(x, x + D2X4, 0, D, 0, D2X4);
+    kit.add(`SKID-${i + 1}`, 'Skid', 'base', 'PT-4x4', cut(D), shape, 'frame');
+    for (const [k, y] of [6, D / 2, D - 6].entries())
+      paver(kit, `${'LMR'[i]}${k + 1}`, x + D2X4 / 2, y, 'base');
+  }
+  deck(kit, {
+    x: [0, W],
+    y: [0, D],
+    rims: 'y',
+    joists: STUDS,
+    top: DECK_TOP,
+    sheets: [
+      [0, 48, 0, D],
+      [48, W, 0, D],
+    ],
+  });
+  if (design.floor === 'vinyl') vinyl(kit, [D2X4, W - D2X4], [D2X4, D - D2X4], FLOOR);
+
+  const nests: NestBox = { ...NESTS, roof: design.roof };
+  const side = { name: 'Side', length: D, height: HEIGHT, floor: FLOOR, studs: STUDS };
+  longWall(kit, left, { ...side, tag: 'LEFT' });
+  // The pair of studs beside the nests takes the place of two others.
+  longWall(kit, right, { ...side, tag: 'RIGHT', skip: [1, 2, 3] });
+  const nest = nestFrame(kit, right, FLOOR, HEIGHT, nests);
+  const middle: Span = [STUDS[2], STUDS[2] + LUMBER_T];
+  framer(kit, right)('RIGHT-CRIPPLE', 'Side cripple', middle, [nest.header, PLATE - LUMBER_T]);
+  // The opening crosses the joint between two sheets of siding.
+  right.holes.push(
+    rect(nest.opening[0], 48, nests.z, nest.top),
+    rect(48, nest.opening[1], nests.z, nest.top),
+  );
+  nestBox(kit, right, nests);
+
+  frontWall(kit, front);
+  backWall(kit, back);
+  windows(kit, windowSlots({ front, left, right }), design.windows, FLOOR);
+  const popBay = BAYS[3]!;
+  popDoor(kit, left, popBay, FLOOR);
+  popTrim(kit, left, center(popBay), FLOOR);
+  ramp(kit, left, popBay, FLOOR, RAMP);
+  door(kit, front);
+
+  for (const [w, tag] of [
+    [left, 'LEFT'],
+    [right, 'RIGHT'],
+  ] as const)
+    longSiding(kit, w, 'Side siding', `${tag}-SIDING`, 2, BOTTOM, PLATE - BOTTOM);
+  endSiding(kit, front, SEAMS.front);
+  endSiding(kit, back, SEAMS.back);
+  peakedTrim(kit, { front, back, left, right }, BODY, NESTS);
+
+  const roostLength = W - 2 * D2X4;
+  for (const [i, y] of ROOSTS.entries()) {
+    const bar = box(D2X4, W - D2X4, y, y + D2X4, FLOOR + 30, FLOOR + 31.5);
+    roost(kit, `ROOST-${i + 1}`, bar, roostLength);
+  }
+  steepRoof(kit, {
+    roof: design.roof,
+    W,
+    D,
+    plate: PLATE,
+    rafters: STUDS,
+    // Ties would be at head height. The ridge is a beam on a post at each end instead.
+    tied: [],
+    ridge: 'SPF-2x6',
+    // Staggered, and chosen so that four sheets are enough.
+    rows: { L: [72, 24], R: [48, 72] },
+    // The fascia comes in 8 ft lengths, joined on a rafter.
+    joint: 48,
+    ...ROOF,
+  });
+
+  const coopSqFt = (W * D) / 144;
+  return {
+    design,
+    parts: kit.parts,
+    facts: {
+      model: design.model,
+      coopFloorSqFt: coopSqFt,
+      footprintSqFt: coopSqFt,
+      runSqFt: 0,
+      ...steepRoofSize(D, ROOF.length, ROOF.frontOverhang),
+      lidRoofIn: LID_ROOF_IN,
+      sidingSqFt: 175,
+      roostInches: 2 * roostLength,
+      nestBoxes: NESTS.count,
+      anchors: 4,
+      hardwareClothFt: steepEaveMeshFt(D) + windowMeshFt(design.windows) + 1,
+    },
+  };
+}
+
+/** Beside the nest box on the right, one on the left, then one on each side of the door. */
+function windowSlots(walls: Record<'front' | 'left' | 'right', Wall>): WindowSlot[] {
+  const { front, left, right } = walls;
+  const head = WINDOW_HEAD;
+  const beside = nestOpening(NESTS.count) / 2 + 2 * LUMBER_T;
+  const edge = 2 * D2X4 - 2;
+  const near = { wall: front, bay: { from: edge, to: KINGS[0] }, head };
+  const far = { wall: front, bay: { from: KINGS[1] + LUMBER_T, to: W - edge }, head };
+  const anywhere = [-Infinity, Infinity] as const;
+  return [
+    innerWindow({ wall: left, label: 'L', bay: BAYS[1]!, head }),
+    innerWindow({
+      wall: right,
+      label: 'R1',
+      bay: { from: LUMBER_T, to: NESTS.middle - beside },
+      head,
+    }),
+    innerWindow({
+      wall: right,
+      label: 'R2',
+      bay: { from: NESTS.middle + beside, to: D - LUMBER_T },
+      head,
+    }),
+    { ...near, label: 'F1', at: FRONT_WINDOW, room: anywhere },
+    { ...far, label: 'F2', at: W - FRONT_WINDOW, room: anywhere },
+  ];
+}
+
+/** Near faces of the full studs on both sides of the door. */
+const KINGS = [OPENING[0] - 2 * LUMBER_T, OPENING[1] + LUMBER_T] as const;
+
+/** A stud that reaches the end rafter, cut to its slope. */
+function peakedStud({ add }: Kit, w: Wall, tag: string, name: string, u: number, from: number) {
+  const under = steepUnder(W, PLATE);
+  const [a, b] = [under(u), under(u + LUMBER_T)];
+  const shape = wallSheet(w, THICK, [
+    [u, from],
+    [u + LUMBER_T, from],
+    [u + LUMBER_T, b],
+    [u, a],
+  ]);
+  const extra = { note: '37° top' };
+  add(tag, name, w.assembly, 'SPF-2x4', cut(Math.max(a, b) - from), shape, 'frame', extra);
+}
+
+/** The door's header sits higher than the side walls, so the top plate stops at the studs beside it. */
+function frontWall(kit: Kit, w: Wall) {
+  const wood = framer(kit, w);
+  const base = FLOOR + LUMBER_T;
+  const [o0, o1] = OPENING;
+  const [k0, k1] = KINGS;
+  const head = FLOOR + HEAD;
+  const top: Span = [PLATE - LUMBER_T, PLATE];
+  const [i0, i1] = INNER;
+  wood('FRONT-PLATE-BOTTOM-1', 'Front bottom plate', [i0, o0], [FLOOR, base]);
+  wood('FRONT-PLATE-BOTTOM-2', 'Front bottom plate', [o1, i1], [FLOOR, base]);
+  wood('FRONT-PLATE-TOP-1', 'Front top plate', [i0, k0], top);
+  wood('FRONT-PLATE-TOP-2', 'Front top plate', [k1 + LUMBER_T, i1], top);
+  wood('FRONT-STUD-1', 'End stud', [i0, i0 + LUMBER_T], [base, top[0]]);
+  wood('FRONT-STUD-2', 'End stud', [i1 - LUMBER_T, i1], [base, top[0]]);
+  peakedStud(kit, w, 'FRONT-KING-1', 'Door stud', k0, base);
+  peakedStud(kit, w, 'FRONT-KING-2', 'Door stud', k1, base);
+  wood('DOOR-JACK-1', 'Door jack', [o0 - LUMBER_T, o0], [base, head]);
+  wood('DOOR-JACK-2', 'Door jack', [o1, o1 + LUMBER_T], [base, head]);
+  const over: Span = [o0 - LUMBER_T, o1 + LUMBER_T];
+  for (const [i, v] of [-LUMBER_T, -D2X4].entries())
+    wood(`DOOR-HEADER-${i + 1}`, 'Door header', over, [head, head + D2X4], [v, v + LUMBER_T]);
+  ridgePost(kit, w, 'FRONT-POST', head + D2X4);
+}
+
+function backWall(kit: Kit, w: Wall) {
+  const wood = framer(kit, w);
+  const base = FLOOR + LUMBER_T;
+  const top: Span = [PLATE - LUMBER_T, PLATE];
+  wood('BACK-PLATE-BOTTOM', 'Back plate', INNER, [FLOOR, base]);
+  wood('BACK-PLATE-TOP', 'Back plate', INNER, top);
+  const seams = SEAMS.back.map((u) => u - LUMBER_T / 2);
+  const studs = [INNER[0], seams[0]!, (W - LUMBER_T) / 2, seams[1]!, INNER[1] - LUMBER_T];
+  studs.forEach((u, i) =>
+    wood(`BACK-STUD-${i + 1}`, 'End stud', [u, u + LUMBER_T], [base, top[0]]),
+  );
+  seams.forEach((u, i) => peakedStud(kit, w, `BACK-GABLE-STUD-${i + 1}`, 'Gable stud', u, PLATE));
+  ridgePost(kit, w, 'BACK-POST', PLATE);
+}
+
+function ridgePost(kit: Kit, w: Wall, tag: string, from: number) {
+  const [u0, u1] = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2];
+  framer(kit, w)(tag, 'Ridge post', [u0, u1], [from, ridgeHeights(W, PLATE, D2X6)[0]]);
+}
+
+/** A sheet in the middle that comes to a point, and a strip on each side of it. */
+function endSiding({ add }: Kit, w: Wall, [s0, s1]: readonly [number, number]) {
+  const [tag, name] = w.faces === 'front' ? ['FRONT', 'Front'] : ['BACK', 'Back'];
+  const thick = [0, SIDING_T] as const;
+  const spans = { L: [0, s0], M: [s0, s1], R: [s1, W] } as const;
+  for (const id of ['M', 'L', 'R'] as const) {
+    const span = spans[id];
+    const holes = w.holes.filter((h) => h.every(([u]) => u >= span[0] && u <= span[1]));
+    const shape = wallSheet(w, thick, peakedOutline(BODY, span), holes);
+    const length = peakedHeight(BODY, span);
+    const [title, source, note] =
+      id === 'M'
+        ? ([
+            `${name} siding, middle`,
+            cut(length),
+            'comes to a point, notched for the ridge board',
+          ] as const)
+        : ([
+            `${name} siding, side`,
+            { kind: 'blank', id: `${tag}-sides`, name: `${name} siding sides`, length },
+            'both from one sheet; the tops slope',
+          ] as const);
+    add(`${tag}-SIDING-${id}`, title, w.assembly, 'T111-19/32', source, shape, 'siding', { note });
+  }
+}
+
+/** Siding on a 2x3 frame that fits the doorway with 1/4 in to spare, faced with 1x4s. */
+function door(kit: Kit, w: Wall) {
+  const [u0, u1] = [OPENING[0] - DOOR.lap, OPENING[1] + DOOR.lap];
+  const [z0, z1] = [FLOOR - DOOR.lap, FLOOR + HEAD + DOOR.lap];
+  const middle = z0 + 30;
+  const leaf = rect(u0, u1, z0, z1);
+  w.holes.push(leaf);
+  kit.add(
+    'WALK-IN-LEAF',
+    'Walk-in door',
+    'doors',
+    'T111-19/32',
+    { kind: 'cut-out', from: kit.id('FRONT-SIDING-M') },
+    wallSheet(w, [0, SIDING_T], leaf),
+    'siding',
+  );
+  const wood = framer(kit, { ...w, assembly: 'doors' });
+  const gap = 0.25;
+  const [a, b] = [OPENING[0] + gap, OPENING[1] - gap];
+  const [low, high] = [FLOOR + gap, FLOOR + HEAD - gap];
+  const flat = [-LUMBER_T, 0] as const;
+  for (const [i, u] of [a, b - D2X3].entries())
+    wood(`WALK-IN-STILE-${i + 1}`, 'Door stile', [u, u + D2X3], [low, high], flat, 'SPF-2x3');
+  const across: Span = [a + D2X3, b - D2X3];
+  for (const [i, z] of [low, middle + (D2X4 - D2X3) / 2, high - D2X3].entries())
+    wood(`WALK-IN-RAIL-${i + 1}`, 'Door rail', across, [z, z + D2X3], flat, 'SPF-2x3');
+  barnFace(kit, w, {
+    u: [u0, u1],
+    z: [z0, z1],
+    skirt: BOTTOM + SKIRT,
+    middle,
+    hinges: [z0, middle, z1 - D2X4].map((z) => z + D2X4 / 2),
+    latches: [z0 + 24, z0 + 42],
+  });
+}

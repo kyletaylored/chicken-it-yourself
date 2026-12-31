@@ -87,7 +87,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 320, 160, 896, 27]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 320, 160, 896, 27]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -285,7 +285,7 @@ describe('framing', () => {
   });
 
   it('covers the floor frame with siding', () => {
-    for (const model of ['farmhouse', 'bantam', 'cottage', 'homestead'] as const) {
+    for (const model of ['farmhouse', 'garden', 'bantam', 'cottage', 'homestead'] as const) {
       const { parts } = layout(coop(model));
       const low = (name: RegExp) =>
         parts.filter((p) => name.test(p.name)).map((p) => bounds(p.shape).min[2]);
@@ -373,6 +373,70 @@ describe('Farmhouse geometry', () => {
   });
 });
 
+describe('Garden cottage geometry', () => {
+  const { parts, facts } = layout(coop('garden'));
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+
+  it('has a 6 ft doorway with nothing in it, down to the floor', () => {
+    const floor = Math.max(...named('Deck plywood').map((b) => b.max[2]));
+    const doorway = box(25.75, 54.25, 0, 3.5, floor, floor + 72);
+    const inTheWay = parts.filter(
+      (p) => p.solid && p.assembly !== 'doors' && overlap(p.shape, doorway),
+    );
+    expect(inTheWay.map((p) => p.id)).toEqual([]);
+  });
+
+  it('has nothing at head height across the middle', () => {
+    const floor = Math.max(...named('Deck plywood').map((b) => b.max[2]));
+    const low = parts.filter((p) => {
+      const b = bounds(p.shape);
+      const inside = b.min[1] > 3.5 && b.max[1] < 92.5 && b.min[0] < 60 && b.max[0] > 20;
+      return (
+        p.assembly === 'roof-frame' && inside && b.min[2] < floor + 72 && b.max[0] - b.min[0] > 60
+      );
+    });
+    expect(low.map((p) => p.id)).toEqual([]);
+    expect(named('Ridge board')[0]!.min[2] - floor).toBeGreaterThan(84);
+  });
+
+  it('gets the peak out of an 8 ft sheet, and both side strips out of one', () => {
+    for (const b of [...named('Front siding, middle'), ...named('Back siding, middle')])
+      expect(b.max[2] - b.min[2]).toBeLessThanOrEqual(96);
+    for (const name of ['Front siding, side', 'Back siding, side']) {
+      const wide = named(name).reduce((sum, b) => sum + b.max[0] - b.min[0], 0);
+      expect(wide + KERF, name).toBeLessThanOrEqual(48);
+    }
+  });
+
+  it('lets the nest lid open flat against the wall between the windows', () => {
+    const [lid] = named('Nest lid');
+    const trim = parts.filter((p) => p.name === 'Window trim' && p.assembly === 'trim-right');
+    expect(trim).toHaveLength(8);
+    for (const b of trim.map((p) => bounds(p.shape)))
+      expect(b.max[1] < lid!.min[1] || b.min[1] > lid!.max[1]).toBe(true);
+  });
+
+  it('staggers the roof plywood', () => {
+    const [front, back] = [-12, 102];
+    for (const side of [0, 1]) {
+      const sheets = named('Roof sheathing').filter((b) => (b.min[0] < 39 ? 0 : 1) === side);
+      const joints = sheets
+        .flatMap((b) => [b.min[1], b.max[1]])
+        .filter((y) => y > front && y < back);
+      expect(new Set(joints).size).toBe(2);
+    }
+  });
+
+  it('has more than 10% of the floor area to let air in, windows included', () => {
+    const eaves = named('Eave vent mesh').reduce(
+      (sum, b) => sum + (b.max[1] - b.min[1]) * (b.max[2] - b.min[2]),
+      0,
+    );
+    // Half of each window slides open.
+    expect((eaves + (5 * 12 * 18) / 2) / 144 / facts.coopFloorSqFt).toBeGreaterThan(0.1);
+  });
+});
+
 describe('attached runs', () => {
   it('fit under the edge of the roof', () => {
     const beside = (d: Design) => d.run.kind === 'attached' && !MODELS[d.model].addOnRun?.roofed;
@@ -412,7 +476,14 @@ describe('sizes', () => {
     const tall = MODEL_IDS.map((id) =>
       feetAndInches(takeoff(coop(id), { prices: SEED_PRICES }).overallHeightIn),
     );
-    expect(tall).toEqual(['8 ft 0 in', '7 ft 6 in', '7 ft 6 in', '8 ft 10 in', '9 ft 0 in']);
+    expect(tall).toEqual([
+      '8 ft 0 in',
+      '8 ft 5 in',
+      '7 ft 6 in',
+      '7 ft 6 in',
+      '8 ft 10 in',
+      '9 ft 0 in',
+    ]);
   });
 });
 
@@ -428,6 +499,8 @@ it('refuses designs that cannot be built', () => {
     coop('breezeway', { run }),
     coop('bantam', { windows }),
     cottage({ nestBanks: 3 }),
+    coop('garden', { run }),
+    coop('garden', { windows }),
   ])
     expect(() => layout(design)).toThrow(UnsupportedDesignError);
 });

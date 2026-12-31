@@ -105,6 +105,7 @@ describe('flock size with a run', () => {
     ['farmhouse', {}, { roomy: 4, max: 6 }],
     ['farmhouse', attached(48), { roomy: 4, max: 5 }],
     ['farmhouse', attached(96), { roomy: 4, max: 6 }],
+    ['garden', {}, { roomy: 10, max: 12 }],
     ['bantam', {}, { roomy: 3, max: 4 }],
     ['cottage', attached(96), { roomy: 6, max: 8 }],
     ['breezeway', {}, { roomy: 6, max: 8 }],

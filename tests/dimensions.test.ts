@@ -6,12 +6,21 @@ import {
   nestSpan,
   rowsAlong,
 } from '../src/components/dimensions';
+import { footprint, shortSize } from '../src/components/text';
 import { formatFeet, layout, takeoff } from '../src/engine';
 import { MODEL_IDS } from '../src/engine/design';
 import { allRuns, coop, cottage } from './helpers';
 
 const length = ([a, b]: readonly [number, number]) => b - a;
 const lengths = (rows: (readonly [number, number])[][]) => rows.map((row) => row.map(length));
+
+it.each([
+  ['farmhouse', '4x6 ft', '4 ft by 6 ft'],
+  ['garden', '6 ft 8 in by 8 ft', '6 ft 8 in by 8 ft'],
+] as const)('writes the footprint of %s', (model, short, long) => {
+  expect(shortSize(model)).toBe(short);
+  expect(footprint(model)).toBe(long);
+});
 
 describe('sizes on drawings', () => {
   it.each([
@@ -25,6 +34,7 @@ describe('sizes on drawings', () => {
 
   it.each([
     ['farmhouse', [[48]], [[72]]],
+    ['garden', [[80]], [[96]]],
     ['bantam', [[48, 48], [97.34375]], [[48]]],
     ['cottage', [[96]], [[48]]],
     ['breezeway', [[144]], [[96]]],

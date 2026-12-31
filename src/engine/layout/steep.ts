@@ -1,5 +1,5 @@
 import type { Design } from '../design';
-import { D2X4, LUMBER_T, PLY_T, SIDING_T, SPACING, TRIM_T } from '../constants';
+import { D2X4, D2X6, GRID, LUMBER_T, PLY_T, SIDING_T, SPACING, TRIM_T } from '../constants';
 import { box, prism } from '../geometry';
 import type { Point } from '../types';
 import { edgeMetal, SHINGLE_REACH, type EdgePlane } from './edges';
@@ -10,12 +10,12 @@ import { baysBetween, cut, ITEM, type Kit } from './kit';
  * across.
  */
 export const STEEP = { rise: 0.75, cos: 0.8, sin: 0.6 } as const;
-/** Length of the roofing on each side, down the slope: a third of a 10 ft panel. */
+/** Length of the roofing on each side, down the slope, unless a coop says otherwise. */
 const LENGTH = 40;
+const FRACTIONS: Record<number, string> = { 40: 'third', 60: 'half' };
 /** The rafters are this much shorter, so panels hang 1-3/8 in past the fascia and drip clear. */
 const SHORT = 2.5;
 export const OVERHANG = 6;
-const FLY = { t: TRIM_T, inset: OVERHANG - TRIM_T };
 /** Width of a rafter's seat on the wall plate. Its heel hangs outside the siding. */
 const SEAT = 1.5;
 const ANGLE = '37° at the ridge';
@@ -36,12 +36,20 @@ export interface SteepRoof {
   joint?: number | undefined;
   /** Where two lengths of ridge board meet, over a post. */
   ridgeJoint?: number | undefined;
+  /** Roofing down each slope: 40 or 60 in, so it divides a 10 ft panel. */
+  length?: number;
+  /** How far the roof reaches past the front. The back is always 6 in. */
+  frontOverhang?: number;
+  /** A ridge that carries the roof without ties is a 2x6. */
+  ridge?: 'SPF-2x4' | 'SPF-2x6';
+  /** Joints in the two rows of plywood each longer slope needs, the full-width row first. */
+  rows?: Record<'L' | 'R', readonly [number, number]>;
 }
 
 /** Both slopes together, and the finished length along the ridge. */
-export const steepRoofSize = (D: number) => ({
-  roofLengthIn: 2 * LENGTH,
-  roofWidthIn: D + 2 * OVERHANG,
+export const steepRoofSize = (D: number, length = LENGTH, frontOverhang = OVERHANG) => ({
+  roofLengthIn: 2 * length,
+  roofWidthIn: D + frontOverhang + OVERHANG,
   roofRise: 9 as const,
 });
 
@@ -53,24 +61,25 @@ export const steepUnder = (W: number, plate: number) => (x: number) =>
 export const RAFTER_V = D2X4 / STEEP.cos;
 
 /** The ridge board, whose top corners line up with the tops of the rafters. */
-export function ridgeHeights(W: number, plate: number): readonly [number, number] {
+export function ridgeHeights(W: number, plate: number, depth = D2X4): readonly [number, number] {
   const top = steepUnder(W, plate)(W / 2 - LUMBER_T / 2) + RAFTER_V;
-  return [top - D2X4, top];
+  return [top - depth, top];
 }
 
 export function steepRoof(kit: Kit, spec: SteepRoof) {
   const { add } = kit;
-  const { roof, W, D, plate, rafters, tied, joint, ridgeJoint } = spec;
+  const { roof, W, D, plate, rafters, tied, joint, ridgeJoint, rows } = spec;
+  const { length: slope = LENGTH, frontOverhang = OVERHANG, ridge: ridgeWood = 'SPF-2x4' } = spec;
   const { rise, cos, sin } = STEEP;
-  const [front, back] = [-OVERHANG, D + OVERHANG];
+  const [front, back] = [-frontOverhang, D + OVERHANG];
   const width = back - front;
   const half = LUMBER_T / 2;
   const middle = W / 2;
   const peak = plate + rise * (middle - SEAT);
-  const spans = (from: number, to: number) =>
-    joint === undefined ? [[from, to] as const] : [[from, joint] as const, [joint, to] as const];
+  const spans = (from: number, to: number, at = joint) =>
+    at === undefined ? [[from, to] as const] : [[from, at] as const, [at, to] as const];
 
-  const [r0, r1] = ridgeHeights(W, plate);
+  const [r0, r1] = ridgeHeights(W, plate, ridgeWood === 'SPF-2x6' ? D2X6 : D2X4);
   const ends = [front + TRIM_T, back - TRIM_T] as const;
   const ridge =
     ridgeJoint === undefined
@@ -81,7 +90,7 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
       ridge.length > 1 ? `RIDGE-${i + 1}` : 'RIDGE',
       'Ridge board',
       'roof-frame',
-      'SPF-2x4',
+      ridgeWood,
       cut(y1 - y0),
       box(middle - half, middle + half, y0, y1, r0, r1),
       'frame',
@@ -114,7 +123,7 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
       at(s1, t1),
       at(s0, t1),
     ];
-    const tail = start(D2X4) + LENGTH - SHORT;
+    const tail = start(D2X4) + slope - SHORT;
     const lower = [at(tail, 0), at(tail, D2X4), point(half, under(half) + RAFTER_V)];
     const heel = middle + SIDING_T;
     const rafter = [
@@ -127,7 +136,7 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
     return { tag, at, start, slab, tail, rafter, fly: [point(half, under(half)), ...lower] };
   });
 
-  const length = cut(LENGTH - SHORT - half / cos);
+  const length = cut(slope - SHORT - half / cos);
   let sheets = 0;
   for (const { tag, start, slab, tail, rafter, fly } of planes) {
     rafters.forEach((y, i) =>
@@ -142,7 +151,7 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
         { note: ANGLE },
       ),
     );
-    for (const [i, y] of [front + FLY.t, back - FLY.t - LUMBER_T].entries())
+    for (const [i, y] of [front + TRIM_T, back - TRIM_T - LUMBER_T].entries())
       add(
         `FLY-RAFTER-${tag}-${i + 1}`,
         'Fly rafter',
@@ -153,18 +162,25 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
         'frame',
         { note: ANGLE },
       );
-    const s0 = start(D2X4);
-    for (const [y0, y1] of spans(front, back))
-      add(
-        `SHEATHING-${++sheets}`,
-        'Roof sheathing',
-        'roof',
-        'CDX-15/32',
-        ITEM,
-        // Out to the face of the fascia boards.
-        prism('y', y0, y1, slab(s0, tail + TRIM_T, D2X4, D2X4 + PLY_T)),
-        'roof',
-      );
+    // Out to the face of the fascia boards, in rows no wider than a sheet.
+    const [s0, s1] = [start(D2X4), tail + TRIM_T];
+    const strips = rows
+      ? ([
+          [s1 - GRID, s1, rows[tag][0]],
+          [s0, s1 - GRID, rows[tag][1]],
+        ] as const)
+      : ([[s0, s1, joint]] as const);
+    for (const [from, to, at] of strips)
+      for (const [y0, y1] of spans(front, back, at))
+        add(
+          `SHEATHING-${++sheets}`,
+          'Roof sheathing',
+          'roof',
+          'CDX-15/32',
+          ITEM,
+          prism('y', y0, y1, slab(from, to, D2X4, D2X4 + PLY_T)),
+          'roof',
+        );
   }
 
   const deck = D2X4 + PLY_T;
@@ -184,11 +200,11 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
       const [y, lift] = [front + (i * (width - 26)) / (n - 1), deck + (i % 2) * 0.1];
       add(
         `ROOF-PANEL-${tag}${i + 1}`,
-        'Roof panel (third of a 10 ft panel)',
+        `Roof panel (${FRACTIONS[slope]} of a 10 ft panel)`,
         'roof',
         material,
         ITEM,
-        prism('y', y, y + 26, slab(s0, s0 + LENGTH, lift, lift + 0.1)),
+        prism('y', y, y + 26, slab(s0, s0 + slope, lift, lift + 0.1)),
         'roof',
         { solid: false },
       );
@@ -242,7 +258,7 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
     at,
     low: tail + TRIM_T,
     top: (t) => [middle, peak + t / cos],
-    end: start(deck) + LENGTH,
+    end: start(deck) + slope,
   }));
   edgeMetal(kit, { roof, along: 'y', ends: [front, back], deck }, edges);
 

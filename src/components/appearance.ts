@@ -94,9 +94,12 @@ export const INK = '#2b2320';
 
 const CEDAR = '#c08a52';
 
-/** The Farmhouse has a wood door and a dark roof. Other doors match the siding. */
+const DARK_ROOF = { metal: '#454c52', shingle: '#4d4a49', flashing: '#3b4146' };
+
+/** The newer coops have a wood door and a dark roof. Other doors match the siding. */
 const STYLE: Partial<Record<ModelId, { doors: string; roof: Partial<Record<Finish, string>> }>> = {
-  farmhouse: { doors: CEDAR, roof: { metal: '#454c52', shingle: '#4d4a49', flashing: '#3b4146' } },
+  farmhouse: { doors: CEDAR, roof: DARK_ROOF },
+  garden: { doors: CEDAR, roof: DARK_ROOF },
 };
 
 /** What each part is painted, unless someone picks their own colors. */

@@ -87,7 +87,8 @@ export function areaAndCountItems(
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
-  buy('SCREW-3', design.model === 'breezeway' || design.model === 'homestead' ? 2 : 1);
+  const large = ['garden', 'breezeway', 'homestead'].includes(design.model);
+  buy('SCREW-3', large ? 2 : 1);
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);
   buy('CAULK', 2);

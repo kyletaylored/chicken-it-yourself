@@ -4,7 +4,6 @@ import {
   FLOORS,
   MODEL_IDS,
   ROOFS,
-  WINDOW_SIZES,
   WINDOW_TYPES,
   type Design,
   type ModelId,
@@ -52,13 +51,13 @@ export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => (
 /** Every design of a model that the catalog allows, ignoring color and add-on runs. */
 export function allDesigns(model: ModelId): Design[] {
   const designs: Design[] = [];
-  const { maxWindows, maxNestBanks, roofShapes } = MODELS[model];
+  const { maxWindows, maxNestBanks, roofShapes, windowSizes } = MODELS[model];
   for (const roofShape of roofShapes)
     for (const roof of ROOFS)
       for (const floor of FLOORS)
         for (let nestBanks = 1; nestBanks <= maxNestBanks; nestBanks++)
           for (const type of WINDOW_TYPES)
-            for (const size of WINDOW_SIZES)
+            for (const size of windowSizes)
               for (let count = 0; count <= maxWindows; count++)
                 designs.push(
                   coop(model, {

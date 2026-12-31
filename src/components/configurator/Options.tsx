@@ -19,7 +19,7 @@ import {
   SHAPE_NAMES,
   WINDOW_NAMES,
   windowSize,
-  shortFirst,
+  shortSize,
 } from '../text';
 
 interface Choice<T> {
@@ -97,7 +97,11 @@ const switchTo = (
   roofShape: to.roofShapes.includes(roofShape) ? roofShape : to.defaults.roofShape,
   floor,
   color,
-  windows: { ...windows, count: windows.count && to.defaults.windows.count },
+  windows: {
+    ...windows,
+    size: to.windowSizes.includes(windows.size) ? windows.size : to.defaults.windows.size,
+    count: windows.count && to.defaults.windows.count,
+  },
   run: nearestRun(run, to),
 });
 
@@ -138,7 +142,7 @@ export default function Options({ design, prices, onChange }: Props) {
         value={design.model}
         choices={Object.values(MODELS).map((m) => ({
           value: m.id,
-          name: `${m.name}, ${shortFirst(m.id).join('x')} ft`,
+          name: `${m.name}, ${shortSize(m.id)}`,
           change: switchTo(design, m),
         }))}
         help={model.summary}
@@ -163,7 +167,13 @@ export default function Options({ design, prices, onChange }: Props) {
                   },
                 })),
               ]
-            : [{ value: 'none', name: 'Built in, under the same roof', change: {} }]
+            : [
+                {
+                  value: 'none',
+                  name: model.builtInRun ? 'Built in, under the same roof' : 'No run',
+                  change: {},
+                },
+              ]
         }
       />
       {run.kind !== 'none' && (
@@ -236,12 +246,19 @@ export default function Options({ design, prices, onChange }: Props) {
         choices={WINDOW_SIZES.map((size) => ({
           value: size,
           name: windowSize(size),
-          ...(windows.count ? { change: withWindows({ size }) } : {}),
+          ...(windows.count && model.windowSizes.includes(size)
+            ? { change: withWindows({ size }) }
+            : {}),
         }))}
         help={
-          windows.count && windows.type === 'slider'
-            ? 'Buy your windows before you frame. The openings they need vary a little by maker.'
-            : undefined
+          [
+            model.windowSizes.length === 1 && "Bigger windows don't fit beside the door.",
+            windows.count > 0 &&
+              windows.type === 'slider' &&
+              'Buy your windows before you frame. The openings they need vary a little by maker.',
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
         }
       />
       <Group
