@@ -1,0 +1,183 @@
+---
+import CoopCard from '../../components/CoopCard.astro';
+import { MODELS, takeoff } from '../../engine';
+import Base from '../../layouts/Base.astro';
+import { coopLink, links } from '../../links';
+import { site } from '../../site.config';
+
+const coops = Object.values(MODELS).map((model) => ({
+  model,
+  hens: takeoff(model.defaults).flock.max,
+  area: Math.round(model.size[0] * model.size[1]),
+}));
+/** Each choice's value is the least or most a coop can have. */
+const FILTERS = [
+  {
+    id: 'hens',
+    name: 'Hens',
+    choices: [
+      ['', 'Any'],
+      ['5', '5 or more'],
+      ['9', '9 or more'],
+    ],
+  },
+  {
+    id: 'area',
+    name: 'Floor',
+    choices: [
+      ['', 'Any'],
+      ['32', 'Up to 32 sq ft'],
+      ['64', 'Up to 64'],
+    ],
+  },
+  {
+    id: 'walkin',
+    name: 'Cleaning',
+    choices: [
+      ['', 'Any'],
+      ['yes', 'Walk in'],
+    ],
+  },
+] as const;
+---
+
+<Base
+  title={`Coops | ${site.name}`}
+  description="Eight chicken coops you can change, price and build, for 4 to 16 hens."
+>
+  <main class="wrap">
+    <h1>Our coops</h1>
+    <p class="lead">Pick one, then make it yours.</p>
+    <div class="filters" hidden>
+      {FILTERS.map(({ id, name, choices }) => (
+        <div role="group" aria-label={name} data-filter={id}>
+          <b aria-hidden="true">{name}</b>
+          <div class="segments">
+            {choices.map(([value, text]) => (
+              <button type="button" value={value} aria-pressed={value ? 'false' : 'true'}>
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <h2 class="count" role="status">
+      {coops.length} coops
+    </h2>
+    <p class="none" hidden>
+      None of them fit.{' '}
+      <button type="button" class="reset">
+        Show all
+      </button>
+    </p>
+    <ul class="coops">
+      {coops.map(({ model, hens, area }) => (
+        <CoopCard
+          {model}
+          link={coopLink(model.id)}
+          data-hens={hens}
+          data-area={area}
+          data-walkin={model.walkIn ? 'yes' : 'no'}
+        />
+      ))}
+    </ul>
+    <p class="help">
+      Not sure? <a href={links.choose}>Answer five questions</a> and we'll suggest one.
+    </p>
+  </main>
+</Base>
+
+<script>
+  const coops = [...document.querySelectorAll<HTMLElement>('.coops > li')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+  const filterOf = (b: Element) => b.closest<HTMLElement>('[data-filter]')!.dataset.filter!;
+  const fits: Record<string, (coop: DOMStringMap, value: string) => boolean> = {
+    hens: (coop, value) => Number(coop.hens) >= Number(value),
+    area: (coop, value) => Number(coop.area) <= Number(value),
+    walkin: (coop, value) => coop.walkin === value,
+  };
+
+  function show(chosen: URLSearchParams) {
+    for (const b of buttons) b.ariaPressed = String(b.value === (chosen.get(filterOf(b)) ?? ''));
+    for (const coop of coops)
+      coop.hidden = [...chosen].some(([id, value]) => !fits[id]!(coop.dataset, value));
+    const count = coops.filter((c) => !c.hidden).length;
+    document.querySelector('.count')!.textContent =
+      count === coops.length ? `${count} coops` : `${count} of ${coops.length} coops`;
+    document.querySelector<HTMLElement>('.none')!.hidden = count > 0;
+    // Kept in the address, so going back from a coop keeps the filters.
+    history.replaceState(null, '', chosen.size ? `?${chosen}` : location.pathname);
+  }
+
+  /** Only what the buttons offer, whatever the address says. */
+  const inAddress = new URLSearchParams(location.search);
+  const chosen = new URLSearchParams(
+    buttons
+      .filter((b) => b.value && inAddress.get(filterOf(b)) === b.value)
+      .map((b) => [filterOf(b), b.value]),
+  );
+  for (const b of buttons)
+    b.addEventListener('click', () => {
+      if (b.value) chosen.set(filterOf(b), b.value);
+      else chosen.delete(filterOf(b));
+      show(chosen);
+    });
+  document.querySelector('.reset')!.addEventListener('click', () => {
+    for (const id of [...chosen.keys()]) chosen.delete(id);
+    show(chosen);
+  });
+  // Without scripts the filters stay hidden, because they wouldn't work.
+  document.querySelector<HTMLElement>('.filters')!.hidden = false;
+  if (chosen.size) show(chosen);
+</script>
+
+<style>
+  main {
+    padding-block: var(--space-7) var(--space-8);
+  }
+  .lead {
+    margin: var(--space-3) 0 var(--space-6);
+    color: var(--muted);
+  }
+  .filters:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+  }
+  .filters [role='group'] {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .filters button {
+    flex: auto;
+  }
+  .count {
+    margin: var(--space-6) 0 var(--space-4);
+    font-size: var(--size-h3);
+  }
+  .coops {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .help {
+    margin: var(--space-6) 0 0;
+  }
+  @media (max-width: 60rem) {
+    .coops {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .coops {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .filters [role='group'] {
+      width: 100%;
+    }
+  }
+</style>

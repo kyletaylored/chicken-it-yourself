@@ -20,7 +20,7 @@ export const candidates = (): Candidate[] =>
           ? `${model.name} with ${run.length === 96 ? 'an' : 'a'} ${run.length / 12} ft run`
           : model.name,
         summary: model.summary,
-        image: coopImage(model.id, added),
+        image: coopImage(model.id, added ? 'run' : undefined),
         params: toParams(design).toString(),
         roomy: flock.roomy,
         max: flock.max,

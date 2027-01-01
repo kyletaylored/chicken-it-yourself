@@ -5,7 +5,11 @@ import { colorsFor } from '../src/components/appearance';
 import { layout, MODELS } from '../src/engine';
 
 const pictures = Object.values(MODELS).flatMap(({ id, defaults, addOnRun }) => [
-  { id, picture: id, design: defaults },
+  ...['', '-front', '-back', '-inside', '-apart'].map((view) => ({
+    id,
+    picture: id + view,
+    design: defaults,
+  })),
   ...(addOnRun
     ? [
         {

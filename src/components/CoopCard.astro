@@ -3,16 +3,16 @@ import { estimate, takeoff } from '../engine';
 import type { ModelInfo } from '../engine/catalog/models';
 import { coopImage, roughly, shortSize } from './text';
 
-interface Props {
+interface Props extends astroHTML.JSX.LiHTMLAttributes {
   model: ModelInfo;
   link: string;
   small?: boolean;
 }
-const { model, link, small } = Astro.props;
+const { model, link, small, ...rest } = Astro.props;
 const { flock, subtotal } = takeoff(model.defaults);
 ---
 
-<li class:list={['card', { small }]}>
+<li class:list={['card', { small }]} {...rest}>
   <img
     src={coopImage(model.id)}
     width="960"
@@ -43,6 +43,9 @@ const { flock, subtotal } = takeoff(model.defaults);
     background: var(--white);
     box-shadow: var(--shadow);
     transition: box-shadow 0.2s;
+  }
+  .card[hidden] {
+    display: none;
   }
   .card:hover {
     box-shadow: var(--shadow-high);

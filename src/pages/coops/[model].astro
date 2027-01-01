@@ -1,0 +1,320 @@
+---
+import { candidates } from '../../components/choose/candidates';
+import { cutSummary } from '../../components/plan/CutList';
+import { buildSteps } from '../../components/plan/steps';
+import {
+  COLOR_NAMES,
+  coopImage,
+  describeDesign,
+  FLOOR_NAMES,
+  ROOF_NAMES,
+  roughly,
+  SHAPE_NAMES,
+  windowSize,
+} from '../../components/text';
+import { estimate, MODELS, takeoff } from '../../engine';
+import type { ModelInfo } from '../../engine/catalog/models';
+import Base from '../../layouts/Base.astro';
+import { designLink, links, planLink } from '../../links';
+import { site } from '../../site.config';
+
+export const getStaticPaths = () =>
+  Object.values(MODELS).map((model) => ({ params: { model: model.id }, props: { model } }));
+
+interface Props {
+  model: ModelInfo;
+}
+const { model } = Astro.props;
+const { id, name, summary } = model;
+const plan = takeoff(model.defaults);
+const steps = buildSteps(plan.layout);
+const sizes = candidates().filter((c) => c.model === id);
+
+const lower = (text: string) => text.toLowerCase();
+/** "Red, green or blue" */
+const either = (options: string[]) =>
+  options
+    .map((option, i) => (i ? lower(option) : option))
+    .join(' or ')
+    .replace(/ or (?=.* or )/g, ', ');
+const changes: [string, string][] = [
+  [
+    'Roof',
+    [
+      either(model.roofs.map((r) => ROOF_NAMES[r])),
+      ...(model.roofShapes.length > 1
+        ? [`${either(model.roofShapes.map((s) => lower(SHAPE_NAMES[s])))} shape`]
+        : []),
+    ].join(', '),
+  ],
+  ...(model.maxWindows
+    ? [
+        ['Windows', `Up to ${model.maxWindows}, ${either(model.windowSizes.map(windowSize))}`] as [
+          string,
+          string,
+        ],
+      ]
+    : []),
+  ...(model.maxNestBanks > 1
+    ? [['Nest boxes', `Up to ${model.maxNestBanks * model.nestsPerBank}`] as [string, string]]
+    : []),
+  ['Floor', either(Object.values(FLOOR_NAMES))],
+  ['Color', `${Object.keys(COLOR_NAMES).length} ready-made, or your own`],
+];
+const views = [
+  ['front', 'the front'],
+  ['back', 'the back'],
+  ['inside', 'the inside, without the roof and front wall'],
+  ['apart', 'the parts pulled away from each other'],
+] as const;
+---
+
+<Base
+  title={`${name} coop | ${site.name}`}
+  description={`${summary} See it in 3D, change it, and get the full plan.`}
+>
+  <main class="wrap">
+    <p class="back">
+      <a href={links.coops}>All coops</a>
+    </p>
+    <div class="top">
+      <div>
+        <h1>{name}</h1>
+        <p class="lead">{summary}</p>
+      </div>
+      <div class="buy">
+        <p class="cost">
+          About {roughly(estimate(plan.subtotal))} <span>in materials, before tax</span>
+        </p>
+        <p class="buttons">
+          <a class="button primary large" href={designLink(id)}>
+            Make it yours
+          </a>
+          <a class="button large" href={planLink(id)}>
+            Get the plan
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <div class="pictures">
+      <img
+        src={coopImage(id)}
+        width="960"
+        height="720"
+        alt={`The ${name} coop from the front corner`}
+        fetchpriority="high"
+      />
+      {views.map(([view, words]) => (
+        <img
+          src={coopImage(id, view)}
+          width="720"
+          height="540"
+          loading="lazy"
+          alt={`The ${name}: ${words}`}
+        />
+      ))}
+    </div>
+
+    <div class="facts">
+      <section aria-labelledby="facts">
+        <h2 id="facts">As shown</h2>
+        <dl>
+          {describeDesign(plan).map(([term, detail]) => (
+            <div>
+              <dt>{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section aria-labelledby="change">
+        <h2 id="change">What you can change</h2>
+        <dl>
+          {changes.map(([term, detail]) => (
+            <div>
+              <dt>{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+
+    {sizes.length > 1 && (
+      <section class="runs" aria-labelledby="runs">
+        <div>
+          <h2 id="runs">Add a run</h2>
+          <p>{model.addOnRun!.help}</p>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Run</th>
+                  <th scope="col">Hens</th>
+                  <th scope="col">Room needed</th>
+                  <th scope="col">About</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sizes.map(({ title, params, roomy, max, space, cost }) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={`${import.meta.env.BASE_URL}design/?${params}`}>
+                        {title === name ? 'No run' : title.match(/\d+ ft/)![0]}
+                      </a>
+                    </th>
+                    <td>{roomy === max ? max : `${roomy} to ${max}`}</td>
+                    <td>{space.join(' x ')} ft</td>
+                    <td>{roughly(cost)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <img
+          src={coopImage(id, 'run')}
+          width="960"
+          height="720"
+          loading="lazy"
+          alt={`The ${name} coop with a run`}
+        />
+      </section>
+    )}
+
+    <section aria-labelledby="build">
+      <h2 id="build">Building it</h2>
+      <p>
+        {cutSummary(plan)}, in {steps.length} steps with pictures. Nobody qualified in structures
+        has checked the framing, so please don't build from the plan yet.
+      </p>
+      <p>
+        <a href={links.guides}>Read the guides</a> on space, predators, roofs and permits.
+      </p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: var(--space-5) var(--space-8);
+  }
+  main > section,
+  .facts {
+    margin-top: var(--space-7);
+  }
+  .back {
+    margin: 0 0 var(--space-4);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-7);
+    align-items: end;
+    justify-content: space-between;
+  }
+  .lead {
+    margin: var(--space-3) 0 0;
+    color: var(--muted);
+  }
+  .cost {
+    margin: 0 0 var(--space-3);
+    font: 700 1.5rem / 1.2 var(--display);
+  }
+  .cost span {
+    color: var(--muted);
+    font: 400 var(--size-body) / 1.5 var(--text);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+  }
+  .pictures {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+  .pictures img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius);
+    object-fit: cover;
+  }
+  .pictures img:first-child {
+    grid-row: span 2;
+    border-radius: var(--radius-large);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-7);
+  }
+  h2 {
+    margin-bottom: var(--space-4);
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-3);
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+  }
+  .runs {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-6);
+    align-items: center;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    border-radius: var(--radius-large);
+    background: var(--meadow);
+  }
+  .runs img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  .table {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  :is(th, td) {
+    padding: 0.6rem var(--space-3) 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  main p {
+    max-width: 65ch;
+  }
+  @media (max-width: 56rem) {
+    .facts,
+    .runs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pictures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pictures img:first-child {
+      grid-row: auto;
+      grid-column: 1 / -1;
+    }
+  }
+</style>

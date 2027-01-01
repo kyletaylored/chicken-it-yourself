@@ -1,0 +1,65 @@
+---
+import { links } from '../links';
+import { site } from '../site.config';
+import Base from './Base.astro';
+
+interface Props {
+  frontmatter: { title: string; summary: string };
+}
+const { title, summary } = Astro.props.frontmatter;
+---
+
+<Base title={`${title} | ${site.name}`} description={summary}>
+  <main class="wrap">
+    <p class="back">
+      <a href={links.guides}>All guides</a>
+    </p>
+    <article>
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+      <slot />
+    </article>
+    <p class="next">
+      <a class="button primary large" href={links.choose}>
+        Help me choose
+      </a>
+    </p>
+  </main>
+</Base>
+
+<style is:global>
+  article {
+    max-width: 44rem;
+  }
+  article h1 {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  }
+  article .lead {
+    margin: var(--space-3) 0 var(--space-6);
+    color: var(--muted);
+  }
+  article h2 {
+    margin: var(--space-6) 0 var(--space-3);
+    font-size: 1.5rem;
+  }
+  article :is(p, ul) {
+    margin: 0 0 var(--space-4);
+  }
+  article ul {
+    padding-left: 1.25rem;
+  }
+  article li {
+    margin-bottom: var(--space-2);
+  }
+</style>
+<style>
+  main {
+    padding-block: var(--space-5) var(--space-8);
+  }
+  .back {
+    margin: 0 0 var(--space-4);
+  }
+  .next {
+    margin: var(--space-6) 0 0;
+  }
+</style>

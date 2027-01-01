@@ -11,7 +11,7 @@ import {
   takeoff,
 } from '../engine';
 import Base from '../layouts/Base.astro';
-import { designLink, links } from '../links';
+import { coopLink, designLink, links } from '../links';
 import { site } from '../site.config';
 
 const { farmhouse, garden, modern, aframe, ...others } = MODELS;
@@ -58,13 +58,13 @@ const total = roughly(estimate(plan.subtotal));
       <p class="lead intro">Then make it yours.</p>
       <ul class="cards featured">
         {featured.map((model) => (
-          <CoopCard {model} link={designLink(model.id)} />
+          <CoopCard {model} link={coopLink(model.id)} />
         ))}
       </ul>
       <h3>More coops</h3>
       <ul class="cards">
         {Object.values(others).map((model) => (
-          <CoopCard {model} link={designLink(model.id)} small />
+          <CoopCard {model} link={coopLink(model.id)} small />
         ))}
       </ul>
     </section>
