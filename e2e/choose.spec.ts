@@ -7,21 +7,23 @@ test('A1: helps someone choose, and opens the coop in the designer', async ({ pa
   await page.getByRole('main').getByRole('link', { name: 'Help me choose' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your coop');
   const pick = page.getByRole('region', { name: 'Our pick' });
-  await expect(pick.getByRole('heading', { level: 3 })).toHaveText('Cottage with an 8 ft run');
-  await expect(pick).toContainText('About $2,060 in materials');
+  await expect(pick.getByRole('heading', { level: 3 })).toHaveText('Saltbox with an 8 ft run');
+  await expect(pick).toContainText('About $2,370 in materials');
   await noOverflow(page);
 
   await page.getByRole('radio', { name: 'Yes' }).check();
   await page.getByLabel('How many hens?').fill('9');
-  await expect(pick.getByRole('heading', { level: 3 })).toHaveText('Homestead with a 12 ft run');
+  await expect(pick.getByRole('heading', { level: 3 })).toHaveText('Modern with a 16 ft run');
   await page.getByRole('button', { name: 'One more' }).click();
   await expect(page).toHaveURL(/hens=10.*walkin=yes/);
-  await expect(pick.getByRole('heading', { level: 3 })).toHaveText('Homestead with a 16 ft run');
+  await expect(pick.getByRole('heading', { level: 3 })).toHaveText(
+    'Garden cottage with a 16 ft run',
+  );
 
   await pick.getByRole('link', { name: /Make it yours/ }).click();
   await expect(canvas(page)).toBeVisible();
-  await expect(page).toHaveURL(/m=homestead.*run=attached-192/);
-  await expect(page.locator('.total')).toHaveText('About $3,080');
+  await expect(page).toHaveURL(/m=garden.*run=attached-192/);
+  await expect(page.locator('.total')).toHaveText('About $3,980');
   await expect(page.getByLabel('Hens you want')).toHaveValue('10');
 
   await page.goBack();

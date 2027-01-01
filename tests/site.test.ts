@@ -3,7 +3,7 @@ import { shoppingCsv } from '../src/components/plan/csv';
 import { difference, feetAndInches, roughly } from '../src/components/text';
 import { NO_SETTINGS, parseSettings } from '../src/components/usePrices';
 import { estimate, takeoff } from '../src/engine';
-import { cottage, SEED_PRICES } from './helpers';
+import { saltbox, SEED_PRICES } from './helpers';
 
 describe('saved prices', () => {
   it('survive a round trip', () => {
@@ -31,7 +31,7 @@ describe('saved prices', () => {
 });
 
 describe('spreadsheet', () => {
-  const plan = takeoff(cottage(), { prices: SEED_PRICES, owned: new Set(['TIE']) });
+  const plan = takeoff(saltbox(), { prices: SEED_PRICES, owned: new Set(['TIE']) });
   const lines = shoppingCsv(plan, 0.0825).trimEnd().split('\r\n');
 
   it('has a row per item and ends with the estimate', () => {

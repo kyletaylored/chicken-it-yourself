@@ -13,18 +13,18 @@ import { solidGeometry } from '../src/components/viewer/solids';
 import { formatInches, layout, MODELS, partGroups, takeoff } from '../src/engine';
 import { MODEL_IDS } from '../src/engine/design';
 import { bounds, polygonArea } from '../src/engine/geometry';
-import { allRuns, coop, cottage, SEED_PRICES } from './helpers';
+import { allRuns, coop, saltbox, SEED_PRICES } from './helpers';
 
 const full = [
-  cottage({ nestBanks: 2, windows: { type: 'slider', size: '18x23', count: 4 } }),
-  cottage({ roof: 'shingle', windows: { type: 'shutter', size: '12x18', count: 4 } }),
-  cottage({ roof: 'shingle' }),
+  saltbox({ windows: { type: 'slider', size: '18x23', count: 4 } }),
+  saltbox({ roof: 'shingle', windows: { type: 'shutter', size: '12x18', count: 4 } }),
+  saltbox({ roof: 'shingle' }),
   coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
   coop('garden'),
   coop('modern'),
   coop('aframe'),
   coop('garden', { run: { kind: 'attached', length: 192 } }),
-  coop('bantam'),
+  coop('loft'),
   coop('breezeway', { nestBanks: 2 }),
   coop('homestead', { nestBanks: 4, run: { kind: 'attached', length: 144 } }),
 ].map((d) => layout(d).parts);
@@ -75,7 +75,13 @@ describe('views', () => {
         [...names].some((n) => n.startsWith(gone)),
         gone,
       ).toBe(false);
-    for (const kept of ['Back stud', 'Roost', 'Nest side', 'Side siding', 'Automatic chicken door'])
+    for (const kept of [
+      'Back stud',
+      'Roost',
+      'Nest box end',
+      'End siding',
+      'Automatic chicken door',
+    ])
       expect(names, kept).toContain(kept);
   });
 
@@ -90,7 +96,7 @@ describe('views', () => {
       coop('homestead', { run: { kind: 'attached', length: 96 } }),
       coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
       coop('garden', { run: { kind: 'attached', length: 144 } }),
-      coop('bantam'),
+      coop('loft'),
     ]) {
       const hidden = layout(d).parts.filter((p) => !isVisible(p, new Set(), 'inside'));
       const names = new Set(hidden.map((p) => p.name));
@@ -131,9 +137,9 @@ describe('parts list', () => {
   });
 
   it('agrees with the cut list', () => {
-    const { cuts, layout: built } = takeoff(cottage(), { prices: SEED_PRICES });
+    const { cuts, layout: built } = takeoff(saltbox(), { prices: SEED_PRICES });
     const groups = partGroups(built.parts);
-    for (const cut of cuts.filter((c) => c.name !== 'Side siding pair')) {
+    for (const cut of cuts.filter((c) => c.name !== 'Nest box end pair')) {
       const group = groups.find((g) => g.name === cut.name && g.length === cut.length);
       expect(group?.partIds.length, cut.name).toBe(cut.qty);
     }

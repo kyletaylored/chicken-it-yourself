@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { fromParams, MODELS, toParams, type Design } from '../engine';
 import { wishesIn, type Wishes } from './configurator/choices';
 
-export const STANDARD = MODELS.cottage.defaults;
+export const STANDARD = MODELS.saltbox.defaults;
 
 interface Entry {
   /** Place in the list of changes made on this visit, so Undo never leaves the page. */

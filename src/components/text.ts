@@ -49,6 +49,8 @@ export const COLOR_NAMES: Record<Extract<Design['color'], string>, string> = {
   white: 'White',
   sage: 'Sage',
   'slate-blue': 'Slate blue',
+  harbor: 'Harbor blue',
+  cream: 'Cream',
   charcoal: 'Charcoal',
   'natural-cedar': 'Natural cedar',
 };

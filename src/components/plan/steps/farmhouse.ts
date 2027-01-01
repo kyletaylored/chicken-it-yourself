@@ -1,4 +1,4 @@
-import { formatInches, type Layout } from '../../../engine';
+import { formatInches, type Design, type Layout } from '../../../engine';
 import { bounds } from '../../../engine/geometry';
 import { plural } from '../../text';
 import {
@@ -20,7 +20,7 @@ import {
 
 export function farmhouse({ design, parts, facts }: Layout): Draft[] {
   const { windows, roof, floor } = design;
-  const run = design.run.kind !== 'none';
+  const run = facts.runSqFt > 0;
   const notch = flatRafter(parts).notches[0]!;
   const inches = formatInches;
   const size = (name: string, axis: 0 | 1 | 2) => {
@@ -199,44 +199,6 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
     check: `The ridge is straight, and the side walls are still ${inches(width)} apart in the middle.`,
   };
 
-  const roofBoards: Draft = {
-    id: 'roof-boards',
-    title: 'Close in the roof',
-    adds: (p) => p.assembly === 'roof' && ROOF_BOARDS.has(p.name),
-    needs: ['A helper', 'ladder', 'drill', '1-5/8 in screws'],
-    how: [
-      'Screw the fascia boards to the low ends of the rafters, fly rafters included.',
-      'Screw the rake boards to the outside of the fly rafters.',
-      'Lay the plywood with its long side across the rafters. It covers the top edges of the fascia and rake boards.',
-      'Screw it down every 6 in around the edges and every 12 in along the rafters.',
-    ],
-    check:
-      'Sight along each low edge. It should be straight, with the plywood flush with the face of the boards.',
-  };
-
-  const roofing: Draft = {
-    id: 'roofing',
-    title: 'Put on the roofing',
-    adds: (p) => p.assembly === 'roof' && !ROOF_BOARDS.has(p.name),
-    needs: [
-      'A helper',
-      'ladder',
-      'gloves',
-      ...(roof === 'metal'
-        ? ['tin snips', 'gasketed screws', 'foam strips', 'butyl tape']
-        : ['hammer', 'utility knife', 'roofing nails']),
-      'underlayment',
-    ],
-    how: [
-      'Follow "Keeping rain out" above, from the first layer to the ridge. The order is what keeps water out.',
-      'Work from a ladder, not from the roof.',
-      ...(roof === 'metal'
-        ? ['Cut each 10 ft panel into three. Save what is left over for the nest box lid.']
-        : ['Save enough shingles for the nest box lid.']),
-    ],
-    check: 'Run a hose on the ridge for five minutes. The plywood stays dry underneath.',
-  };
-
   const trim: Draft = {
     id: 'trim',
     title: `Stain the siding, then fit the ${openings ? 'windows and trim' : 'trim'}`,
@@ -261,40 +223,6 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
     check: openings
       ? "Every window opens, and you can't push a finger past the mesh at any edge."
       : 'No bare siding edges show at the corners.',
-  };
-
-  const nests: Draft = {
-    id: 'nests',
-    title: 'Build the nest box',
-    adds: isIn('nests-right'),
-    from: [1, -0.75, 0.55],
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'a pair of hinges', 'two latches'],
-    how: [
-      'Screw the frame together: two rails with an arm between them at each end. Screw it to the sill, with its top 1/2 in below the opening, and a cleat under each end, into the floor frame.',
-      'Screw the ends to the frame, the cleats and the wall. Then add the front, the floor and the two dividers, which reach through the wall.',
-      'Screw the lip across the inside of the opening to hold the bedding.',
-      `Screw the ${roof === 'metal' ? 'roof panels' : 'shingles'} to the lid. Hinge the lid to the board above it, screwed into the header.`,
-      'Lay the rubber strip over the hinge joint. Fasten it to the hinge board only, so the lid can lift.',
-      'Trim the front, then add the latches.',
-    ],
-    check: 'The lid opens without touching the roof edge, and both latches pull it down tight.',
-  };
-
-  const door: Draft = {
-    id: 'door',
-    title: 'Hang the barn door',
-    adds: (p) => p.assembly === 'doors' && p.name !== 'Access door',
-    places: (p) => p.name === 'Access door',
-    from: [0.35, -1, 0.25],
-    needs: ['Drill', 'clamps', '1-5/8 in screws', 'a pair of hinges', 'two latches'],
-    how: [
-      'Screw the battens across the inside of the piece you cut out of the front, 3 in from its top and bottom.',
-      'Glue and screw the 1x4 frame to its face. The long brace runs from the bottom hinge up to the latch side, so it holds the door square. The short ones finish the X.',
-      'Set the door in place with a 1/8 in gap all around. Screw the hinges through the 1x4s into the door, and through the trim into the stud.',
-      'Add both latches.',
-    ],
-    check:
-      'The door swings freely and stays where you leave it. If it swings by itself, check that the front wall is plumb.',
   };
 
   const inside: Draft = {
@@ -362,13 +290,97 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
     stand,
     ...(run ? [runFrame] : []),
     roofFrame,
-    roofBoards,
-    roofing,
+    steepBoards,
+    steepRoofing(
+      roof,
+      'Cut each 10 ft panel into three. Save what is left over for the nest box lid.',
+    ),
     trim,
-    nests,
-    door,
+    hungNests(roof, facts.nestBoxes),
+    barnDoors(),
     inside,
     ...(run ? [mesh] : []),
     last,
   ];
 }
+
+export const steepBoards: Draft = {
+  id: 'roof-boards',
+  title: 'Close in the roof',
+  adds: (p) => p.assembly === 'roof' && ROOF_BOARDS.has(p.name),
+  needs: ['A helper', 'ladder', 'drill', '1-5/8 in screws'],
+  how: [
+    'Screw the fascia boards to the low ends of the rafters, fly rafters included.',
+    'Screw the rake boards to the outside of the fly rafters.',
+    'Lay the plywood with its long side across the rafters. It covers the top edges of the fascia and rake boards.',
+    'Screw it down every 6 in around the edges and every 12 in along the rafters.',
+  ],
+  check:
+    'Sight along each low edge. It should be straight, with the plywood flush with the face of the boards.',
+};
+export const steepRoofing = (roof: Design['roof'], metal: string): Draft => ({
+  id: 'roofing',
+  title: 'Put on the roofing',
+  adds: (p) => p.assembly === 'roof' && !ROOF_BOARDS.has(p.name),
+  needs: [
+    'A helper',
+    'ladder',
+    'gloves',
+    ...(roof === 'metal'
+      ? ['tin snips', 'gasketed screws', 'foam strips', 'butyl tape']
+      : ['hammer', 'utility knife', 'roofing nails']),
+    'underlayment',
+  ],
+  how: [
+    'Follow "Keeping rain out" above, from the first layer to the ridge. The order is what keeps water out.',
+    'Work from a ladder, not from the roof.',
+    ...(roof === 'metal' ? [metal] : ['Save enough shingles for the nest box lid.']),
+  ],
+  check: 'Run a hose on the ridge for five minutes. The plywood stays dry underneath.',
+});
+
+export const hungNests = (roof: Design['roof'], nests = 3): Draft => ({
+  id: 'nests',
+  title: 'Build the nest box',
+  adds: (p) => p.assembly.startsWith('nests-'),
+  from: [1, -0.75, 0.55],
+  needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'a pair of hinges', 'two latches'],
+  how: [
+    'Screw the frame together: two rails with an arm between them at each end. Screw it to the sill, with its top 1/2 in below the opening, and a cleat under each end, into the floor frame.',
+    `Screw the ends to the frame, the cleats and the wall. Then add the front, the floor and ${nests > 2 ? 'the two dividers, which reach' : 'the divider, which reaches'} through the wall.`,
+    'Screw the lip across the inside of the opening to hold the bedding.',
+    `Screw the ${roof === 'metal' ? 'roof panels' : 'shingles'} to the lid. Hinge the lid to the board above it, screwed into the header.`,
+    'Lay the rubber strip over the hinge joint. Fasten it to the hinge board only, so the lid can lift.',
+    'Trim the front, then add the latches.',
+  ],
+  check: 'The lid opens without touching the roof edge, and both latches pull it down tight.',
+});
+
+/** One barn door, or a pair of them. */
+export const barnDoors = (two = false): Draft => ({
+  id: 'door',
+  title: two ? 'Hang the barn doors' : 'Hang the barn door',
+  adds: (p) => p.assembly === 'doors' && p.name !== 'Access door',
+  places: (p) => p.name === 'Access door',
+  from: [0.35, -1, 0.25],
+  needs: [
+    'Drill',
+    'clamps',
+    '1-5/8 in screws',
+    two ? '2 pairs of hinges' : 'a pair of hinges',
+    'two latches',
+  ],
+  how: [
+    `Screw the battens across the inside of ${two ? 'each' : 'the'} piece you cut out of the front, 3 in from its top and bottom.`,
+    'Glue and screw the 1x4 frame to its face. The long brace runs from the bottom hinge up to the latch side, so it holds the door square. The short ones finish the X.',
+    two
+      ? 'Set each door in place, hinged on its outer edge. Screw the hinges through the 1x4s into the door, and into the stud beside it.'
+      : 'Set the door in place with a 1/8 in gap all around. Screw the hinges through the 1x4s into the door, and through the trim into the stud.',
+    two
+      ? 'The left door laps the right one by 1/2 in, so close the right one first. Put both latches across the joint.'
+      : 'Add both latches.',
+  ],
+  check: two
+    ? 'Both doors swing freely, and the left one holds the right one shut.'
+    : 'The door swings freely and stays where you leave it. If it swings by itself, check that the front wall is plumb.',
+});

@@ -15,6 +15,7 @@ import type { Assembly, Point } from '../types';
 import {
   center,
   cut,
+  hardware,
   ITEM,
   lidSeal,
   lifts,
@@ -26,6 +27,7 @@ import {
   type Kit,
   type Wall,
 } from './kit';
+import { barnLeaf, strapHinges } from './peaked';
 import { blocks } from './walls';
 
 /** Opening heights above the coop floor. */
@@ -102,13 +104,15 @@ interface DoorPair {
   head: number;
   /** Height of the strip above the doors. Left out where a roof keeps the rain off. */
   drip?: number;
+  /** Each door gets a frame and an X of 1x4s on its face. */
+  barn?: boolean;
 }
 
 /**
  * Two doors that close against each other, so nothing stands in the middle of the opening. The wall
  * studs on both sides stay whole, and a doubled 2x4 header sits on a jack stud beside each.
  */
-export function doubleDoors(kit: Kit, w: Wall, { floor, head, drip }: DoorPair) {
+export function doubleDoors(kit: Kit, w: Wall, { floor, head, drip, barn }: DoorPair) {
   const { add, id } = kit;
   const [s0, s1] = PAIR.studs;
   const [o0, o1] = PAIR.opening;
@@ -176,9 +180,24 @@ export function doubleDoors(kit: Kit, w: Wall, { floor, head, drip }: DoorPair) 
       wallBox(w, [u, u + D2X4], out, [z0, z1]),
       'siding',
     );
+  if (barn) {
+    // The left door's frame laps the joint, so the right door closes behind it.
+    const lap = joint + 0.5;
+    barnLeaf(kit, w, { tag: 'DOOR-L', u: [u0, lap], z: [z0, z1] });
+    barnLeaf(kit, w, { tag: 'DOOR-R', u: [lap, u1], z: [z0, z1], hinged: 'right' });
+    const heights = [z0 + D2X4 / 2, z1 - D2X4 / 2];
+    strapHinges(kit, w, 'DOOR-L', 'doors', u0, heights, 1);
+    strapHinges(kit, w, 'DOOR-R', 'doors', u1, heights, -1);
+    for (const [i, z] of [z0 + 15, z1 - 15].entries())
+      hardware(kit, w, `DOOR-L-LATCH-${i + 1}`, 'Latch', 'doors', {
+        u: [lap - 2, lap + 2],
+        z: [z - 1, z + 1],
+        v: OUT,
+      });
+  }
   // The middle strip is fixed to one door and covers the joint, so the other closes behind it.
-  strip('M', joint - D2X4 / 2);
-  if (drip !== undefined) {
+  else strip('M', joint - D2X4 / 2);
+  if (drip !== undefined && !barn) {
     strip('L', u0);
     strip('R', u1 - D2X4);
   }

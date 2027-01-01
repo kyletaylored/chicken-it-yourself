@@ -6,7 +6,7 @@ import { bounds, box, polygonArea, prism, type Bounds } from '../src/engine/geom
 import { MODEL_IDS, ROOFS, type Design } from '../src/engine/design';
 import type { Move, Part, Point } from '../src/engine/types';
 import { flatSize } from '../src/engine/takeoff/sheets';
-import { allDesigns, allRuns, coop, cottage, label, SEED_PRICES } from './helpers';
+import { allDesigns, allRuns, coop, saltbox, label, SEED_PRICES } from './helpers';
 import { depth, overlap, overlappingParts } from './overlap';
 
 const GROUPS: [string, Design[]][] = [
@@ -108,7 +108,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 8, 48, 320, 160, 896, 33]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 8, 96, 32, 160, 896, 27]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -217,7 +217,7 @@ describe.each(solidVariants)('%s', (_, d) => {
     // The ridge, and so the low edges, run front to back on the steep coops and Homestead's gable.
     // Modern's one slope falls to the left; the others fall to the back.
     const leftward = d.model === 'modern';
-    const turned = leftward || (roofShape === 'gable' && d.model !== 'cottage');
+    const turned = leftward || (roofShape === 'gable' && d.model !== 'saltbox');
     const [down, along] = turned ? ([0, 1] as const) : ([1, 0] as const);
     const [high, low] = leftward ? past(down).reverse() : past(down);
     // The same 1-3/8 in down the slope is less across when the roof is this steep.
@@ -290,7 +290,7 @@ describe('framing', () => {
   });
 
   it('leaves nothing standing between a pair of doors', () => {
-    for (const d of [cottage(), cottage({ roofShape: 'gable' }), coop('breezeway')]) {
+    for (const d of [saltbox(), coop('breezeway')]) {
       const { parts } = layout(d);
       const leaves = parts.filter((p) => p.name === 'Access door').map((p) => bounds(p.shape));
       const axis = d.model === 'breezeway' ? 1 : 0;
@@ -320,8 +320,8 @@ describe('framing', () => {
       'garden',
       'modern',
       'aframe',
-      'bantam',
-      'cottage',
+      'loft',
+      'saltbox',
       'homestead',
     ] as const) {
       const { parts } = layout(coop(model));
@@ -333,13 +333,29 @@ describe('framing', () => {
   });
 });
 
-describe('Cottage geometry', () => {
-  const { parts, facts } = layout(cottage());
+describe('Saltbox geometry', () => {
+  const { parts, facts } = layout(saltbox());
 
-  it('gets both sloped sides out of one sheet', () => {
-    const sides = parts.filter((p) => p.name === 'Side siding');
-    const area = sides.reduce((sum, p) => sum + polygonArea(p.shape.profile), 0);
-    expect(area + 48 * KERF).toBeCloseTo(48 * 96, 6);
+  it('lays two slopes of the same pitch on one ridge', () => {
+    const slopes = parts
+      .filter((p) => p.name === 'Rafter')
+      .map((p) => bounds(p.shape))
+      .map(({ min, max }) => [(max[2] - min[2]) / (max[1] - min[1]), max[1] - min[1]] as const);
+    const short = slopes.filter(([, across]) => across < 30);
+    expect([short.length, slopes.length]).toEqual([5, 10]);
+    const ridge = bounds(parts.find((p) => p.name === 'Ridge board')!.shape);
+    const posts = parts.filter((p) => p.name === 'Ridge post').map((p) => bounds(p.shape));
+    expect(posts.map((b) => [b.min[1], b.max[1]])).toEqual([
+      [ridge.min[1], ridge.max[1]],
+      [ridge.min[1], ridge.max[1]],
+    ]);
+    for (const b of posts) expect(b.max[2]).toBeCloseTo(ridge.min[2], 6);
+  });
+
+  it('carries the left ridge post down to the nest header', () => {
+    const [header] = parts.filter((p) => p.name === 'Nest header').map((p) => bounds(p.shape));
+    const [stud] = parts.filter((p) => p.name === 'End cripple').map((p) => bounds(p.shape));
+    expect(stud!.min[2]).toBeCloseTo(header!.max[2], 6);
   });
 
   it('leaves at least 10% of the floor area open at the eaves', () => {
@@ -347,6 +363,33 @@ describe('Cottage geometry', () => {
       .filter((p) => p.name === 'Eave vent mesh')
       .map((p) => bounds(p.shape))
       .reduce((sum, b) => sum + (b.max[0] - b.min[0]) * (b.max[2] - b.min[2]), 0);
+    expect(open / 144 / facts.coopFloorSqFt).toBeGreaterThan(0.1);
+  });
+});
+
+describe('Loft geometry', () => {
+  const { parts, facts } = layout(coop('loft'));
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+
+  it('is 4 x 8 under one roof, with the space below the coop as run', () => {
+    expect(facts).toMatchObject({ coopFloorSqFt: 16, runSqFt: 32, footprintSqFt: 32 });
+    const end = Math.max(...named('Run end upright').map((b) => b.max[1]));
+    expect(end).toBe(96);
+  });
+
+  it('opens both peaks between the posts that hold the ridge', () => {
+    const opening = (b: ReturnType<typeof bounds>) => [b.max[0] - b.min[0], b.max[2] - b.min[2]];
+    const [pane] = named('Acrylic window, 13-1/2 x 13-1/2');
+    expect(opening(pane!)).toEqual([13.5, 13.5]);
+    const studs = named('Peak stud');
+    expect(studs).toHaveLength(4);
+    for (const b of studs) expect(b.max[0] <= 18 || b.min[0] >= 30).toBe(true);
+  });
+
+  it('leaves at least 10% of the floor area open at the eaves', () => {
+    const open = named('Eave vent mesh')
+      .filter((b) => b.min[1] < 48)
+      .reduce((sum, b) => sum + (b.max[1] - b.min[1]) * (b.max[2] - b.min[2]), 0);
     expect(open / 144 / facts.coopFloorSqFt).toBeGreaterThan(0.1);
   });
 });
@@ -736,7 +779,7 @@ describe('attached runs', () => {
   });
 
   it('stands a detached run clear of the ramp', () => {
-    for (const model of ['cottage', 'homestead'] as const) {
+    for (const model of ['saltbox', 'homestead'] as const) {
       const { parts } = layout(coop(model, { run: { kind: 'detached', length: 96 } }));
       const near = (run: boolean) =>
         parts
@@ -748,7 +791,7 @@ describe('attached runs', () => {
   });
 
   it('count toward the footprint and the flock, and detached ones do not', () => {
-    const facts = (run: Design['run'], model: 'cottage' | 'homestead' = 'cottage') =>
+    const facts = (run: Design['run'], model: 'saltbox' | 'homestead' = 'saltbox') =>
       layout(coop(model, { run })).facts;
     expect(facts({ kind: 'attached', length: 96 })).toMatchObject({
       runSqFt: 64,
@@ -775,8 +818,8 @@ describe('sizes', () => {
       '8 ft 5 in',
       '8 ft 8 in',
       '8 ft 2 in',
-      '7 ft 6 in',
-      '7 ft 6 in',
+      '8 ft 8 in',
+      '8 ft 5 in',
       '8 ft 10 in',
       '9 ft 0 in',
     ]);
@@ -787,14 +830,15 @@ it('refuses designs that cannot be built', () => {
   const run = { kind: 'attached', length: 96 } as const;
   const windows = { type: 'slider', size: '18x23', count: 3 } as const;
   for (const design of [
-    coop('bantam', { run }),
+    coop('loft', { run }),
     coop('farmhouse', { roofShape: 'slant' }),
     coop('farmhouse', { run: { kind: 'detached', length: 96 } }),
     coop('farmhouse', { run: { kind: 'attached', length: 144 } }),
-    cottage({ run: { kind: 'attached', length: 48 } }),
+    saltbox({ run: { kind: 'attached', length: 48 } }),
     coop('breezeway', { run }),
-    coop('bantam', { windows }),
-    cottage({ nestBanks: 3 }),
+    coop('loft', { windows }),
+    saltbox({ nestBanks: 2 }),
+    saltbox({ roofShape: 'slant' }),
     coop('garden', { run: { kind: 'detached', length: 96 } }),
     coop('garden', { windows }),
     coop('modern', { run: { kind: 'detached', length: 96 } }),

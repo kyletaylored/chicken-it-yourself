@@ -3,7 +3,7 @@ import { messageText } from '../src/components/text';
 import { fromParams, MODELS, takeoff, toParams, type Design } from '../src/engine';
 import { COLORS, MODEL_IDS } from '../src/engine/design';
 import { hardwareCloth } from '../src/engine/takeoff/items';
-import { allDesigns, allRuns, coop, cottage, SEED_PRICES } from './helpers';
+import { allDesigns, allRuns, coop, saltbox, SEED_PRICES } from './helpers';
 
 const OWN = { siding: '#5b7389', trim: '#fbf7ef', doors: '#dfbd8b' };
 
@@ -23,13 +23,13 @@ describe('page address', () => {
   });
 
   it('matches the documented format', () => {
-    expect(toParams(cottage({ run: { kind: 'attached', length: 96 } })).toString()).toBe(
-      'v=1&m=cottage&r=metal&s=slant&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red',
+    expect(toParams(saltbox({ run: { kind: 'attached', length: 96 } })).toString()).toBe(
+      'v=1&m=saltbox&r=metal&s=gable&f=vinyl&w=slider-18x23-3&n=1&run=attached-96&c=harbor',
     );
   });
 
   it('writes chosen colors as siding, trim and doors', () => {
-    expect(toParams(cottage({ color: OWN })).get('c')).toBe('5b7389-fbf7ef-dfbd8b');
+    expect(toParams(saltbox({ color: OWN })).get('c')).toBe('5b7389-fbf7ef-dfbd8b');
   });
 
   it('uses defaults for anything missing', () => {
@@ -58,31 +58,42 @@ describe('page address', () => {
     ['c=5b7389-fbf7ef-dfbd8g', 'c'],
   ])('replaces the unusable value in %s', (text, key) => {
     expect(fromParams(new URLSearchParams(text))).toEqual({
-      design: MODELS.cottage.defaults,
+      design: MODELS.saltbox.defaults,
       replaced: [key],
     });
   });
 
   it('drops an add-on run from a coop that has its own', () => {
-    expect(fromParams(new URLSearchParams('m=bantam&run=attached-96'))).toEqual({
-      design: MODELS.bantam.defaults,
+    expect(fromParams(new URLSearchParams('m=loft&run=attached-96'))).toEqual({
+      design: MODELS.loft.defaults,
       replaced: ['run'],
+    });
+  });
+
+  it.each([
+    ['cottage', 'saltbox'],
+    ['bantam', 'loft'],
+  ] as const)('opens a link to the old %s as a %s, and says so', (old, model) => {
+    const link = new URLSearchParams(`v=1&m=${old}&r=shingle&s=slant&f=bare&n=1&run=none&c=sage`);
+    expect(fromParams(link)).toEqual({
+      design: coop(model, { roof: 'shingle', floor: 'bare', color: 'sage' }),
+      replaced: ['m', 's'],
     });
   });
 
   it('keeps the good values next to a bad one', () => {
     const { design, replaced } = fromParams(new URLSearchParams('r=thatch&f=bare'));
-    expect(design).toEqual(cottage({ floor: 'bare' }));
+    expect(design).toEqual(saltbox({ floor: 'bare' }));
     expect(replaced).toEqual(['r']);
   });
 });
 
 describe('flock and messages', () => {
   const run = (changes: Partial<Design> = {}, birds?: number) =>
-    takeoff(cottage(changes), { prices: SEED_PRICES, ...(birds ? { birds } : {}) });
+    takeoff(saltbox(changes), { prices: SEED_PRICES, ...(birds ? { birds } : {}) });
   const codes = (t: ReturnType<typeof run>) => t.messages.map((m) => m.code);
 
-  it('sizes the Cottage at 6 roomy, 8 maximum', () =>
+  it('sizes the Saltbox at 6 roomy, 8 maximum', () =>
     expect(run().flock).toEqual({ roomy: 6, max: 8 }));
 
   it('flags a flock that is tight or too big', () => {
@@ -115,8 +126,8 @@ describe('flock size with a run', () => {
     ['modern', attached(144), { roomy: 7, max: 9 }],
     ['modern', attached(192), { roomy: 9, max: 12 }],
     ['aframe', {}, { roomy: 5, max: 6 }],
-    ['bantam', {}, { roomy: 3, max: 4 }],
-    ['cottage', attached(96), { roomy: 6, max: 8 }],
+    ['loft', {}, { roomy: 3, max: 4 }],
+    ['saltbox', attached(96), { roomy: 6, max: 8 }],
     ['breezeway', {}, { roomy: 6, max: 8 }],
     ['homestead', {}, { roomy: 12, max: 16 }],
     ['homestead', attached(192), { roomy: 12, max: 16 }],
@@ -128,7 +139,7 @@ describe('flock size with a run', () => {
   it('says what would hold more', () => {
     const tooMany = (design: Design) => messageText('flock-over-max', plan(design, 20));
     expect(tooMany(coop('homestead', attached(96)))).toMatch(/A longer run would fit more/);
-    expect(tooMany(coop('bantam'))).toMatch(/Homestead can hold up to 16/);
+    expect(tooMany(coop('loft'))).toMatch(/Homestead can hold up to 16/);
     expect(tooMany(coop('homestead'))).toMatch(/holds 16 at most\.$/);
   });
 
@@ -139,7 +150,7 @@ describe('flock size with a run', () => {
       'permit-footprint',
       'check-local-rules',
     ]);
-    expect(codes(coop('cottage', attached(96)))).not.toContain('permit-footprint');
+    expect(codes(coop('saltbox', attached(96)))).not.toContain('permit-footprint');
     expect(codes(coop('farmhouse', attached(96)))).toEqual(['check-local-rules']);
     expect(codes(coop('breezeway'))).toEqual(['check-local-rules']);
   });

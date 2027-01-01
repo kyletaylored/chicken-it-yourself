@@ -34,7 +34,7 @@ export function inches(text: string): number {
   return Number(m[1]) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
 }
 
-export const cottage = (changes: Partial<Design> = {}): Design => coop('cottage', changes);
+export const saltbox = (changes: Partial<Design> = {}): Design => coop('saltbox', changes);
 
 export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => ({
   ...MODELS[model].defaults,
@@ -63,7 +63,7 @@ export function allDesigns(model: ModelId): Design[] {
                 );
   return designs;
 }
-export const allCottages = () => allDesigns('cottage');
+export const allSaltboxes = () => allDesigns('saltbox');
 
 /** Every add-on run a model can have. */
 export const runsFor = (model: ModelId): Design['run'][] => {

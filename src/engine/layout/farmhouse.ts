@@ -1,35 +1,15 @@
 import type { Design } from '../design';
-import { D2X3, D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T } from '../constants';
+import { D2X4, DECK_PLY_T, FULL_LAP, KERF, LUMBER_T, OUT, SIDING_T } from '../constants';
 import { box, rect } from '../geometry';
 import type { Layout } from '../types';
 import { baseFrame, deck, legBraces, legs, vinyl } from './base';
-import {
-  baysBetween,
-  cut,
-  startKit,
-  wall,
-  wallBox,
-  wallSheet,
-  type Kit,
-  type Wall,
-  swings,
-} from './kit';
+import { baysBetween, cut, startKit, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
 import { LID_ROOF_IN, nestBox, nestFrame, type NestBox } from './nestbox';
-import {
-  DOOR,
-  innerWindow,
-  popDoor,
-  ramp,
-  roost,
-  roostCleats,
-  windowMeshFt,
-  windows,
-} from './openings';
-import { runEndMesh, runGate, runPanels, runPeak, runSides, peakedEnd } from './peakedrun';
+import { innerWindow, popDoor, ramp, roost, roostCleats, windowMeshFt, windows } from './openings';
+import { runEnd, runPanels, runPeak, runSides } from './peakedrun';
 import { apron, underMesh } from './run';
 import {
-  BARN_DOOR,
-  barnFace,
+  cutBarnDoor,
   peakedHeight,
   peakedOutline,
   peakedTrim,
@@ -68,7 +48,6 @@ const RUN = D + OUT;
 /** Middle of the rafters where full sheets of roof plywood end, 8 ft from the front of the roof. */
 const ROOF_JOINT = 90;
 const UNDER_MESH = 16;
-const GAP = 0.25;
 
 export function layoutFarmhouse(design: Design): Layout {
   const kit = startKit('FARM');
@@ -121,7 +100,12 @@ export function layoutFarmhouse(design: Design): Layout {
   nestBox(kit, right, nests);
 
   frontWall(kit, front);
-  barnDoor(kit, front);
+  cutBarnDoor(kit, front, {
+    opening: OPENING,
+    z: [FLOOR + SILL, FLOOR + HEAD],
+    from: 'FRONT-SIDING',
+    skirt: BOTTOM + D2X4,
+  });
   const backStuds = [D2X4, W / 2 - LUMBER_T / 2, W - D2X4 - LUMBER_T] as const;
   endWall(kit, back, 'Back', backStuds, [LUMBER_T, HEIGHT - LUMBER_T]);
   endPlate(kit, back, 'BACK-PLATE-TOP', 'Back plate', [HEIGHT - LUMBER_T, HEIGHT]);
@@ -229,43 +213,6 @@ function frontWall(kit: Kit, w: Wall) {
   wood('DOOR-CURB', 'Door curb', OPENING, -LUMBER_T, LUMBER_T);
 }
 
-/** The siding cut out of the wall, with 1x4s in a frame and an X on its face. */
-function barnDoor(kit: Kit, w: Wall) {
-  const [u0, u1] = [OPENING[0] - DOOR.lap, OPENING[1] + DOOR.lap];
-  const [z0, z1] = [FLOOR + SILL - DOOR.lap, FLOOR + HEAD + DOOR.lap];
-  w.holes.push(rect(u0, u1, z0, z1));
-  kit.add(
-    'DOOR-LEAF',
-    'Access door',
-    'doors',
-    'T111-19/32',
-    { kind: 'cut-out', from: kit.id('FRONT-SIDING') },
-    wallBox(w, [u0, u1], [0, SIDING_T], [z0, z1]),
-    'siding',
-  );
-  const inside = [OPENING[0] + 0.75, OPENING[1] - 0.75] as const;
-  for (const [i, z] of [z0 + 3, z1 - 3 - D2X3].entries())
-    kit.add(
-      `DOOR-BATTEN-${i + 1}`,
-      'Access door batten',
-      'doors',
-      'SPF-2x3',
-      cut(inside[1] - inside[0]),
-      wallBox(w, inside, [-LUMBER_T, 0], [z, z + D2X3]),
-      'frame',
-      { note: 'on the inside, for the hinge screws' },
-    );
-
-  barnFace(kit, w, {
-    u: [u0, u1],
-    z: [z0, z1],
-    skirt: BOTTOM + D2X4,
-    hinges: [z0 + D2X4 / 2, z1 - D2X4 / 2],
-    latches: [z0 + 22, z0 + 34],
-  });
-  swings(kit, w, { id: 'door', name: 'Door', parts: BARN_DOOR }, u0, 1, OUT);
-}
-
 /** One full sheet and half of another on each side. The two halves come from one sheet. */
 function sideSiding({ add }: Kit, left: Wall, right: Wall) {
   const height = PLATE - BOTTOM;
@@ -321,7 +268,7 @@ function roofedRun(kit: Kit, length: number, coop: Record<'front' | 'left' | 'ri
     panels: runPanels(length),
     apronFrom: 0,
   });
-  runEnd(kit, wall('back', end, 'run-back'));
+  runEnd(kit, wall('back', end, 'run-back'), BODY);
   apron(kit, coop.front, 'FRONT', [0, W]);
   apron(kit, wall('back', end, 'run-back'), 'BACK', [0, W]);
 
@@ -330,26 +277,6 @@ function roofedRun(kit: Kit, length: number, coop: Record<'front' | 'left' | 'ri
   underMesh(kit, coop.front, 'UNDER-MESH-F', [0, W], [0, UNDER_MESH]);
   underMesh(kit, coop.left, 'UNDER-MESH-L', [0, RUN], [0, UNDER_MESH]);
   underMesh(kit, coop.right, 'UNDER-MESH-R', [0, RUN], [0, UNDER_MESH]);
-}
-
-function runEnd(kit: Kit, w: Wall) {
-  const { add } = kit;
-  const wood = (tag: string, name: string, length: number, u: Span, z: Span, v: Span = THICK) =>
-    add(`RUN-END-${tag}`, name, w.assembly, 'PT-2x4', cut(length), wallBox(w, u, v, z), 'frame');
-  const head = PLATE - D2X4;
-  const [i0, i1] = INNER;
-  wood('BOTTOM', 'Run end rail', i1 - i0, INNER, [0, LUMBER_T]);
-  wood('UPRIGHT-1', 'Run end upright', head - LUMBER_T, [i0, i0 + LUMBER_T], [LUMBER_T, head]);
-  wood('UPRIGHT-2', 'Run end upright', head - LUMBER_T, [i1 - LUMBER_T, i1], [LUMBER_T, head]);
-  wood('HEADER', 'Run end header', i1 - i0, INNER, [head, PLATE], [-LUMBER_T, 0]);
-  const ridge = ridgeHeights(W, PLATE)[0];
-  const post = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2] as const;
-  wood('POST', 'Ridge post', ridge - PLATE, post, [PLATE, ridge]);
-
-  // The gate fills the space between the uprights.
-  const opening = [i0 + LUMBER_T, i1 - LUMBER_T] as const;
-  runGate(kit, w, [opening[0] + GAP, opening[1] - GAP], [LUMBER_T + GAP, head - GAP]);
-  runEndMesh(kit, w, peakedEnd(BODY), opening, head);
 }
 
 /** Panels, the peaked end, three sides under the coop, and an apron all the way around. */

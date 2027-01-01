@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { noOverflow, openPlan, watchErrors } from './helpers';
 
 // An address from before roof shapes were added, which still has to work.
-const CUSTOM = '?v=1&m=cottage&r=shingle&f=bare&w=shutter-18x23-4&n=2&run=none&c=slate-blue';
+const CUSTOM = '?v=1&m=homestead&r=shingle&f=bare&w=shutter-18x23-4&n=2&run=none&c=slate-blue';
 
 test('shows the plan for the design in the address', async ({ page }) => {
   const errors = watchErrors(page);
@@ -12,8 +12,10 @@ test('shows the plan for the design in the address', async ({ page }) => {
   await expect(summary).toContainText('Slanted, asphalt shingles');
   await expect(summary).toContainText('Slate blue');
   await expect(
-    page.getByRole('region', { name: 'Sizes' }).getByRole('img', { name: 'Front of the Cottage' }),
-  ).toContainText(`2' 11-3/8"`);
+    page
+      .getByRole('region', { name: 'Sizes' })
+      .getByRole('img', { name: 'Front of the Homestead' }),
+  ).toContainText(`9' 1-1/8"`);
   await expect(page.getByRole('region', { name: 'Cut list' })).toContainText('Fly rafter');
   await expect(page.getByRole('region', { name: 'Keeping rain out' })).toContainText(
     'two layers of underlayment',
@@ -27,7 +29,7 @@ test('shows the plan for the design in the address', async ({ page }) => {
 });
 
 test('an old link with a PVC roof opens with metal, and says so', async ({ page }) => {
-  await page.goto('plan/?v=1&m=cottage&r=pvc&f=bare');
+  await page.goto('plan/?v=1&m=homestead&r=pvc&f=bare');
   await expect(page.getByRole('region', { name: 'Summary' })).toContainText(
     'Slanted, corrugated metal',
   );
@@ -46,21 +48,21 @@ test('remembers the builder’s prices, and resets them', async ({ page }) => {
   await openPlan(page);
   const shopping = page.getByRole('region', { name: 'Shopping list' });
   const total = shopping.locator('.grand td');
-  await expect(total).toHaveText('$1,555.88');
+  await expect(total).toHaveText('$1,861.48');
   await shopping.getByLabel('Price of 2x4x8 stud').fill('5');
-  await expect(total).toHaveText('$1,573.04');
+  await expect(total).toHaveText('$1,880.62');
   await shopping.getByLabel('Already have: Exterior caulk').check();
-  await expect(total).toHaveText('$1,557.64');
+  await expect(total).toHaveText('$1,865.22');
   await shopping.getByLabel('Sales tax, percent').fill('8.25');
-  await expect(total).toHaveText('$1,686.15');
+  await expect(total).toHaveText('$2,019.10');
 
   await page.reload();
-  await expect(total).toHaveText('$1,686.15');
+  await expect(total).toHaveText('$2,019.10');
   await page.goto('design/');
-  await expect(page.locator('.total')).toHaveText('About $1,690');
+  await expect(page.locator('.total')).toHaveText('About $2,020');
   await openPlan(page);
   await page.getByRole('button', { name: 'Reset my prices' }).click();
-  await expect(total).toHaveText('$1,555.88');
+  await expect(total).toHaveText('$1,861.48');
 });
 
 test('emptying a price brings ours back', async ({ page }) => {
@@ -78,7 +80,7 @@ test('downloads the shopping list', async ({ page }) => {
   await page.getByRole('button', { name: /spreadsheet/ }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('coop-shopping-list.csv');
-  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,26,4.40,114.40,');
+  expect(await readFile(await file.path(), 'utf8')).toContain('Lumber,2x4x8 stud,29,4.40,127.60,');
 });
 
 test('A4: prints without navigation or cut-off tables', async ({ page }) => {

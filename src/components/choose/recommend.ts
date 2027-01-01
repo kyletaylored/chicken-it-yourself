@@ -16,6 +16,8 @@ export interface Candidate {
   space: readonly [number, number];
   walkIn: boolean;
   run: boolean;
+  /** Due for a redesign, so offered only when no newer coop fits as well. */
+  older: boolean;
 }
 
 /** Feet, short side first. */
@@ -67,7 +69,7 @@ function missesOf(coop: Candidate, { hens, day, space, walkIn, budget }: Answers
 }
 
 /**
- * The cheapest coop that fits every answer, and the cheapest of another kind. If none fits, the
+ * The cheapest of the newer coops that fit every answer, and the next one of another kind. If none fits, the
  * one that misses the least important answers comes first.
  */
 export function recommend(
@@ -82,6 +84,7 @@ export function recommend(
       (a, b) =>
         (a.misses.includes('hens') && b.misses.includes('hens') ? b.coop.max - a.coop.max : 0) ||
         weight(a.misses) - weight(b.misses) ||
+        Number(a.coop.older) - Number(b.coop.older) ||
         a.coop.cost - b.coop.cost,
     );
   const best = picks[0]!;

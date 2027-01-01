@@ -2,20 +2,15 @@ import { formatInches, type Layout, type Part } from '../../../engine';
 import { bounds, type Vec3 } from '../../../engine/geometry';
 import { plural } from '../../text';
 import {
-  BACK,
   flatRafter,
   FRONT,
   isIn,
   list,
-  marks,
   ROOF_BOARDS,
   type Draft,
-  type Steps,
   chickenDoor,
-  DIG,
   DOOR_BEDDING,
   DOOR_NEEDS,
-  HINGE_BLOCKS,
   TIGHTEN,
 } from './shared';
 
@@ -23,24 +18,11 @@ const inches = formatInches;
 const num = (n: number) => formatInches(n).replace(' in', '');
 const pairs = (n: number) => (n === 1 ? 'a pair of hinges' : `${n} pairs of hinges`);
 const named = (parts: readonly Part[], name: string) => parts.filter((p) => p.name === name);
-const inWall = (parts: readonly Part[], wall: string, name: string) =>
-  parts.some((p) => p.assembly === `wall-${wall}` && p.name === name);
 
 /** Lowest and highest coordinate of a group of parts along an axis. */
 function reach(parts: readonly Part[], axis: 0 | 1 | 2): [number, number] {
   const all = parts.map((p) => bounds(p.shape));
   return [Math.min(...all.map((b) => b.min[axis]!)), Math.max(...all.map((b) => b.max[axis]!))];
-}
-
-/** Where the studs, posts and cripples of a wall start, from the left or front of the coop. */
-function studs(parts: readonly Part[], wall: string): string {
-  const axis = wall === 'front' || wall === 'back' ? 0 : 1;
-  const starts = parts
-    .filter((p) => p.assembly === `wall-${wall}`)
-    .filter((p) => /^(\w+ (stud|ridge post)( \d)?|Door cripple)$/.test(p.name))
-    .filter((p) => !/^(Nest|Window)/.test(p.name))
-    .map((p) => bounds(p.shape).min[axis]!);
-  return `${list([...new Set(starts)].sort((a, b) => a - b).map(num))} in`;
 }
 
 export interface Walls {
@@ -532,185 +514,3 @@ export function lastStep(from: Vec3): Draft {
     check: 'Every latch takes two steps to open. Raccoons can manage one.',
   };
 }
-
-/** The raised coops, 4 ft deep. Bantam is Cottage's half-width sibling with a run built in. */
-export function raisedSteps(layout: Layout): Draft[] {
-  const { design, parts } = layout;
-  const builtIn = design.model === 'bantam';
-  const count = design.windows.count;
-  const [width, depth] = (() => {
-    const deck = named(parts, 'Deck plywood');
-    return [reach(deck, 0)[1], reach(deck, 1)[1]];
-  })();
-  const has = (wall: string, name: string) => inWall(parts, wall, name);
-  const gable = design.roofShape === 'gable';
-  const lap = (wall: string) => {
-    const of = (test: (p: Part) => boolean) =>
-      reach(
-        parts.filter((p) => p.assembly === `wall-${wall}` && test(p)),
-        2,
-      )[0];
-    return of((p) => p.name.endsWith('plate')) - of((p) => p.layer === 'siding');
-  };
-  const legs = named(parts, 'Leg').length;
-
-  const sideSheet = named(parts, 'Side siding')[0]!.shape.profile;
-  const bottom = Math.min(...sideSheet.map(([, z]) => z));
-  const tall = (y: number) =>
-    Math.max(...sideSheet.filter(([at]) => at === y).map(([, z]) => z)) - bottom;
-  const cut = cutStep(layout, [
-    gable
-      ? `Cut the side siding to a point over the ridge post: ${inches(tall(0))} tall at both edges. Cut the top corners of the ceiling ties to the slope.`
-      : `Cut both side siding pieces from one sheet with a single diagonal cut, ${inches(tall(0))} tall at one edge and ${inches(tall(depth))} at the other.`,
-  ]);
-
-  const base: Draft = {
-    id: 'base',
-    title: 'Build the base',
-    adds: (p) =>
-      (p.assembly === 'base' && p.layer !== 'mesh') ||
-      (p.assembly === 'deck' && p.layer === 'frame'),
-    from: [0.75, -1, 0.35],
-    needs: ['Drill', '4 ft level', 'shovel', '3 in screws', '4 ground anchors'],
-    how: [
-      DIG,
-      `Lay the floor frame upside down on flat ground. The joists start ${marks(parts, 0, 'Deck joist', 'deck')} from the left. Put two 3 in screws through the rim into each end.`,
-      `Stand a leg in each corner${legs > 4 ? ' and one in the middle of each long side' : ''}, tight inside the frame. Use four screws each.`,
-      'Screw the braces between the corner legs and the frame, two on each side of the coop.',
-      'Screw the base rails and ties around the feet of the legs.',
-      'Set the pavers flush with the ground and level with each other. Dig out the high ones; never shim under a leg.',
-      'Turn the base over onto the pavers, one under each leg. Put in a ground anchor beside each corner leg, and strap it to the frame.',
-    ],
-    check: `The top is level both ways, and both diagonals measure ${inches(Math.hypot(width, depth))}, within 1/8 in of each other.`,
-  };
-
-  const sides: Draft = {
-    id: 'side-walls',
-    title: 'Build the side walls',
-    adds: isIn('wall-left', 'wall-right'),
-    apart: true,
-    from: [0.9, -1, 0.7],
-    needs: ['Drill', 'framing square', 'jigsaw', '3 in screws', '1-5/8 in screws'],
-    how: [
-      `Lay each wall out flat. The studs start ${studs(parts, 'left')} from the front of the coop, so the wall itself starts at 3-1/2 in.${gable ? ' The ridge post is in the middle, with a sloping top plate to each side.' : ''}`,
-      has('left', 'Nest side stud')
-        ? 'On the left, frame the two nest openings either side of the middle stud: a side stud past each, a sill block under each and a long block over it.'
-        : '',
-      has('left', 'Nest hinge block') ? HINGE_BLOCKS : '',
-      'On the right, fit the two chicken door blocks between the middle and back studs.',
-      'Put two 3 in screws into every joint. Square the frame, then lay the siding on it, grooves up and down.',
-      `It is flush at the top, sticks out 3-1/2 in past the frame at both ends, and hangs ${inches(lap('left'))} below the bottom plate. Screw it every 6 in around the edges and every 12 in along the studs.`,
-      'Turn each wall over and cut its openings out of the siding, following the framing.',
-    ].filter(Boolean),
-    check: 'Both diagonals of each frame match within 1/8 in before the siding goes on.',
-  };
-
-  const leaves = named(parts, 'Access door');
-  const two = leaves.length > 1;
-  const foot = reach(
-    parts.filter((p) => p.assembly === 'wall-front' && p.layer === 'siding'),
-    2,
-  )[0];
-  const [from, to] = reach(leaves, 0);
-  const [under, over] = reach(leaves, 2);
-  const nestBack = has('back', 'Nest block');
-  const ends: Draft = {
-    id: 'end-walls',
-    title: 'Build the front and back walls',
-    adds: (p) => isIn('wall-front', 'wall-back')(p) || p.name === 'Access door',
-    apart: true,
-    needs: ['Drill', 'framing square', 'jigsaw', '3 in screws', '1-5/8 in screws'],
-    how: [
-      `Studs start, from the left: front ${studs(parts, 'front')}; back ${studs(parts, 'back')}. ${
-        two
-          ? 'On the front, the doubled header sits on a jack beside each inner stud, with the curb between the jacks.'
-          : 'On the front, two blocks in the left bay frame the access door.'
-      }`,
-      nestBack
-        ? has('back', 'Nest side stud')
-          ? 'On the back, frame two nest openings either side of the middle stud: a side stud past each, a sill block under each and a long block over it.'
-          : 'On the back, two blocks in the left bay frame the nest opening.'
-        : '',
-      has('back', 'Nest hinge block') ? HINGE_BLOCKS : '',
-      count
-        ? 'Measure your windows now. Set the window blocks and sides to the opening their maker asks for.'
-        : '',
-      `Before the front siding goes on, cut out ${two ? 'the doors' : 'the door'}: from ${num(from)} to ${inches(to)} from the left, and ${num(under - foot)} to ${inches(over - foot)} above the bottom edge.${two ? ' The joint between the two sheets splits it into two doors.' : ' That piece is the door.'}`,
-      `Lay the siding on, flush with the frame at both sides. It hangs ${inches(lap('front'))} below the bottom plate${
-        lap('front') === lap('back') ? '' : ` on the front and ${inches(lap('back'))} on the back`
-      }.`,
-      count || nestBack
-        ? 'Turn each wall over and cut its other openings out, following the framing.'
-        : '',
-    ].filter(Boolean),
-    check: 'Both diagonals of each frame match within 1/8 in before the siding goes on.',
-  };
-
-  const stand = standStep(layout, RIDGE_ACROSS);
-  const roof = roofSteps(layout, RIDGE_ACROSS);
-  const trim = trimStep(layout, RIDGE_ACROSS);
-  const before = [cut, base, floorStep(layout), ...underSteps(layout), sides, ends, stand];
-  const fit = [...nestStep(layout), accessDoorStep(layout), insideStep(layout)];
-  if (!builtIn) {
-    const run = addOnRunSteps(layout);
-    return [
-      ...before,
-      ...roof,
-      trim,
-      ...fit,
-      ...run,
-      lastStep(design.run.kind === 'none' ? FRONT : BACK),
-    ];
-  }
-
-  const pavers = parts.filter((p) => p.assembly === 'run' && p.name === 'Paver').length;
-  const runFrame: Draft = {
-    id: 'run',
-    title: 'Build the run',
-    adds: isIn('run', 'run-front', 'run-back', 'run-right'),
-    needs: [
-      'A helper',
-      'drill',
-      'level',
-      'string line',
-      'tin snips',
-      'gloves',
-      '3 in screws',
-      'mesh screws and washers',
-    ],
-    how: [
-      `Set the ${pavers} run pavers level with the ones under the coop, along a string line.`,
-      'Screw the front and back panels together flat, each with a mid rail. The front one takes the gate: add its post and set the mid rail over the opening.',
-      'Build the end panel the same way, with its top rail sloping between the uprights.',
-      'Cover the outside of each with hardware cloth, with a screw and washer every 4 in. Leave the gate opening clear.',
-      "Stand the front and back panels against the coop's corner boards, fit the end panel between them and screw them together.",
-      'Screw the loose ends of the under-floor mesh to the run.',
-    ],
-    check:
-      'The tops of the front and back panels are level with the tops of the coop walls behind them.',
-  };
-  const close: Draft = {
-    id: 'gate',
-    title: 'Hang the gate and lay the apron',
-    adds: isIn('gate', 'apron'),
-    from: FRONT,
-    needs: [
-      'Tin snips',
-      'gloves',
-      'drill',
-      '1-5/8 in screws',
-      'mesh screws and washers',
-      'a pair of hinges',
-      '2 latches',
-    ],
-    how: [
-      'Screw the gate together flat: two stiles, three rails and the brace, which runs from the bottom hinge up to the latch side. Check that it is square and cover it with hardware cloth.',
-      'Hang it on the post and add both latches.',
-      'Lay a 24 in strip flat on the ground all around the coop and run. Screw or stake its inner edge, and cover it with soil or stones. It stops anything that digs.',
-    ],
-    check: 'The gate closes with no gap wider than 1/2 in.',
-  };
-  return [...before, trim, runFrame, ...roof, ...fit, close, lastStep(FRONT)];
-}
-
-export const cottage: Steps = raisedSteps;

@@ -7,16 +7,17 @@ import { layoutBreezeway } from './breezeway';
 import { layoutFarmhouse } from './farmhouse';
 import { layoutGarden } from './garden';
 import { layoutHomestead } from './homestead';
+import { layoutLoft } from './loft';
 import { layoutModern } from './modern';
-import { layoutBantam, layoutCottage } from './raised';
+import { layoutSaltbox } from './saltbox';
 
 const LAYOUTS: Record<ModelId, (design: Design) => Layout> = {
   farmhouse: layoutFarmhouse,
   garden: layoutGarden,
   modern: layoutModern,
   aframe: layoutAFrame,
-  bantam: layoutBantam,
-  cottage: layoutCottage,
+  saltbox: layoutSaltbox,
+  loft: layoutLoft,
   breezeway: layoutBreezeway,
   homestead: layoutHomestead,
 };

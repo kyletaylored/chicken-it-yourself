@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatInches, formatSize, partGroups, type Takeoff } from '../../engine';
 import CoopDrawing from '../CoopDrawing';
 import RafterDrawing from './RafterDrawing';
-import type { Step } from './steps';
+import { rafterKinds, type Step } from './steps';
 
 interface Props {
   steps: readonly Step[];
@@ -97,7 +97,14 @@ function Picture({
 }) {
   const { title, adds, places, around, from } = step;
   const parts = [...around, ...places, ...adds];
-  if (!parts.length) return <RafterDrawing parts={plan.layout.parts} />;
+  if (!parts.length)
+    return (
+      <div>
+        {rafterKinds(plan.layout.parts).map((kind) => (
+          <RafterDrawing key={kind[0]!.id} parts={kind} />
+        ))}
+      </div>
+    );
   const label = `Picture of this step: ${title}`;
   return (
     <figure className="step-picture">

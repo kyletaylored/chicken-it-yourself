@@ -1,15 +1,17 @@
-import { D2X4, FULL_LAP, LUMBER_T, OUT, SIDING_T } from '../constants';
+import { D2X3, D2X4, FULL_LAP, LUMBER_T, OUT, SIDING_T } from '../constants';
 import { braces, rect } from '../geometry';
 import type { Material, Point } from '../types';
-import { cut, hardware, wallBox, wallSheet, type Kit, type Wall } from './kit';
+import { cut, hardware, swings, wallBox, wallSheet, type Kit, type Wall } from './kit';
 import { nestOpening } from './nestbox';
-import { RAFTER_V, ridgeHeights, steepUnder } from './steep';
+import { rafterV, ridgeHeights, steepUnder, type Pitch } from './steep';
 
 /** Parts shared by the coops with a steep roof and a peaked end that faces front. */
 
 export type Span = readonly [number, number];
 export const THICK = [-D2X4, 0] as const;
 const FACE = [SIDING_T, OUT] as const;
+/** How far a cut-out door laps its opening. */
+const DOOR_LAP = 0.75;
 
 export interface Body {
   W: number;
@@ -20,21 +22,23 @@ export interface Body {
   height: number;
   /** Depth of the ridge board. */
   ridge?: number;
+  pitch?: Pitch;
 }
 
 /** Top of the skirt boards, above the bottom edge of the siding. */
 export const SKIRT = D2X4;
 export const bottomOf = ({ floor }: Body) => floor - FULL_LAP;
 export const plateOf = ({ floor, height }: Body) => floor + height;
+/** Top of the rafters at a distance from the left face, above the ground. */
+export const roofOf = (body: Body) => (x: number) =>
+  steepUnder(body.W, plateOf(body), body.pitch)(x) + rafterV(body.pitch);
 
 /** Siding on a peaked end between two heights along it, notched at the top for the ridge board. */
 export function peakedOutline(body: Body, [a, b]: Span): Point[] {
-  const { W, ridge } = body;
-  const plate = plateOf(body);
-  const under = steepUnder(W, plate);
-  const roof = (x: number) => under(x) + RAFTER_V;
+  const { W, ridge, pitch } = body;
+  const roof = roofOf(body);
   const [r0, r1] = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2];
-  const notch = ridgeHeights(W, plate, ridge)[0];
+  const notch = ridgeHeights(W, plateOf(body), ridge, pitch)[0];
   const peak: Point[] = [
     [r1, roof(r1)],
     [r1, notch],
@@ -50,7 +54,7 @@ export function peakedHeight(body: Body, [a, b]: Span): number {
   const top = (W: number) => (W - LUMBER_T) / 2;
   const { W } = body;
   const x = Math.min(top(W), a < W / 2 ? b : W - a);
-  return steepUnder(W, plateOf(body))(x) + RAFTER_V - bottomOf(body);
+  return roofOf(body)(x) - bottomOf(body);
 }
 
 /** A pair of strap hinges, long arm toward the door or gate. */
@@ -77,6 +81,53 @@ export function strapHinges(
 /** Everything that swings with a barn door. The casing around it stays. */
 export const BARN_DOOR = /^(WALK-IN-|DOOR-(LEAF|BATTEN|STILE|RAIL|X|HINGE|LATCH)-?)/;
 
+interface BarnLeaf {
+  /** Start of its part ids. */
+  tag: string;
+  u: Span;
+  z: Span;
+  /** Bottom of a middle rail. The X then goes below it, not over the whole door. */
+  middle?: number | undefined;
+  /** Default: with an X. */
+  x?: boolean;
+  /** Edge the hinges are on. Default: the left one. */
+  hinged?: 'right';
+}
+
+/** 1x4s in a frame and an X on the face of one door. */
+export function barnLeaf(kit: Kit, w: Wall, { tag, u, z, middle, x = true, hinged }: BarnLeaf) {
+  const [u0, u1] = u;
+  const [z0, z1] = z;
+  const face = (id: string, name: string, length: number, outline: readonly Point[], note = '') =>
+    kit.add(
+      `${tag}-${id}`,
+      name,
+      'doors',
+      'PINE-1x4',
+      cut(length),
+      wallSheet(w, FACE, outline),
+      'siding',
+      note ? { note } : {},
+    );
+  const [a0, a1] = [u0 + D2X4, u1 - D2X4];
+  const rails = [z0, ...(middle === undefined ? [] : [middle]), z1 - D2X4];
+  face('STILE-1', 'Barn door stile', z1 - z0, rect(u0, a0, z0, z1));
+  face('STILE-2', 'Barn door stile', z1 - z0, rect(a1, u1, z0, z1));
+  rails.forEach((at, i) =>
+    face(`RAIL-${i + 1}`, 'Barn door rail', a1 - a0, rect(a0, a1, at, at + D2X4)),
+  );
+  const crossed = x ? braces([a0, a1], [z0 + D2X4, rails[1]!], D2X4, true) : [];
+  crossed.forEach(({ outline, length }, i) =>
+    face(
+      `X-${i + 1}`,
+      i ? 'Barn door short brace' : 'Barn door brace',
+      length,
+      hinged ? outline.map(([a, b]) => [a0 + a1 - a, b] as const) : outline,
+      i ? 'cut to meet the long brace' : 'from the bottom hinge up to the latch side',
+    ),
+  );
+}
+
 interface BarnFace {
   /** Edges of the door. */
   u: Span;
@@ -95,35 +146,8 @@ interface BarnFace {
 export function barnFace(kit: Kit, w: Wall, spec: BarnFace) {
   const { u, z, skirt, middle, x = true, hinges, latches } = spec;
   const [u0, u1] = u;
-  const [z0, z1] = z;
-  const face = (tag: string, name: string, length: number, outline: readonly Point[], note = '') =>
-    kit.add(
-      tag,
-      name,
-      'doors',
-      'PINE-1x4',
-      cut(length),
-      wallSheet(w, FACE, outline),
-      'siding',
-      note ? { note } : {},
-    );
-  const [a0, a1] = [u0 + D2X4, u1 - D2X4];
-  const rails = [z0, ...(middle === undefined ? [] : [middle]), z1 - D2X4];
-  face('DOOR-STILE-1', 'Barn door stile', z1 - z0, rect(u0, a0, z0, z1));
-  face('DOOR-STILE-2', 'Barn door stile', z1 - z0, rect(a1, u1, z0, z1));
-  rails.forEach((at, i) =>
-    face(`DOOR-RAIL-${i + 1}`, 'Barn door rail', a1 - a0, rect(a0, a1, at, at + D2X4)),
-  );
-  const crossed = x ? braces([a0, a1], [z0 + D2X4, rails[1]!], D2X4, true) : [];
-  crossed.forEach(({ outline, length }, i) =>
-    face(
-      `DOOR-X-${i + 1}`,
-      i ? 'Barn door short brace' : 'Barn door brace',
-      length,
-      outline,
-      i ? 'cut to meet the long brace' : 'from the bottom hinge up to the latch side',
-    ),
-  );
+  const z1 = z[1];
+  barnLeaf(kit, w, { tag: 'DOOR', u, z, middle, x });
 
   // Casing on the wall around it, down to the skirt boards.
   const casing = (tag: string, length: number, outline: readonly Point[]) =>
@@ -149,6 +173,52 @@ export function barnFace(kit: Kit, w: Wall, spec: BarnFace) {
     });
 }
 
+interface CutDoor {
+  opening: Span;
+  /** Bottom and top of the opening, above the ground. */
+  z: Span;
+  /** Id of the siding it is cut from. */
+  from: string;
+  skirt: number;
+}
+
+/** A barn door that is the piece cut out of the siding, with battens on the inside. */
+export function cutBarnDoor(kit: Kit, w: Wall, { opening, z, from, skirt }: CutDoor) {
+  const [u0, u1] = [opening[0] - DOOR_LAP, opening[1] + DOOR_LAP];
+  const [z0, z1] = [z[0] - DOOR_LAP, z[1] + DOOR_LAP];
+  w.holes.push(rect(u0, u1, z0, z1));
+  kit.add(
+    'DOOR-LEAF',
+    'Access door',
+    'doors',
+    'T111-19/32',
+    { kind: 'cut-out', from: kit.id(from) },
+    wallBox(w, [u0, u1], [0, SIDING_T], [z0, z1]),
+    'siding',
+  );
+  const inside = [opening[0] + 0.75, opening[1] - 0.75] as const;
+  for (const [i, at] of [z0 + 3, z1 - 3 - D2X3].entries())
+    kit.add(
+      `DOOR-BATTEN-${i + 1}`,
+      'Access door batten',
+      'doors',
+      'SPF-2x3',
+      cut(inside[1] - inside[0]),
+      wallBox(w, inside, [-LUMBER_T, 0], [at, at + D2X3]),
+      'frame',
+      { note: 'on the inside, for the hinge screws' },
+    );
+
+  barnFace(kit, w, {
+    u: [u0, u1],
+    z: [z0, z1],
+    skirt,
+    hinges: [z0 + D2X4 / 2, z1 - D2X4 / 2],
+    latches: z1 - z0 > 40 ? [z0 + 22, z0 + 34] : [z0 + 10, z0 + 22],
+  });
+  swings(kit, w, { id: 'door', name: 'Door', parts: BARN_DOOR }, u0, 1, OUT);
+}
+
 interface Walls {
   front: Wall;
   back: Wall;
@@ -166,7 +236,8 @@ export function peakedTrim(
   const { W, D, height } = body;
   const bottom = bottomOf(body);
   // Those on the sides stop under the rafters. The ones on the ends go up to the roof.
-  const lengths = { sides: height + FULL_LAP - 2.125, ends: height + FULL_LAP + 2 };
+  const clear = body.pitch === 1 ? 2.875 : 2.125;
+  const lengths = { sides: height + FULL_LAP - clear, ends: height + FULL_LAP + 2 };
   const board = (tag: string, name: string, w: Wall, length: number, u: Span, tall: number) =>
     add(
       tag,
@@ -199,11 +270,11 @@ export function peakedTrim(
     corner(w, `${tag}F`, sides[0], lengths.sides);
     corner(w, `${tag}B`, sides[1], lengths.sides);
   }
-  const clear: Span = [sides[0] + D2X4, sides[1]];
-  skirt(left, 'L', clear);
+  const between: Span = [sides[0] + D2X4, sides[1]];
+  skirt(left, 'L', between);
   const half = nestOpening(nests.count) / 2 + SIDING_T;
-  skirt(right, 'R1', [clear[0], nests.middle - half]);
-  skirt(right, 'R2', [nests.middle + half, clear[1]]);
+  skirt(right, 'R1', [between[0], nests.middle - half]);
+  skirt(right, 'R2', [nests.middle + half, between[1]]);
 }
 
 /** One board in the framing of a wall, along it or standing in it. */

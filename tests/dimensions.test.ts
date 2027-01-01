@@ -9,7 +9,7 @@ import {
 import { footprint, shortSize } from '../src/components/text';
 import { formatFeet, layout, takeoff } from '../src/engine';
 import { MODEL_IDS } from '../src/engine/design';
-import { allRuns, coop, cottage } from './helpers';
+import { allRuns, coop, saltbox } from './helpers';
 
 const length = ([a, b]: readonly [number, number]) => b - a;
 const lengths = (rows: (readonly [number, number])[][]) => rows.map((row) => row.map(length));
@@ -39,8 +39,8 @@ describe('sizes on drawings', () => {
     ['garden', [[80]], [[96]]],
     ['modern', [[72]], [[96]]],
     ['aframe', [[72]], [[60]]],
-    ['bantam', [[48, 48], [97.34375]], [[48]]],
-    ['cottage', [[96]], [[48]]],
+    ['loft', [[48]], [[48, 46.65625], [96]]],
+    ['saltbox', [[96]], [[48]]],
     ['breezeway', [[144]], [[96]]],
     ['homestead', [[96]], [[96]]],
   ] as const)('match the footprint of %s', (model, across, deep) => {
@@ -54,7 +54,7 @@ describe('sizes on drawings', () => {
       const built = layout(design);
       const m = measure(built);
       expect(m.top).toBeCloseTo(takeoff(design).overallHeightIn, 3);
-      expect(Boolean(m.run)).toBe(design.model === 'bantam' || design.run.kind !== 'none');
+      expect(Boolean(m.run)).toBe(design.model === 'loft' || design.run.kind !== 'none');
       for (const { from, to } of linesAround(m)) {
         const apart = from.filter((v, i) => v !== to[i]);
         expect(apart).toHaveLength(1);
@@ -63,12 +63,12 @@ describe('sizes on drawings', () => {
   });
 
   it('cover doors and nest boxes on the sides they are on', () => {
-    const built = layout(cottage());
+    const built = layout(saltbox());
     expect(doorsFacing(built, 'front').map((d) => d.max[0] - d.min[0])).toEqual([45]);
     for (const side of ['back', 'left', 'right'] as const)
       expect(doorsFacing(built, side)).toEqual([]);
     const m = measure(built);
-    expect(length(nestSpan(built, m, 0)!)).toBeCloseTo(15.1, 1);
+    expect(length(nestSpan(built, m, 0)!)).toBeCloseTo(17.2, 1);
     expect(nestSpan(built, m, 1)).toBeUndefined();
 
     const gable = layout(coop('homestead', { roofShape: 'gable' }));

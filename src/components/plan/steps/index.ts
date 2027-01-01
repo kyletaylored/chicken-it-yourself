@@ -1,23 +1,23 @@
 import type { Layout, ModelId, Part } from '../../../engine';
 import { aframe } from './aframe';
-import { bantam } from './bantam';
 import { breezeway } from './breezeway';
-import { cottage } from './cottage';
 import { farmhouse } from './farmhouse';
 import { garden } from './garden';
 import { homestead } from './homestead';
+import { loft } from './loft';
 import { modern } from './modern';
+import { saltbox } from './saltbox';
 import { FRONT, type Step, type Steps } from './shared';
 
-export { flatRafter, type Step } from './shared';
+export { flatRafter, rafterKinds, type Step } from './shared';
 
 const DRAFTS: Record<ModelId, Steps> = {
   farmhouse,
   garden,
   modern,
   aframe,
-  bantam,
-  cottage,
+  saltbox,
+  loft,
   breezeway,
   homestead,
 };

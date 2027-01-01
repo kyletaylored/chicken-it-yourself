@@ -9,9 +9,9 @@ import {
   LUMBER_T,
   OUT,
   SIDING_T,
-  TRIM_1X2,
   TRIM_T,
 } from '../constants';
+import { paneWindow, squareVent } from './square';
 import { box, prism, rect } from '../geometry';
 import type { Layout, Point } from '../types';
 import { deck, legBraces, legs, paver, vinyl } from './base';
@@ -171,12 +171,10 @@ function endFrame(kit: Kit, w: Wall, tag: string) {
 }
 
 function frontWall(kit: Kit, w: Wall) {
-  const { add } = kit;
   const across = endFrame(kit, w, 'FRONT');
   POSTS.forEach((u, i) =>
     slopedStud(kit, w, `FRONT-POST-${i + 1}`, 'End stud, long', u, FLOOR + LUMBER_T),
   );
-  const [u0, u1] = BETWEEN;
   const door: Span = [POP.sill, POP.sill + POP.height];
   across('DOOR-SILL', 'End crosspiece', BETWEEN, door[0] - LUMBER_T);
   across('DOOR-HEAD', 'End crosspiece', BETWEEN, door[1]);
@@ -188,32 +186,7 @@ function frontWall(kit: Kit, w: Wall) {
   w.holes.push(rect(...way, ...up));
   autoDoor(kit, w, way, up);
 
-  // Clear acrylic screwed to the face of the siding, lapping the opening, with trim around it.
-  const [z0, z1] = [FLOOR + PANE[0], FLOOR + PANE[1]];
-  w.holes.push(rect(u0, u1, z0, z1));
-  const lap = 0.75;
-  const pane = wallBox(w, [u0 - lap, u1 + lap], [SIDING_T, SIDING_T + 0.25], [z0 - lap, z1 + lap]);
-  add('PANE', 'Acrylic window, 13-1/2 x 13-1/2', 'windows-front', 'ACRYLIC', ITEM, pane, 'fixture');
-  square(kit, w, 'PANE-TRIM', 'Window trim', [u0 - lap, u1 + lap], [z0 - lap, z1 + lap]);
-}
-
-/** 1x2s around a square. */
-function square({ add }: Kit, w: Wall, tag: string, name: string, [a0, a1]: Span, [b0, b1]: Span) {
-  const strip = (id: string, u: Span, z: Span) =>
-    add(
-      `${tag}-${id}`,
-      name,
-      `trim-${w.faces}`,
-      'PINE-1x2',
-      cut(Math.max(u[1] - u[0], z[1] - z[0])),
-      wallBox(w, u, [SIDING_T, OUT], z),
-      'siding',
-    );
-  const wide: Span = [a0 - TRIM_1X2, a1 + TRIM_1X2];
-  strip('L', [wide[0], a0], [b0, b1]);
-  strip('R', [a1, wide[1]], [b0, b1]);
-  strip('BOTTOM', wide, [b0 - TRIM_1X2, b0]);
-  strip('TOP', wide, [b1, b1 + TRIM_1X2]);
+  paneWindow(kit, w, BETWEEN, [FLOOR + PANE[0], FLOOR + PANE[1]]);
 }
 
 function backWall(kit: Kit, w: Wall) {
@@ -243,29 +216,7 @@ function backWall(kit: Kit, w: Wall) {
   );
   across('VENT-SILL', 'End crosspiece', BETWEEN, VENT[0] - LUMBER_T);
   across('VENT-HEAD', 'End crosspiece', BETWEEN, VENT[1]);
-  const z: Span = [FLOOR + VENT[0], FLOOR + VENT[1]];
-  w.holes.push(rect(...BETWEEN, ...z));
-  const mesh = wallBox(
-    w,
-    [BETWEEN[0] - 1, BETWEEN[1] + 1],
-    [-D2X3 - 0.1, -D2X3],
-    [z[0] - 1, z[1] + 1],
-  );
-  add('VENT-MESH', 'Vent mesh', 'wall-back', 'HC', ITEM, mesh, 'mesh', { solid: false });
-
-  // A bought vent: a flange on the siding, and slats that shed rain.
-  const title = 'Louvered vent, 12 x 12';
-  const [f0, f1] = [BETWEEN[0] - 1, BETWEEN[1] + 1];
-  const flange = wallSheet(w, [SIDING_T, SIDING_T + 0.4], rect(f0, f1, z[0] - 1, z[1] + 1), [
-    rect(BETWEEN[0] + 0.5, BETWEEN[1] - 0.5, z[0] + 0.5, z[1] - 0.5),
-  ]);
-  add('VENT', title, 'windows-back', 'VENT', ITEM, flange, 'fixture');
-  for (let i = 0; i < 5; i++) {
-    const low = z[0] + 0.6 + i * 2.2;
-    const slat = wallBox(w, [BETWEEN[0] + 0.5, BETWEEN[1] - 0.5], [0.2, 0.7], [low, low + 1.4]);
-    const extra = { unit: 'VENT', solid: false };
-    add(`VENT-SLAT-${i + 1}`, title, 'windows-back', 'VENT', ITEM, slat, 'fixture', extra);
-  }
+  squareVent(kit, w, BETWEEN, [FLOOR + VENT[0], FLOOR + VENT[1]], D2X3);
 }
 
 /** A full sheet with a point, notched for the ridge, and a triangle on each side of it. */

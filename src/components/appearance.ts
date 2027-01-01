@@ -32,6 +32,7 @@ const PAINTED = new Set([
   'Skirt board',
   'Nest box trim',
   'Hatch edge board',
+  'Flower box board',
 ]);
 
 /** Plywood boxes hung outside and plain corners, stained to match the walls. */
@@ -92,6 +93,8 @@ const PAINT: Record<Preset, Omit<Paint, 'doors'>> = {
   white: { siding: '#f1eee6', trim: '#4a4f52' },
   sage: { siding: '#8a9a78', trim: WHITE },
   'slate-blue': { siding: '#5b7389', trim: WHITE },
+  harbor: { siding: '#3f606b', trim: WHITE },
+  cream: { siding: '#ece3cd', trim: '#8a5f3c' },
   charcoal: { siding: '#4b4e50', trim: WHITE },
   'natural-cedar': { siding: '#b9804f', trim: '#5a3b26' },
 };
@@ -113,6 +116,12 @@ const STYLE: Partial<Record<ModelId, Style>> = {
   farmhouse: { doors: CEDAR, others: DARK_ROOF },
   garden: { doors: CEDAR, others: DARK_ROOF },
   aframe: { doors: CEDAR, trim: CEDAR, others: { metal: '#a9b0b3', flashing: '#979ea1' } },
+  saltbox: { doors: CEDAR, others: DARK_ROOF },
+  loft: {
+    doors: CEDAR,
+    trim: CEDAR,
+    others: { metal: '#56694e', shingle: '#4d5a48', flashing: '#4b5d44' },
+  },
   modern: { doors: CEDAR, trim: CEDAR, others: { ...DARK_ROOF, window: '#2b2e30' } },
 };
 /** On those coops, cedar is wood all over, with a brown roof. */

@@ -31,7 +31,7 @@ The site is also the owner's production tool. Every design is made from one smal
 - Free-form drawing. People choose from valid options and cannot create an unbuildable coop.
 - Stamped engineering, permit drawings or a guarantee of code compliance.
 - Wiring, plumbing, insulation and heaters. The chicken door is automatic, but runs on batteries.
-- A-frame roofs, and gable roofs on Bantam and Breezeway, whose roofs also cover their runs.
+- A-frame roofs, and a gable roof on Breezeway, whose roof also covers its run.
 
 ### 2.3 How we will know it works
 
@@ -40,7 +40,7 @@ The site is also the owner's production tool. Every design is made from one smal
 | Quote requests carrying a valid design link | 100% | Request emails |
 | Material estimate against actual receipts | Within 15% on the first three builds | Owner's receipts |
 | Extra store trips caused by a missing part | 0 by the third build | Owner's build log |
-| On-site time, two people, Bantam or Cottage | 8 hours or less | Owner's build log |
+| On-site time, two people, Loft or Saltbox | 8 hours or less | Owner's build log |
 
 ## 3. Who it is for
 
@@ -123,10 +123,10 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 | Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, Modern (72 x 96) with its run and A-frame (72 x 60) |
 | Stud, joist and rafter spacing | 24 | On center |
 | Actual 2x3 / 2x4 / 2x6 / 4x4 | 1.5 x 2.5 / 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
-| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse and Garden cottage are 9:12: cos = 0.8, 37° cuts. Modern is 4:12: cos = 0.948683, 18° cuts. A-frame is 2 up for 1 across: cos = 0.447214, 63° cuts with a circular saw |
+| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse and Garden cottage are 9:12: cos = 0.8, 37° cuts. Saltbox is 9:12 too. Loft is 12:12: cos = 0.707107, 45° cuts. Modern is 4:12: cos = 0.948683, 18° cuts. A-frame is 2 up for 1 across: cos = 0.447214, 63° cuts with a circular saw |
 | Saw kerf | 0.125 | |
-| Leg length | 34.6875 | Two from one 8 ft 4x4. 31.875 on Breezeway, three from one. 18.5 on Farmhouse, five from one |
-| Raised floor height | 35.406 | Leg plus 23/32 plywood. 32.594 on Breezeway, 19.219 on Farmhouse |
+| Leg length | 35.25 | On Saltbox, two from one 8 ft 4x4. 31.875 on Breezeway and 30 on Loft, three from one. 18.5 on Farmhouse, five from one |
+| Raised floor height | 35.969 | Leg plus 23/32 plywood. 32.594 on Breezeway, 30.719 on Loft, 19.219 on Farmhouse |
 | Run panel | 48 W x 72 H | Matches 48 in hardware cloth |
 | Siding lap below the floor line | 4.25 | Siding covers the whole floor frame. 1.4375 on Breezeway, whose floor frame is inside its panels |
 
@@ -153,11 +153,11 @@ A bay is the clear space between two studs. The configurator places openings in 
 
 Breezeway's end wall is built from two panels, so its middle bays (L2, L3) are 21-3/4.
 
-An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does not fit the narrow bays. A two-box nest bank is 23.9 in wide outside, so banks can sit in neighboring bays. On Cottage a bank sits across a stud instead, with one box on each side.
+An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does not fit the narrow bays. A two-box nest bank is 23.9 in wide outside, so banks can sit in neighboring bays.
 
 ### 6.5 Framing rules
 
-`W` is wall length along X, `D` is depth, `hi` and `lo` are framed heights of the front and back walls. For 4 ft deep raised coops `hi` = 49.6875 and `lo` = 37.6875. For Homestead `hi` = 91.75 and `lo` = 67.75.
+`W` is wall length along X, `D` is depth, `hi` and `lo` are framed heights of the front and back walls. Saltbox and Loft have their own shapes, in section 10 of the reference take-off. For Homestead `hi` = 91.75 and `lo` = 67.75.
 
 | Assembly | Rule |
 |---|---|
@@ -170,7 +170,7 @@ An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does 
 | Side stud | Near face at `y`: length = `hi - 0.25y - 1.5 - 1.5/cos`. `y` is 3.5, then each multiple of 24 less 0.75, then `D - 5` |
 | Opening | 2 blocks at bay width |
 | Window | An opening block above and below, and a side stud on each side, all to the size the window's maker asks for. 1x2 trim butts against the flange on all four sides; beside a corner, the corner trim takes the place of one board |
-| Double doors (Cottage, Breezeway) | No stud between them. Two 2x4 headers at 46-1/2 on a jack at each side, and a 2x4 on edge on the bottom plate to hold litter in. A strip fixed to one door covers the joint |
+| Double doors (Saltbox, Breezeway) | No stud between them. Two 2x4 headers at 46-1/2 on a jack at each side, and a 2x4 on edge on the bottom plate to hold litter in. On Breezeway a strip fixed to one door covers the joint. Saltbox's left door laps the right one by 1/2 in |
 | Nest bank | Plywood boxes on a pressure-treated 2x4 shelf: 2 rails at 23-7/8, 2 arms and 2 braces, all from one 8 ft board. The lid hinges on a 1x4 board |
 | Rafters | `W/24 + 1`, two ties each. 2x4 at 57-1/8 for 4 ft depth, 2x6 at 117-1/8 for 8 ft depth, so that 60 and 120 in panels hang past them. Two extra fly rafters when sheathed. A 1x4 fascia at both eaves and a 1x4 rake board on both sloping ends, under the plywood |
 | Roof width | `W + 12`. Sheathing and purlin joints land on rafters, and neighboring rows are staggered |
@@ -224,6 +224,11 @@ The space between rafters is left open at both eaves and covered with hardware c
 - It has a porch, and one square acrylic window that always comes with it. The window's trim starts more than 12 in above the chicken door, so the door can open under it.
 - It comes only with a metal roof.
 
+**Saltbox and Loft** replaced Cottage and Bantam in January 2027, because the owner found the older coops plain. Links to the old ones open the new ones with a note. Section 10 of the reference take-off explains them:
+
+- Saltbox's ridge runs side to side, 17 in from the front, on a post in each end wall. Both slopes are 9:12, so the back wall is 10-1/2 in lower.
+- Loft's 12:12 roof covers the coop and the run behind it. A square window and a vent sit in its peaks.
+
 ### 6.6 Roof hatch
 
 Part of A-frame's right slope lifts up for cleaning. It lies in the roof, level with it. Rain is kept out in four places:
@@ -247,26 +252,26 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 | **Garden cottage** | Walk-in coop with a steep roof, a barn door in the peaked end and an outside nest box, optional run behind it under the same roof | 6 ft 8 in x 8 ft, plus run | 10 / 12 | Skids | Garden shed coop |
 | **Modern** | Walk-in coop with one roof slope, a tall wood door and a long high window, optional run behind it under the same roof | 6x8, plus run | 9 / 12 | Skids | Modern shed coop |
 | **A-frame** | Small raised coop that is all roof, with a porch and a roof hatch for cleaning. No run yet | 6x5 plus porch | 5 / 6 | 18-1/2 in legs | A-frame coop |
-| **Bantam** | Raised 4x4 coop, run below and beside, one roof | 4x8 | 3 / 4 | Legs | Small starter coop |
-| **Cottage** | Raised 4x8 coop, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
+| **Saltbox** | Raised 4x8 coop with a pair of barn doors, flower boxes and a roof that reaches lower at the back, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
+| **Loft** | 4x4 coop on tall legs, with a steep roof that carries on over the run behind it. Hens use the space below too | 4x8 | 3 / 4 | Legs | Small starter coop |
 | **Breezeway** | 4x8 coop inside an 8x12 walk-in run, one roof | 8x12 | 6 / 8 | Legs and panels | Covered walk-in run |
 | **Homestead** | 8x8 walk-in coop, optional run | 8x8 plus run | 12 / 16 | Skids | Walk-in shed coop |
 | **Rover** (after launch) | Mobile coop and run on wheels | 4x8 | To be set | Wheels | Chicken tractor |
 
-Overall heights above the ground are roughly 7 ft 6 in for Cottage and Bantam, 8 ft for Farmhouse, 8 ft 5 in for Garden cottage, 8 ft 8 in for Modern, 8 ft 2 in for A-frame, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
+Overall heights above the ground are roughly 8 ft for Farmhouse, 8 ft 5 in for Garden cottage, 8 ft 8 in for Modern, 8 ft 2 in for A-frame, 8 ft 8 in for Saltbox, 8 ft 5 in for Loft, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
 
-A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge is as high as the front wall under a slanted roof. Section 12 of the reference take-off has the details.
+A gable leaves Homestead about 4 in shorter: its ridge is as high as the front wall under a slanted roof. Section 12 of the reference take-off has the details.
 
 ### 7.2 Runs
 
-- Cottage and Homestead can have no run, an **attached** run or a **detached** run. Bantam and Breezeway include theirs.
+- Saltbox and Homestead can have no run, an **attached** run or a **detached** run. Loft and Breezeway include theirs.
 - **Farmhouse** can have a run behind it, 4 ft wide and 4, 6 or 8 ft long, under its own roof. The space below the coop is closed in with mesh and counts as part of the run. A 4 ft run holds 5 hens at most, and the longer ones 6. The rest of this list is about the other runs.
 - **Garden cottage** can have a run behind it, as wide as the coop and 8, 12 or 16 ft long, under its own roof. They hold 6, 10 and 12 hens at most. Its chicken door then moves to the back wall. The other runs are taller than its eaves, so they don't fit.
 - **Modern** can have the same three lengths behind it, 6 ft wide, under its own roof. They hold 6, 9 and 12 hens at most. Its chicken door moves to the low end of the back wall.
-- Other runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Cottage, 8x16 for Homestead.
-- **Attached:** the coop's side wall replaces one run panel on Cottage and two on Homestead. On Cottage the run lines up with the back wall and extends 4 ft past the front.
+- Other runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Saltbox, 8x16 for Homestead.
+- **Attached:** the coop's side wall replaces one run panel on Saltbox and two on Homestead. On Saltbox the run lines up with the back wall and extends 4 ft past the front.
 - Panel count is `(2 x length + 2 x width - shared side) / 48`. The first front panel carries the gate, which hangs in a 36-1/2 in opening between one upright and a gate post, under the panel's mid rail.
-- The end panels cover the ends of the front and back panels, so a run is exactly 8 ft wide. An attached run starts at the outside of the coop's corner trim, and on Cottage the 4 ft of extra side panel butts against the front of that trim.
+- The end panels cover the ends of the front and back panels, so a run is exactly 8 ft wide. An attached run starts at the outside of the coop's corner trim, and on Saltbox the 4 ft of extra side panel butts against the front of that trim.
 - The top is covered in hardware cloth, in 4 ft strips clamped down by a joist on edge at every seam. The site must warn that a mesh top can collect heavy snow.
 - A 24 in hardware cloth apron lies flat around the outside to stop digging.
 - **After launch:** a roofed run using Breezeway's panels.
@@ -275,7 +280,7 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 
 | Option | Choices | Default |
 |---|---|---|
-| Roof shape | Slanted; gable on Cottage and Homestead. Farmhouse, Garden cottage and A-frame are always gables, and Modern is always slanted | Slanted |
+| Roof shape | Slanted; gable on Homestead. Farmhouse, Garden cottage, A-frame, Saltbox and Loft are always gables, and Modern is always slanted | Slanted |
 | Roof material | Metal, shingle. A-frame: metal only | Metal |
 | Floor | Bare plywood, sheet vinyl | Vinyl |
 | Window type | Ready-made sliding window, screened opening with hinged shutter | Sliding glass |
@@ -283,7 +288,7 @@ A gable leaves Cottage about as tall and Homestead about 4 in shorter: its ridge
 | Window count | 0 up to the free bays | Per 7.4 |
 | Nest banks (2 boxes each, 3 on Farmhouse, Garden cottage and Modern) | 1 up to the free bays | Enough for the maximum flock |
 | Run | Per 7.2 | None |
-| Siding and trim color | 6 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding. Natural cedar gives Farmhouse, Garden cottage, Modern and A-frame wood trim and a brown roof. Modern and A-frame have wood-colored trim with every preset. With a preset, Farmhouse, Garden cottage, Modern and A-frame keep a wood-colored door | Barn red, white trim; sage on Farmhouse, slate blue on Garden cottage |
+| Siding and trim color | 8 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding. Natural cedar gives Farmhouse, Garden cottage, Modern and A-frame wood trim and a brown roof. Modern and A-frame have wood-colored trim with every preset. With a preset, Farmhouse, Garden cottage, Modern and A-frame keep a wood-colored door | Barn red, white trim; sage on Farmhouse, slate blue on Garden cottage, harbor blue on Saltbox, cream on Loft |
 
 ### 7.4 Opening positions
 
@@ -295,8 +300,8 @@ Bays are numbered left to right on the front and back, and front to back on the 
 | Garden cottage | Middle of the front | L4, or the middle of the back with a run | Middle of the right side | L2, both ends of the right side, both sides of the door | 5 |
 | Modern | Right side of the front | L4, or the low end of the back with a run | Middle of the right side | L2, middle of the back, and always the long one over the nest box | 2 |
 | A-frame | Roof hatch on the right | Middle of the front, onto the porch | Middle of the back | One square one over the chicken door, always | 0 |
-| Bantam | F1 | Run-side wall, bay 2 | B1 | F2, B2 | 1 |
-| Cottage | F2 and F3 together | R2 | Middle of the left end, middle of the back | F1, F4, B1, B4 | 2 |
+| Saltbox | F2 and F3 together | Back of the right end | Middle of the left end | F1, F4, front of the right end, B1, B4 | 3 |
+| Loft | Middle of the front | Right bay of the back | Middle of the right side | Middle of the left side, and always a square one in the front peak | 1 |
 | Breezeway | P2 and P3 together | P4 | L2, L3 | F1, F2, B1, B2 | 1 |
 | Homestead | Walk-in door F3 and F4 | R4 | B2, B3, B1, B4 | L2, R2, L3, R3, F1, F2 | 2 |
 | Homestead, gable | Walk-in door F1 and F2 | F4, or R1 with an attached run | L2, L3, L1, L4 | F3, R2, B3, B2, R3, R4 | 2 |
@@ -356,22 +361,22 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Rubber strip | Per foot, the width of each nest box, rounded up |
 | Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
 | Vinyl | Floor area x 1.25, rounded up, plus 1 adhesive kit |
-| Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Bantam, Cottage and Homestead, 12 ft on Breezeway). 6 in tall on 4 ft deep models, 8 in on 8 ft deep. Divide the area by 4 ft to get roll feet. On Farmhouse and Garden cottage, two 6 in strips along the sides, run included |
+| Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Homestead, 12 ft on Breezeway). 8 in tall. Divide the area by 4 ft to get roll feet. On the steep roofs, two 6 in strips along the low edges, run included |
 | Hardware cloth, coop | 0.5 ft per window, or 1 ft per 18x23 screened window, plus 1 ft for patches |
-| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 33 in under an attached Cottage or 1 ft under an attached Homestead. All in feet |
-| Hardware cloth, built-in run | Bantam: strips of 85, 74 and 85 in, three of 33 in under the coop, 12 ft of apron. Breezeway: 94.5 and 71.4 in twice each, 92 and 80 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
+| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 32-3/4 in under an attached Saltbox or 1 ft under an attached Homestead. All in feet |
+| Hardware cloth, built-in run | Loft: as Farmhouse's run, with 27-1/2 in under three sides of the coop. Breezeway: 94.5 and 71.4 in twice each, 92 and 80 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
 | Hardware cloth, Farmhouse run | Each side panel's height, the end up to its peak, 16 in under three sides of the coop, and half the whole outside perimeter for the apron |
 | Hardware cloth, Garden cottage run | Each side panel's height, two strips up to the peak at the end, the gate's height, half the length of the apron on three sides, and 1 ft for the strip behind the skids |
 | Hardware cloth, Modern run | The same, with one full strip and one half strip up to the roof at the end |
 | Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
-| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door, a roof hatch and the Breezeway, Farmhouse, Garden cottage and Modern gates |
-| Latches | 2 per door, hatch, gate and nest bank; 1 per shutter |
+| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door, a roof hatch and the Breezeway, Farmhouse, Garden cottage, Modern and Loft gates |
+| Latches | 2 per door, hatch, gate and nest bank; 1 per shutter. Saltbox's two doors share 2 |
 | Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
-| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Bantam and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So do Garden cottage and Modern runs, plus 1 under the ridge post of a 12 or 16 ft Garden cottage one |
-| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage and Modern: 4, plus 2 for an 8 ft run or 4 for a longer one. A-frame: 4. Breezeway: 6. Bantam, Cottage and Homestead: 4, plus 2 for every 8 ft of add-on run |
-| 3 in screws | 1 box for Farmhouse, A-frame, Bantam and Cottage, 2 for Garden cottage, Modern, Breezeway and Homestead, 1 more per add-on run |
+| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Loft and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So do Garden cottage and Modern runs, plus 1 under the ridge post of a 12 or 16 ft Garden cottage one |
+| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage and Modern: 4, plus 2 for an 8 ft run or 4 for a longer one. A-frame: 4. Breezeway and Loft: 6. Saltbox and Homestead: 4, plus 2 for every 8 ft of add-on run |
+| 3 in screws | 1 box for Farmhouse, A-frame and Saltbox, 2 for Garden cottage, Modern, Loft, Breezeway and Homestead, 1 more per add-on run |
 | Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 automatic chicken door; 1 box of mesh screws per 50 ft of hardware cloth |
-| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Bantam 64, Cottage 96, Breezeway 150, Homestead 216; with a gable, Cottage 128 and Homestead 232 |
+| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Saltbox 115, Loft 75, Breezeway 150, Homestead 216, or 232 with a gable |
 
 A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
 
@@ -384,7 +389,7 @@ roomy birds = min(floor / 5, run / 10, roost inches / 10, nest boxes x 4)  each 
 
 On A-frame, only floor with at least 9 in of headroom counts: 25 of its 30 sq ft.
 
-Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on A-frame, 41 on Bantam, 89 on Cottage and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
+Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on A-frame, 41 on Loft, 89 on Saltbox and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
 
 ### 8.5 Messages to the user
 
@@ -396,7 +401,7 @@ Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on 
 | Total footprint over 120 sq ft | Note | Often the point where permits start. Local rules vary |
 | Every design | Note | Check zoning, setbacks and HOA rules before building |
 
-Cottage with an 8x8 run is 96 sq ft in total. Homestead with an 8x16 run is 192, so it should show the permit note.
+Saltbox with an 8x8 run is 96 sq ft in total. Homestead with an 8x16 run is 192, so it should show the permit note.
 
 ## 9. Prices and estimate
 
@@ -476,18 +481,17 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 | Modern + matching 12 ft run | $2,941 | $3,235 |
 | Modern + matching 16 ft run | $3,190 | $3,510 |
 | A-frame | $1,625 | $1,787 |
-| Bantam | $1,336 | $1,470 |
-| Cottage | $1,414 | $1,556 |
-| Cottage, gable roof | $1,518 | $1,670 |
-| Cottage + attached 8x8 run | $1,870 | $2,057 |
+| Saltbox | $1,692 | $1,861 |
+| Saltbox + attached 8x8 run | $2,153 | $2,368 |
+| Loft | $1,779 | $1,957 |
 | Breezeway | $2,124 | $2,337 |
 | Homestead | $2,137 | $2,350 |
 | Homestead, gable roof | $2,164 | $2,380 |
 | Homestead + attached 8x16 run | $2,798 | $3,077 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
-- Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Cottage: vinyl floor +$86, shingles instead of metal -$12.
-- Offer "ways to save". Cottage with a shingle roof, bare floor and no windows drops to about $1,189 before contingency.
+- Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Saltbox: vinyl floor +$86, shingles instead of metal -$30.
+- Offer "ways to save". Saltbox with a shingle roof, bare floor and no windows drops to about $1,370 before contingency.
 - Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
 - Tools are listed separately and are not in the estimate.
 
@@ -512,7 +516,7 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 - **Browse:** choose a model, then adjust it.
 - **Help me choose:** five questions on one page. How many hens? In a run or loose in the yard? How much room? Do you want to walk inside? What budget? The answer changes as they go.
-  - It suggests the cheapest coop, with or without a run, that fits every answer and holds the flock at its *roomy* figure. It also suggests the cheapest one of another model, and says why each fits.
+  - It suggests the cheapest coop, with or without a run, that fits every answer and holds the flock at its *roomy* figure. It also suggests the next one of another model, and says why each fits. Breezeway and Homestead are due for a redesign, so they come after any other coop that fits as well.
   - If nothing fits everything, it says so and shows the closest one with what it misses. The number of hens matters most, then the run, room, walking in, budget and last a snug fit.
   - Room is measured around the coop, its roof, nest boxes and run, but not the mesh lying on the ground.
   - The answers are in the page address, and the designer opens with the same number of hens.
@@ -580,7 +584,7 @@ Each part belongs to an assembly and a step. Step text is written once per model
 
 Each step shows a title, parts with labels and quantities, tools, instructions, a check ("diagonals match within 1/8 in"), and a 3D picture with this step's parts highlighted and later parts hidden.
 
-Cottage, in order:
+A raised coop, in order:
 
 | # | Step | Where |
 |---:|---|---|
@@ -608,8 +612,8 @@ The one-day goal covers **on-site assembly after shop preparation**, not cutting
 
 | Design | Two-person on-site target |
 |---|---|
-| Bantam, Cottage | 1 day |
-| Cottage + 8x8 run, Breezeway | 1 long day; confirm on the first build |
+| Loft, Saltbox | 1 day |
+| Saltbox + 8x8 run, Breezeway | 1 long day; confirm on the first build |
 | Homestead, with or without run | Plan 2 days until timed |
 
 Homestead's 8 ft walls are heavy with siding attached, so side them after standing or bring a third person.
@@ -666,7 +670,7 @@ docs/
 The code in `src/engine/types.ts` and `src/engine/design.ts` is the authority. In outline:
 
 ```ts
-type ModelId = 'farmhouse' | 'garden' | 'modern' | 'aframe' | 'bantam' | 'cottage' | 'breezeway' | 'homestead';
+type ModelId = 'farmhouse' | 'garden' | 'modern' | 'aframe' | 'saltbox' | 'loft' | 'breezeway' | 'homestead';
 
 interface Design {
   v: 1;
@@ -706,7 +710,7 @@ interface Takeoff {
 
 Readable parameters, for example:
 
-`/design/?v=1&m=cottage&r=metal&s=slant&f=vinyl&w=slider-18x23-2&n=1&run=attached-96&c=barn-red`
+`/design/?v=1&m=saltbox&r=metal&s=gable&f=vinyl&w=slider-18x23-3&n=1&run=attached-96&c=harbor`
 
 Someone's own colors are written siding, trim, doors: `c=5b7389-fbf7ef-dfbd8b`.
 
@@ -736,7 +740,7 @@ Unknown or invalid values fall back to that model's default and show a notice. O
    - Every lumber and siding part in the 3D model appears in the cut list, and the reverse.
    - No two solid parts overlap by more than 1/8 in.
    - Two openings never share a bay.
-   - An attached run's top is below the coop's roof edge. On Cottage the clearance is about 1 in at the back, so this test matters.
+   - An attached run's top is below the coop's roof edge. On Saltbox the low eave is at the back, above the run, so this test matters.
 3. **Address test:** every design survives a round trip through the page address.
 
 If geometry work proves a reference number wrong, fix the reference in the same pull request and explain why. Do not bend the geometry to match it.
@@ -745,7 +749,7 @@ If geometry work proves a reference number wrong, fix the reference in the same 
 
 | # | Accepted when |
 |---|---|
-| A1 | "Help me choose" with 6 birds and no walk-in recommends Cottage with an 8x8 run |
+| A1 | "Help me choose" with 6 birds and no walk-in recommends Saltbox with an 8x8 run |
 | A2 | Changing the roof updates the 3D view, cost, shopping list and steps |
 | A3 | A copied design link opens the same design in a private window |
 | A4 | A printed plan has no cut-off tables, no split step pictures and no site navigation |
@@ -753,7 +757,7 @@ If geometry work proves a reference number wrong, fix the reference in the same 
 | A6 | With 3D disabled, a user can still configure, print and request |
 | A7 | A quote request arrives with a working design link |
 | A8 | Every page works under the project base path |
-| A9 | A person who has not seen the project can follow the Cottage steps on paper and name every part |
+| A9 | A person who has not seen the project can follow the Saltbox steps on paper and name every part |
 
 ## 14. Delivery plan
 
@@ -769,7 +773,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 25 of the reference take-off |
 | M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Steps for all eight coops are built** and follow the roof, floor, windows and run. **The shop packet is built** and waits for the owner's review |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass. **Everything here is built.** Requests wait for the owner's form service |
-| M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
+| M7 | **Owner builds one Saltbox from the printed plan** | Corrections fed back; A9 passes |
 | M8 | Public launch | Section 15 is complete |
 
 Finish Cottage from end to end before adding models. It exercises every part of the system, and mistakes are cheapest to fix with one model.

@@ -57,8 +57,8 @@ export function areaAndCountItems(
     if (sheathed) buy('UNDERLAY', 1);
     buy('DRIP-10', lengths(lowEdges));
     buy('SIDETRIM-10', lengths(slopingEdges));
-    // Every other length down the slope divides a 10 ft panel evenly.
-    const whole = roofLengthIn / sides === 96;
+    // Whole and half 8 ft panels. Every other length comes from 10 ft ones.
+    const whole = [48, 96].includes(roofLengthIn / sides);
     const across = Math.ceil(roofWidthIn / 24);
     const panels = Math.ceil((across * roofLengthIn + lidRoofIn) / (whole ? 96 : 120));
     buy(whole ? 'METAL-26x8' : 'METAL-26x10', panels);
@@ -95,15 +95,17 @@ export function areaAndCountItems(
   for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'EPDM-5x5'] as const) buy(sku, hatches);
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
-  const tallGate = ['breezeway', 'farmhouse', 'garden', 'modern'].includes(design.model);
+  const tallGate = ['breezeway', 'farmhouse', 'garden', 'modern', 'loft'].includes(design.model);
   const gatePairs = tallGate ? 2 * gates : gates;
   buy('HINGE-PR', doors + 2 * (walkIn + hatches) + gatePairs + design.nestBanks + shutters);
-  buy('LATCH', 2 * (doors + walkIn + hatches + gates + design.nestBanks) + shutters);
+  // Saltbox's two doors share theirs, across the joint.
+  const latched = (design.model === 'saltbox' ? 1 : doors) + walkIn + hatches + gates;
+  buy('LATCH', 2 * (latched + design.nestBanks) + shutters);
   buy('AUTODOOR', 1);
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
-  const large = ['garden', 'modern', 'breezeway', 'homestead'].includes(design.model);
+  const large = ['garden', 'modern', 'loft', 'breezeway', 'homestead'].includes(design.model);
   buy('SCREW-3', large ? 2 : 1);
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);

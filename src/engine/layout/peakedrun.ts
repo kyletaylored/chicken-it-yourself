@@ -3,14 +3,15 @@ import { braces, rect } from '../geometry';
 import type { Point } from '../types';
 import { paver } from './base';
 import { cut, hardware, ITEM, swings, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
-import { plateOf, strapHinges, THICK, type Body, type Span } from './peaked';
+import { plateOf, roofOf, strapHinges, THICK, type Body, type Span } from './peaked';
 import { apron, panel } from './run';
-import { RAFTER_V, steepUnder } from './steep';
+import { ridgeHeights } from './steep';
 
 /** Runs that carry on behind a coop under the same roof, as wide as the coop. */
 
 const MESH = [0, 0.1] as const;
 const LOOSE = { solid: false };
+const GATE_GAP = 0.25;
 /** Longest pressure-treated 2x4. */
 const STOCK = 96;
 
@@ -67,8 +68,7 @@ export function runSides(kit: Kit, { W, plates, y, panels, apronFrom }: RunSides
 /** Outline of the peaked end of a run, up to the roof. */
 export function peakedEnd(body: Body): Point[] {
   const { W } = body;
-  const under = steepUnder(W, plateOf(body));
-  const roof = (x: number) => under(x) + RAFTER_V;
+  const roof = roofOf(body);
   return [
     [0, 0],
     [W, 0],
@@ -92,7 +92,7 @@ export function runEndMesh(
 }
 
 /** Top of that mesh, at its peak. */
-export const runPeak = (body: Body) => steepUnder(body.W, plateOf(body))(body.W / 2) + RAFTER_V;
+export const runPeak = (body: Body) => roofOf(body)(body.W / 2);
 
 /** A gate with a brace, a mesh face and its hardware. */
 export function runGate(kit: Kit, w: Wall, [u0, u1]: Span, [z0, z1]: Span) {
@@ -134,4 +134,31 @@ export function runGate(kit: Kit, w: Wall, [u0, u1]: Span, [z0, z1]: Span) {
     1,
     0,
   );
+}
+
+/** The far end of a run whose gate fills the space between its sides, with a post under the ridge. */
+export function runEnd(kit: Kit, w: Wall, body: Body) {
+  const [W, PLATE] = [body.W, plateOf(body)];
+  const { add } = kit;
+  const wood = (tag: string, name: string, length: number, u: Span, z: Span, v: Span = THICK) =>
+    add(`RUN-END-${tag}`, name, w.assembly, 'PT-2x4', cut(length), wallBox(w, u, v, z), 'frame');
+  const head = PLATE - D2X4;
+  const [i0, i1] = [D2X4, W - D2X4] as const;
+  wood('BOTTOM', 'Run end rail', i1 - i0, [i0, i1], [0, LUMBER_T]);
+  wood('UPRIGHT-1', 'Run end upright', head - LUMBER_T, [i0, i0 + LUMBER_T], [LUMBER_T, head]);
+  wood('UPRIGHT-2', 'Run end upright', head - LUMBER_T, [i1 - LUMBER_T, i1], [LUMBER_T, head]);
+  wood('HEADER', 'Run end header', i1 - i0, [i0, i1], [head, PLATE], [-LUMBER_T, 0]);
+  const ridge = ridgeHeights(W, PLATE, body.ridge, body.pitch)[0];
+  const post = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2] as const;
+  wood('POST', 'Ridge post', ridge - PLATE, post, [PLATE, ridge]);
+
+  // The gate fills the space between the uprights.
+  const opening = [i0 + LUMBER_T, i1 - LUMBER_T] as const;
+  runGate(
+    kit,
+    w,
+    [opening[0] + GATE_GAP, opening[1] - GATE_GAP],
+    [LUMBER_T + GATE_GAP, head - GATE_GAP],
+  );
+  runEndMesh(kit, w, peakedEnd(body), opening, head);
 }

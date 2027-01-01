@@ -62,6 +62,17 @@ export interface Notch {
   plumb: number;
 }
 
+/** Rafters by pattern. A saltbox roof has a short one in front and a long one behind. */
+export function rafterKinds(parts: readonly Part[]): Part[][] {
+  const seen = new Map<number, Part[]>();
+  for (const part of parts.filter((p) => p.name === 'Rafter')) {
+    const { min, max } = bounds(part.shape);
+    const tall = Math.round((max[2] - min[2]) * 100);
+    seen.set(tall, [...(seen.get(tall) ?? []), part]);
+  }
+  return [...seen.values()];
+}
+
 /** Outline of a rafter from the top of its lower edge, with that edge flat and facing down. */
 export function flatRafter(parts: readonly Part[]) {
   const { profile } = parts.find((p) => p.name === 'Rafter')!.shape;

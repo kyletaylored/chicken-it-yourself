@@ -26,15 +26,19 @@ export interface ParsedDesign {
   replaced: string[];
 }
 
+/** Coops no longer offered, and what took their place. */
+const RETIRED: Record<string, ModelId> = { cottage: 'saltbox', bantam: 'loft' };
+
 const WHOLE = /^\d{1,3}$/;
 
 /** Page addresses are untrusted: anything unusable falls back to the model's default. */
 export function fromParams(params: URLSearchParams): ParsedDesign {
   const replaced: string[] = [];
-  const m = params.get('m');
+  const m = params.get('m') ?? 'saltbox';
   const known = MODEL_IDS.includes(m as ModelId);
-  if (m !== null && !known) replaced.push('m');
-  const model = MODELS[known ? (m as ModelId) : 'cottage'];
+  if (!known) replaced.push('m');
+  const model =
+    MODELS[known ? (m as ModelId) : (Object.hasOwn(RETIRED, m) && RETIRED[m]) || 'saltbox'];
 
   const version = params.get('v');
   if (version !== null && version !== '1') return { design: model.defaults, replaced: ['v'] };

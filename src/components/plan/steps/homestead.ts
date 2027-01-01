@@ -13,7 +13,7 @@ import {
   trimStep,
   underSteps,
   type Walls,
-} from './cottage';
+} from './raised';
 import {
   BACK,
   FRONT,

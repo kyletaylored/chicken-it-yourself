@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { costOfChange, SHEET, takeoff } from '../src/engine';
 import { MODEL_IDS } from '../src/engine/design';
-import { allDesigns, allRuns, cottage, SEED_PRICES } from './helpers';
+import { allDesigns, allRuns, saltbox, SEED_PRICES } from './helpers';
 
 const plans = [...MODEL_IDS.flatMap(allDesigns), ...allRuns()].map((d) =>
   takeoff(d, { prices: SEED_PRICES }),
@@ -32,7 +32,7 @@ describe('plywood layout', () => {
   it('buys as many sheets as the layout uses', () => {
     for (const { sheets, items } of plans)
       for (const sku of ['PLY-23/32', 'CDX-15/32'] as const)
-        // Bantam's floor is half a sheet, which the shop can bill as half.
+        // Loft's floor is half a sheet, which the shop can bill as half.
         expect(Math.ceil(items.find((i) => i.sku === sku)!.qty)).toBe(
           sheets.filter((s) => s.sku === sku).length,
         );
@@ -57,18 +57,18 @@ describe('labels', () => {
 describe('cost options', () => {
   it('prices a change with contingency and tax', () => {
     const change = { floor: 'bare' } as const;
-    expect(costOfChange(cottage(), change, { prices: SEED_PRICES })).toBeCloseTo(-85.8, 2);
-    expect(costOfChange(cottage(), change, { prices: SEED_PRICES, taxRate: 0.0825 })).toBeCloseTo(
+    expect(costOfChange(saltbox(), change, { prices: SEED_PRICES })).toBeCloseTo(-85.8, 2);
+    expect(costOfChange(saltbox(), change, { prices: SEED_PRICES, taxRate: 0.0825 })).toBeCloseTo(
       -85.8 * 1.0825,
       1,
     );
   });
 
   it('charges nothing for things already owned, but still lists them', () => {
-    const all = takeoff(cottage(), { prices: SEED_PRICES });
-    const some = takeoff(cottage(), { prices: SEED_PRICES, owned: new Set(['SPF-2x4x8']) });
+    const all = takeoff(saltbox(), { prices: SEED_PRICES });
+    const some = takeoff(saltbox(), { prices: SEED_PRICES, owned: new Set(['SPF-2x4x8']) });
     const line = some.items.find((i) => i.sku === 'SPF-2x4x8')!;
-    expect(line).toMatchObject({ qty: 26, owned: true, total: 0 });
-    expect(some.subtotal).toBeCloseTo(all.subtotal - 26 * 4.4, 2);
+    expect(line).toMatchObject({ qty: 29, owned: true, total: 0 });
+    expect(some.subtotal).toBeCloseTo(all.subtotal - 29 * 4.4, 2);
   });
 });

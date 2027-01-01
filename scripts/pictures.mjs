@@ -22,12 +22,12 @@ const models = [
   'garden',
   'modern',
   'aframe',
-  'bantam',
-  'cottage',
+  'saltbox',
+  'loft',
   'breezeway',
   'homestead',
 ];
-const runs = { farmhouse: 96, garden: 144, modern: 144, cottage: 96, homestead: 192 };
+const runs = { farmhouse: 96, garden: 144, modern: 144, saltbox: 96, homestead: 192 };
 const VIEWS = ['front', 'back', 'inside'];
 const all = [
   ...models.map((id) => ({ name: id, query: `?m=${id}`, width: 1280, height: 960, out: 960 })),

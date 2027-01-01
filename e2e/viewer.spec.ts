@@ -6,7 +6,7 @@ test('shows a part picked from the list', async ({ page }) => {
   await page.getByRole('button', { name: 'Look closer' }).click();
   await changesPicture(page, () => page.getByRole('button', { name: /^Back stud/ }).click());
   const picked = page.locator('.picked');
-  await expect(picked).toHaveText(/Back stud: 2x4, cut to 35-9\/16 in\. The coop has 5\./);
+  await expect(picked).toHaveText(/Back stud: 2x4, cut to 37-1\/2 in\. The coop has 5\./);
   await picked.getByRole('button', { name: 'Clear' }).click();
   await expect(picked).toBeEmpty();
   expect(errors).toEqual([]);
@@ -45,7 +45,7 @@ test('writes sizes on the coop, and takes them off again', async ({ page }) => {
   const errors = await openDesign(page);
   const sizes = page.getByRole('switch', { name: 'Sizes' });
   await changesPicture(page, () => sizes.click());
-  await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `2' 11-3/8"`, /^7' /]);
+  await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `3'`, /^8' /]);
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByLabel('Pull the coop apart').fill('50');
   await expect(page.locator('.stage .size')).toHaveCount(0);
@@ -56,10 +56,10 @@ test('writes sizes on the coop, and takes them off again', async ({ page }) => {
 });
 
 for (const query of [
-  '?m=bantam',
+  '?m=loft',
   '?m=breezeway',
   '?m=homestead&run=detached-192',
-  '?s=gable&r=shingle&run=attached-96',
+  '?r=shingle&run=attached-96',
 ])
   test(`draws ${query} from every side`, async ({ page }) => {
     const errors = await openDesign(page, query);
@@ -82,14 +82,16 @@ test('works without 3D', async ({ page }) => {
   });
   await page.goto('design/');
   await expect(page.getByText("Your browser can't show the 3D view")).toBeVisible();
-  await expect(page.getByRole('img', { name: /Drawing of the Cottage in barn red/ })).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: /Drawing of the Saltbox in harbor blue/ }),
+  ).toBeVisible();
   await choose(page, 'Roof', /Asphalt shingles/);
-  await expect(page.locator('.total')).toHaveText('About $1,540');
+  await expect(page.locator('.total')).toHaveText('About $1,830');
   await page.getByRole('button', { name: 'Look closer' }).click();
-  await page.getByRole('button', { name: /^Rafter/ }).click();
-  await expect(page.locator('.picked')).toContainText('cut to 57-1/8 in');
+  await page.getByRole('button', { name: /^Rafter 5 at 46/ }).click();
+  await expect(page.locator('.picked')).toContainText('cut to 46-1/16 in');
   await page.getByRole('link', { name: 'Get the plan' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Cottage: your plan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Saltbox: your plan');
 });
 
 test('fits the screen', async ({ page }) => {

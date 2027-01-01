@@ -28,15 +28,20 @@ const every: Answers[] = [1, 3, 4, 6, 8, 9, 12, 13, 16, 17, 40].flatMap((hens) =
 );
 
 describe('Help me choose', () => {
-  it('A1: suggests a Cottage with an 8x8 run for 6 hens', () => {
-    expect(ask()).toEqual({ best: 'Cottage with an 8 ft run', misses: [], other: 'Breezeway' });
+  it('A1: suggests a Saltbox with an 8x8 run for 6 hens', () => {
+    expect(ask()).toEqual({
+      best: 'Saltbox with an 8 ft run',
+      misses: [],
+      other: 'Modern with a 12 ft run',
+    });
   });
 
   it.each([
-    [{ hens: 3 }, 'Bantam', []],
-    [{ hens: 3, day: 'yard' }, 'Bantam', []],
-    [{ hens: 5, day: 'yard' }, 'Cottage', []],
-    [{ hens: 6, walkIn: 'yes' }, 'Breezeway', []],
+    [{ hens: 3 }, 'Loft', []],
+    [{ hens: 3, day: 'yard' }, 'Farmhouse', []],
+    [{ hens: 5, day: 'yard' }, 'A-frame', []],
+    [{ hens: 6, day: 'yard' }, 'Saltbox', []],
+    [{ hens: 6, walkIn: 'yes' }, 'Modern with a 12 ft run', []],
     [{ hens: 12 }, 'Homestead with a 16 ft run', []],
     [{ hens: 9, day: 'yard', walkIn: 'yes' }, 'Modern', []],
     [{ hens: 6, space: 'small' }, 'Breezeway', []],
@@ -63,7 +68,9 @@ describe('Help me choose', () => {
       );
       const note = JSON.stringify(answers);
       expect(best.misses.length === 0, note).toBe(fits.length > 0);
-      if (fits.length) expect(best.coop.cost, note).toBe(Math.min(...fits.map((c) => c.cost)));
+      const newer = fits.filter((c) => !c.older);
+      const from = newer.length ? newer : fits;
+      if (fits.length) expect(best.coop.cost, note).toBe(Math.min(...from.map((c) => c.cost)));
       if (other) expect(other.coop.model, note).not.toBe(best.coop.model);
       if (other) expect(other.misses, note).not.toContain('hens');
     }

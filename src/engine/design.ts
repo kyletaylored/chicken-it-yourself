@@ -5,8 +5,8 @@ export const MODEL_IDS = [
   'garden',
   'modern',
   'aframe',
-  'bantam',
-  'cottage',
+  'saltbox',
+  'loft',
   'breezeway',
   'homestead',
 ] as const;
@@ -21,6 +21,8 @@ export const COLORS = [
   'white',
   'sage',
   'slate-blue',
+  'harbor',
+  'cream',
   'charcoal',
   'natural-cedar',
 ] as const;

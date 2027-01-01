@@ -10,7 +10,7 @@ import {
   roofingStep,
   roofSteps,
   trimStep,
-} from './cottage';
+} from './raised';
 import {
   FRONT,
   isIn,

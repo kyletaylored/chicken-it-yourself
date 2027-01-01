@@ -23,10 +23,9 @@ const CONFIGURATIONS: [string, Design][] = [
     `Modern + matching ${length / 12} ft run`,
     coop('modern', { run: { kind: 'attached', length } }),
   ]),
-  ['Cottage, gable roof', coop('cottage', { roofShape: 'gable' })],
   ['Homestead, gable roof', coop('homestead', { roofShape: 'gable' })],
-  ['Cottage + attached 8x8 run', coop('cottage', { run: { kind: 'attached', length: 96 } })],
-  ['Cottage + detached 8x8 run', coop('cottage', { run: { kind: 'detached', length: 96 } })],
+  ['Saltbox + attached 8x8 run', coop('saltbox', { run: { kind: 'attached', length: 96 } })],
+  ['Saltbox + detached 8x8 run', coop('saltbox', { run: { kind: 'detached', length: 96 } })],
   ['Homestead + attached 8x16 run', coop('homestead', { run: { kind: 'attached', length: 192 } })],
 ];
 
@@ -105,9 +104,9 @@ it('Modern with a run matches section 25', () => {
 });
 
 it('the attached 8x8 run adds the cuts in section 8', () => {
-  const [, ...rows] = referenceTable("Add-on 8x8 run, attached to the Cottage's 4 ft side");
+  const [, ...rows] = referenceTable("Add-on 8x8 run, attached to the Saltbox's 4 ft side");
   const run = new Set(rows.map((r) => r[0]));
-  const { cuts } = build(coop('cottage', { run: { kind: 'attached', length: 96 } }));
+  const { cuts } = build(coop('saltbox', { run: { kind: 'attached', length: 96 } }));
   expect(
     cuts
       .filter((c) => run.has(c.name))
@@ -116,15 +115,15 @@ it('the attached 8x8 run adds the cuts in section 8', () => {
   ).toEqual(rows.map(([n, m, l, q]) => [n, m, inches(l!), Number(q)].join(' | ')).sort());
 });
 
-it('the cheapest Cottage costs what the reference says', () => {
-  const cheap = coop('cottage', {
+it('the cheapest Saltbox costs what the reference says', () => {
+  const cheap = coop('saltbox', {
     roof: 'shingle',
     floor: 'bare',
     windows: { type: 'slider', size: '18x23', count: 0 },
   });
   const run = { kind: 'attached', length: 96 } as const;
   const costs = [build(cheap), build(cheap, { run })].map((t) => t.subtotal);
-  expect(costs).toEqual([1188.58, 1644.28]);
+  expect(costs).toEqual([1369.96, 1830.56]);
 });
 
 it('adds contingency, then tax', () => {
