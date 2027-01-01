@@ -75,7 +75,7 @@ export default function Configurator() {
                   About {roughly(estimate(plan.subtotal, options.taxRate))}
                 </strong>{' '}
                 <span title={`Prices checked ${pricesChecked}`}>
-                  Rough estimate, materials only
+                  Rough estimate<span className="scope">, materials only</span>
                 </span>
                 <span className={crowded ? 'crowded' : ''}>
                   {crowded

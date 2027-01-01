@@ -318,11 +318,22 @@
 /* Phones and tablets: the coop on top, the panel under it. */
 @media (max-width: 60rem) {
   .configurator {
-    grid-template-rows: minmax(14rem, 40%) minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
+    /* The picture stays at the top while the options scroll under it. */
+    --picture: clamp(12rem, 36svh, 26rem);
+    display: block;
+    height: auto;
+  }
+  /* What gets the focus must not hide behind the picture or the price. */
+  html:has(.configurator) {
+    scroll-padding-block: calc(clamp(12rem, 36svh, 26rem) + 4rem) 6rem;
   }
   .panel {
     border-left: 0;
+  }
+  .foot {
+    position: sticky;
+    z-index: 4;
+    bottom: 0;
   }
   .panel-head {
     padding: var(--space-1) var(--space-2) 0 var(--gutter);
@@ -339,8 +350,10 @@
   }
   .panel-body {
     padding-inline: var(--gutter);
+    overflow: visible;
   }
   .tabs {
+    top: var(--picture);
     margin-inline: calc(-1 * var(--gutter));
   }
   .tabs button {
@@ -353,6 +366,9 @@
   .bar .total {
     font-size: 1.25rem;
   }
+  .bar .scope {
+    display: none;
+  }
 }
 @media (max-width: 26rem) {
   .changes .icon {
@@ -362,6 +378,7 @@
 /* Too short to share, such as a phone on its side or a page zoomed far in. */
 @media (max-height: 34rem) {
   .configurator {
+    --picture: 0px;
     display: block;
     height: auto;
   }
@@ -371,7 +388,10 @@
   .panel-body {
     overflow: visible;
   }
-  .bar {
+  html:has(.configurator) {
+    scroll-padding-block: 4rem 6rem;
+  }
+  .foot {
     position: sticky;
     z-index: 4;
     bottom: 0;

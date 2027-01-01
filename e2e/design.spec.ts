@@ -285,3 +285,40 @@ test('paints the coop in colors someone picks, as one step to undo', async ({ pa
   await expect(page).toHaveURL(/c=barn-red$/);
   await expect(await choice(page, 'Color', 'Barn red')).toBeChecked();
 });
+
+test('on a phone the page scrolls, and the coop and price stay in sight', async ({ page }) => {
+  test.skip(test.info().project.name !== 'phone');
+  await page.setViewportSize({ width: 360, height: 560 });
+  await openDesign(page);
+  for (const mode of ['Look closer', 'Customize']) {
+    await page.getByRole('button', { name: mode }).click();
+    // Nothing scrolls up and down inside the page.
+    const inner = await page.locator('main *').evaluateAll(
+      (all) =>
+        all.filter((e) => {
+          const { overflowY } = getComputedStyle(e);
+          return /auto|scroll/.test(overflowY) && e.scrollHeight > e.clientHeight + 1;
+        }).length,
+    );
+    expect(inner).toBe(0);
+  }
+  const next = page.getByRole('button', { name: /^Next/ });
+  await next.scrollIntoViewIfNeeded();
+  const spot = async (what: string) => (await page.locator(what).boundingBox())!;
+  const [picture, tabs, bar] = [
+    await spot('.viewer-stage'),
+    await spot('.tabs'),
+    await spot('.bar'),
+  ];
+  expect(picture.y).toBe(0);
+  expect(tabs.y).toBeCloseTo(picture.height, 0);
+  expect(bar.y + bar.height).toBeCloseTo(560, 0);
+  expect(bar.y - (tabs.y + tabs.height)).toBeGreaterThan(200);
+  // The next tab starts at its top, right under the tabs.
+  await next.click();
+  await expect(page.getByRole('tab', { name: 'Run' })).toHaveAttribute('aria-selected', 'true');
+  const heading = page.getByRole('tabpanel').locator('legend, h2').first();
+  const top = (await heading.boundingBox())!.y - (tabs.y + tabs.height);
+  expect(top).toBeGreaterThan(0);
+  expect(top).toBeLessThan(60);
+});

@@ -70,7 +70,9 @@ The rules that keep the designer from getting confusing:
 4. **Nothing is lost.** If someone picks a coop that can't have one of their choices, tell them, remember it, and bring it back with a coop that can.
 5. **Everything can be undone.** Undo and Redo are always in sight, and "Start over" can be undone too. A way to save is a switch, not a one-way button.
 6. **Show what it costs.** Every choice carries its price difference, and the total is always on screen.
-7. A radio button or switch is always a real one underneath, so the keyboard and screen readers work.
+7. **Looks say what a press does.** Pick-one buttons share one rounded track. On and off is a switch. A plain button does something once.
+8. **Phones scroll one thing: the page.** Nothing scrolls up and down inside it. The coop stays at the top and the price at the bottom.
+9. A radio button or switch is always a real one underneath, so the keyboard and screen readers work.
 
 ## Forms
 

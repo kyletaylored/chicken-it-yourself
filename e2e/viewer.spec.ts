@@ -43,7 +43,7 @@ test('layers, views and pulling apart change the picture', async ({ page }) => {
 
 test('writes sizes on the coop, and takes them off again', async ({ page }) => {
   const errors = await openDesign(page);
-  const sizes = page.getByRole('button', { name: 'Sizes' });
+  const sizes = page.getByRole('switch', { name: 'Sizes' });
   await changesPicture(page, () => sizes.click());
   await expect(page.locator('.stage .size')).toHaveText([`8'`, `4'`, `2' 11-3/8"`, /^7' /]);
   await page.getByRole('button', { name: 'Look closer' }).click();
@@ -114,18 +114,18 @@ test('doors open and close, one by one or all together', async ({ page }) => {
   const errors = await openDesign(page);
   await page.getByRole('button', { name: 'Front', exact: true }).click();
   await page.waitForTimeout(1500); // The camera glides into place.
-  const tools = page.getByRole('button', { name: 'Open doors' });
-  await changesPicture(page, () => tools.click());
-  await page.getByRole('button', { name: 'Close doors' }).click();
+  const all = page.getByRole('switch', { name: 'Open doors' });
+  await changesPicture(page, () => all.check());
+  await all.uncheck();
   await page.waitForTimeout(1500);
 
   await page.getByRole('button', { name: 'Look closer' }).click();
   const chicken = page.getByLabel('Chicken door');
   await expect(chicken).not.toBeChecked();
   await changesPicture(page, () => page.getByLabel('Left door').check());
-  await expect(page.getByRole('button', { name: 'Close doors' })).toBeVisible();
+  await expect(all).toBeChecked();
   await chicken.check();
-  await page.getByRole('button', { name: 'Close doors' }).click();
+  await all.uncheck();
   await expect(chicken).not.toBeChecked();
   expect(errors).toEqual([]);
 });
@@ -136,7 +136,7 @@ test('clicking a door opens it', async ({ page }) => {
   await page.waitForTimeout(1500);
   const box = (await canvas(page).boundingBox())!;
   await canvas(page).click({ position: { x: box.width / 2 - 20, y: box.height / 2 } });
-  await expect(page.getByRole('button', { name: 'Close doors' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Open doors' })).toBeChecked();
   await expect(page.locator('.picked')).toBeEmpty();
 });
 

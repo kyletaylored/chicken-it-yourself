@@ -261,6 +261,22 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
               </>
             )}
           </div>
+          {mode !== 'flat' && (
+            <div className="stage-tools move" role="group" aria-label="Move">
+              <button type="button" aria-label="Turn left" onClick={keys['ArrowLeft']}>
+                <Icon name="left" />
+              </button>
+              <button type="button" aria-label="Turn right" onClick={keys['ArrowRight']}>
+                <Icon name="right" />
+              </button>
+              <button type="button" aria-label="Zoom in" onClick={keys['+']}>
+                <Icon name="plus" />
+              </button>
+              <button type="button" aria-label="Zoom out" onClick={keys['-']}>
+                <Icon name="minus" />
+              </button>
+            </div>
+          )}
         </div>
         <div className="stage-tools">
           <div className="segments views" role="group" aria-label="View">
@@ -272,43 +288,16 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
                 </button>
               ))}
           </div>
-          <button
-            type="button"
-            className="sizes-button"
-            aria-pressed={sizes}
-            onClick={() => setSizes(!sizes)}
-          >
-            <Icon name="sizes" />
-            Sizes
-          </button>
+          <Toggle name="Sizes" on={sizes} onChange={setSizes} />
           {mode !== 'flat' && (
-            <button
-              type="button"
-              className="sizes-button"
-              onClick={() => setOpened(new Set(anyOpen ? [] : moves.map((m) => m.id)))}
-            >
-              <Icon name="door" />
-              {anyOpen ? 'Close doors' : 'Open doors'}
-            </button>
+            <Toggle
+              name="Open doors"
+              on={anyOpen}
+              onChange={(on) => setOpened(new Set(on ? moves.map((m) => m.id) : []))}
+            />
           )}
           {share}
         </div>
-        {mode !== 'flat' && (
-          <div className="stage-tools move" role="group" aria-label="Move">
-            <button type="button" aria-label="Turn left" onClick={keys['ArrowLeft']}>
-              <Icon name="left" />
-            </button>
-            <button type="button" aria-label="Turn right" onClick={keys['ArrowRight']}>
-              <Icon name="right" />
-            </button>
-            <button type="button" aria-label="Zoom in" onClick={keys['+']}>
-              <Icon name="plus" />
-            </button>
-            <button type="button" aria-label="Zoom out" onClick={keys['-']}>
-              <Icon name="minus" />
-            </button>
-          </div>
-        )}
       </div>
 
       <div className="panel">
@@ -411,9 +400,26 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
             ))}
           </ul>
         </div>
-        {foot}
+        <div className="foot">{foot}</div>
       </div>
     </>
+  );
+}
+
+/** On or off, unlike the buttons beside it, which pick one of several. */
+function Toggle(props: { name: string; on: boolean; onChange(on: boolean): void }) {
+  const { name, on, onChange } = props;
+  return (
+    <label className="toggle">
+      <input
+        type="checkbox"
+        role="switch"
+        checked={on}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      {name}
+      <i className="switch" />
+    </label>
   );
 }
 

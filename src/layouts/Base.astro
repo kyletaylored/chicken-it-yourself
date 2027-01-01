@@ -11,7 +11,7 @@ import { site } from '../site.config';
 interface Props {
   title: string;
   description?: string;
-  /** Fills the screen exactly, like an app, with no footer. */
+  /** No footer. On a wide screen it fills the window exactly, like an app. */
   app?: boolean;
   /** Keeps the page out of search engines. */
   unlisted?: boolean;
@@ -39,7 +39,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
-  @media (min-height: 34.01rem) {
+  /* On a phone the page scrolls as usual: a box that scrolls inside it gets too small to use. */
+  @media (min-width: 60.01rem) and (min-height: 34.01rem) {
     body.app {
       display: grid;
       grid-template-rows: auto auto minmax(0, 1fr);

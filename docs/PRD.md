@@ -523,7 +523,7 @@ Both lead to the same configurator with choices filled in.
 
 - Desktop: the 3D view fills the screen beside a panel. The panel has the options, and a bar that always shows the cost, flock size and "Get the plan".
 - The options share their space with "Look closer": layers, pull-apart and the parts list.
-- Phone: 3D view stays on top, the panel scrolls below, the same bar fixed at the bottom.
+- Phone: the whole page scrolls. The 3D view stays at the top of the screen and the same bar at the bottom.
 - Options come one tab at a time: coop (with the number of hens), run, roof, windows, inside (nest boxes and floor), color, and budget (ways to save).
 - Undo, Redo and "Start over" are always in sight.
 - A choice that a coop can't have is remembered, and comes back with a coop that can.

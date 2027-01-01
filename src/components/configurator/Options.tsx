@@ -178,8 +178,13 @@ export default function Options(props: Props) {
     setTab(id);
     const button = tabs.current?.querySelector<HTMLElement>(`#tab-${id}`);
     button?.focus();
-    button?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    button?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
     button?.closest('.panel-body')?.scrollTo(0, 0);
+    // On a phone the whole page scrolls: go back up to where the tabs start to stick.
+    if (!tabs.current) return;
+    const start = tabs.current.parentElement!.getBoundingClientRect().top;
+    const past = parseFloat(getComputedStyle(tabs.current).top) - start;
+    if (past > 0) window.scrollBy({ top: -past, behavior: 'instant' });
   };
   const at = TABS.findIndex((t) => t.id === tab);
   const next = TABS[at + 1];
