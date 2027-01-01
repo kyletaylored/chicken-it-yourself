@@ -184,7 +184,6 @@ export function leanRoof({ add }: Kit, spec: LeanRoof) {
 export const leanRoofSize = (D: number) => ({
   roofLengthIn: LENGTH,
   roofWidthIn: D + OVERHANG.front + OVERHANG.back,
-  roofRise: 4 as const,
 });
 
 /** Roll feet of 48 in mesh for the eaves: two 6 in strips as long as the walls. */

@@ -34,6 +34,9 @@ const PAINTED = new Set([
   'Hatch edge board',
   'Flower box board',
   'Band board',
+  'Loft door board',
+  'Top rake board',
+  'Side rake board',
 ]);
 
 /** Plywood boxes hung outside and plain corners, stained to match the walls. */
@@ -108,7 +111,10 @@ const DARK_ROOF = { metal: '#454c52', shingle: '#4d4a49', flashing: '#3b4146' };
 
 /** The newer coops have a wood door and a dark roof. Other doors match the siding. */
 interface Style {
-  doors: string;
+  /** Default: like the siding. */
+  doors?: string;
+  /** The boards on the face of the doors are painted like the trim. */
+  trimmedDoors?: true;
   /** Trim in place of the preset's own. */
   trim?: string;
   others: Partial<Record<Finish, string>>;
@@ -127,6 +133,7 @@ const STYLE: Partial<Record<ModelId, Style>> = {
     doors: CEDAR,
     others: { metal: '#99603e', shingle: '#6a4a3a', flashing: '#855236', treated: '#b98a58' },
   },
+  barn: { trimmedDoors: true, others: DARK_ROOF },
   modern: { doors: CEDAR, trim: CEDAR, others: { ...DARK_ROOF, window: '#2b2e30' } },
 };
 /** On those coops, cedar is wood all over, with a brown roof. */
@@ -141,7 +148,7 @@ export function paintFor(color: Design['color'], model?: ModelId): Paint {
   const style = model && STYLE[model];
   if (!style) return { ...PAINT[color], doors: PAINT[color].siding };
   if (color === 'natural-cedar') return ALL_CEDAR.paint;
-  const { doors, trim = PAINT[color].trim } = style;
+  const { doors = PAINT[color].siding, trim = PAINT[color].trim } = style;
   return { siding: PAINT[color].siding, trim, doors };
 }
 
@@ -160,7 +167,7 @@ export function colorsFor(color: Design['color'], model: ModelId): Record<Finish
   const paint = paintFor(color, model);
   return {
     ...paint,
-    doorFace: lighter(paint.doors, 0.25),
+    doorFace: STYLE[model]?.trimmedDoors ? paint.trim : lighter(paint.doors, 0.25),
     stained: paint.siding,
     window: '#f3f4f2',
     glass: '#bcd9e2',

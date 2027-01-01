@@ -1,3 +1,4 @@
+import { hatchBolts } from './fittings';
 import { D2X3, D2X4, LUMBER_T, TRIM_1X2, TRIM_T } from '../constants';
 import { prism } from '../geometry';
 import type { Point } from '../types';
@@ -153,8 +154,17 @@ export function hatch(kit: Kit, { opening, floor }: { opening: Span; floor: numb
   const steel = (tag: string, name: string, y: Span, s: Span, t: Span) =>
     add(tag, name, 'hatch', 'STEEL', ITEM, prism('y', ...y, slab(...s, ...t)), 'fixture', loose);
   // Each one ties the hatch's edge board to the fascia beside it.
-  for (const [i, y] of [y0, y1].entries())
-    steel(`HATCH-LATCH-${i + 1}`, 'Latch', [y - 2, y + 2], [low, low + 0.2], [0.75, 2.25]);
+  const along = (from: number, to: number, outline: readonly Point[]) =>
+    prism(
+      'y',
+      from,
+      to,
+      outline.map(([out, side]) => at(low + out, 1.5 - side)),
+    );
+  hatchBolts(kit, along, [
+    [lid[0], -1],
+    [lid[1], 1],
+  ]);
   for (const [i, y] of [y0 + 0.9, y1 - 1.4].entries())
     steel(`HATCH-STRUT-${i + 1}`, 'Gas strut', [y, y + 0.5], [s0 + 12, s0 + 32], [1, 1.5]);
 

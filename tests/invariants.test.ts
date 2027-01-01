@@ -108,7 +108,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 96, 48, 8, 96, 32, 48, 896, 33]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 96, 48, 8, 96, 32, 48, 112, 24]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -185,11 +185,12 @@ describe.each(solidVariants)('%s', (_, d) => {
   });
 
   it('joins roof sheets and purlins over rafters', () => {
-    const rafters = parts.filter((p) => p.name === 'Rafter').map((p) => bounds(p.shape));
+    const rafters = parts
+      .filter((p) => /^(Top r|R)after$/.test(p.name))
+      .map((p) => bounds(p.shape));
     const pieces = parts.filter((p) => p.name === 'Purlin' || p.name === 'Roof sheathing');
     expect(pieces.length).toBeGreaterThan(0);
     const all = pieces.map((p) => bounds(p.shape));
-    // Homestead's gable runs front to back; every other ridge runs side to side.
     const { min, max } = rafters[0]!;
     const k = max[0] - min[0] < max[1] - min[1] ? 0 : 1;
     const [left, right] = [
@@ -212,18 +213,22 @@ describe.each(solidVariants)('%s', (_, d) => {
         Math.max(...all.map((b) => b.max[k]!)),
       ]) as [[number, number], [number, number]];
     };
-    const [skin, boards] = [extent(/^(Roof panel|Shingles$)/), extent(/^(Fascia|Rake board)$/)];
+    const [skin, boards] = [
+      extent(/^(Roof panel|Shingles$)/),
+      extent(/^(Fascia|(Side r|R)ake board)$/),
+    ];
     const past = (k: 0 | 1) => [boards[k][0] - skin[k][0], skin[k][1] - boards[k][1]];
-    // The ridge, and so the low edges, run front to back on the steep coops and Homestead's gable.
+    // The ridge, and so the low edges, run front to back on the steep coops and the barn.
     // Modern's one slope falls to the left; the others fall to the back.
     const leftward = d.model === 'modern';
-    const turned = leftward || (roofShape === 'gable' && d.model !== 'saltbox');
+    const turned = leftward || (roofShape !== 'slant' && d.model !== 'saltbox');
     const [down, along] = turned ? ([0, 1] as const) : ([1, 0] as const);
     const [high, low] = leftward ? past(down).reverse() : past(down);
     // The same 1-3/8 in down the slope is less across when the roof is this steep.
-    const ample = d.model === 'aframe' ? 0.9 : roof === 'metal' ? 1.3 : 0.5;
+    const steep = { aframe: 0.9, barn: roof === 'metal' ? 0.65 : 0.25 }[d.model as string];
+    const ample = steep ?? (roof === 'metal' ? 1.3 : 0.5);
     expect(low).toBeGreaterThan(ample);
-    if (roofShape === 'gable') expect(high).toBeGreaterThan(ample);
+    if (roofShape !== 'slant') expect(high).toBeGreaterThan(ample);
     // Water off a one-slope roof's high edge meets only the cap, which covers the whole board.
     else {
       const [cap, board] = [extent(/^High edge cap$/)[down], boards[down]];
@@ -321,7 +326,7 @@ describe('framing', () => {
       'loft',
       'porch',
       'saltbox',
-      'homestead',
+      'barn',
     ] as const) {
       const { parts } = layout(coop(model));
       const low = (name: RegExp) =>
@@ -817,8 +822,8 @@ describe('attached runs', () => {
   });
 
   it('stands a detached run clear of the ramp', () => {
-    for (const model of ['saltbox', 'homestead'] as const) {
-      const { parts } = layout(coop(model, { run: { kind: 'detached', length: 96 } }));
+    {
+      const { parts } = layout(saltbox({ run: { kind: 'detached', length: 96 } }));
       const near = (run: boolean) =>
         parts
           .filter((p) => /^(run|gate)/.test(p.assembly) === run && p.material !== 'HC')
@@ -829,7 +834,7 @@ describe('attached runs', () => {
   });
 
   it('count toward the footprint and the flock, and detached ones do not', () => {
-    const facts = (run: Design['run'], model: 'saltbox' | 'homestead' = 'saltbox') =>
+    const facts = (run: Design['run'], model: 'saltbox' | 'barn' = 'saltbox') =>
       layout(coop(model, { run })).facts;
     expect(facts({ kind: 'attached', length: 96 })).toMatchObject({
       runSqFt: 64,
@@ -839,10 +844,88 @@ describe('attached runs', () => {
       runSqFt: 0,
       footprintSqFt: 32,
     });
-    expect(facts({ kind: 'attached', length: 192 }, 'homestead')).toMatchObject({
+    expect(facts({ kind: 'attached', length: 192 }, 'barn')).toMatchObject({
       runSqFt: 128,
       footprintSqFt: 192,
     });
+  });
+});
+
+describe('hinges, bolts and latches', () => {
+  const sold = (d: Design, name: string) =>
+    layout(d).parts.filter((p) => p.name === name && !p.unit);
+
+  it.each([
+    ['farmhouse', 2, 2],
+    ['garden', 3, 2],
+    ['modern', 3, 2],
+    ['aframe', 0, 2],
+    ['loft', 4, 4],
+    ['saltbox', 4, 4],
+    ['porch', 3, 2],
+    ['barn', 6, 4],
+  ] as const)('%s has %i T-hinges and %i bolts', (model, hinges, bolts) => {
+    const d = coop(model);
+    const { items } = takeoff(d, { prices: SEED_PRICES });
+    const bought = (sku: string) => items.find((i) => i.sku === sku)?.qty ?? 0;
+    expect(sold(d, 'T-hinge')).toHaveLength(hinges);
+    expect(sold(d, 'Barrel bolt')).toHaveLength(bolts);
+    expect([bought('THINGE'), bought('BOLT')]).toEqual([hinges, bolts]);
+    const inside = model === 'saltbox' || model === 'barn' ? 2 : 0;
+    expect(bought('CLIP')).toBe(bolts - inside);
+    expect(bought('LATCH')).toBe(2 * d.nestBanks);
+  });
+
+  it('leaves the plates on the wall when a door opens', () => {
+    for (const model of MODEL_IDS) {
+      const { moves, parts } = layout(coop(model));
+      const moved = new Set(moves.flatMap((m) => m.partIds));
+      const fixed = parts.filter((p) => p.name === 'T-hinge' && p.id.includes('JAMB'));
+      for (const p of fixed) expect(moved.has(p.id), `${model} ${p.id}`).toBe(false);
+      for (const p of parts.filter((q) => q.name === 'T-hinge' && !fixed.includes(q)))
+        expect(moved.has(p.id), `${model} ${p.id}`).toBe(true);
+    }
+  });
+});
+
+describe('Little barn geometry', () => {
+  const named = (d: Design, name: string) =>
+    layout(d)
+      .parts.filter((p) => p.name === name)
+      .map((p) => bounds(p.shape));
+  const slope = ({ min, max }: Bounds) => max[0] - min[0];
+
+  it('bends at the same place on both sides, over its beams', () => {
+    const d = coop('barn');
+    const beams = named(d, 'Roof beam');
+    expect(beams).toHaveLength(2);
+    const [left, right] = beams.sort((a, b) => a.min[0] - b.min[0]);
+    expect(left!.min[0] + right!.max[0]).toBeCloseTo(96, 6);
+    expect(left!.min[2]).toBeCloseTo(right!.min[2], 6);
+    // Every beam and the ridge stand on posts at both ends of the coop.
+    for (const beam of [...beams, ...named(d, 'Ridge board')]) {
+      const posts = [...named(d, 'Beam post'), ...named(d, 'Ridge post')].filter(
+        (p) =>
+          Math.abs(p.max[2] - beam.min[2]) < 0.01 &&
+          p.min[0] < beam.max[0] &&
+          p.max[0] > beam.min[0],
+      );
+      expect(posts.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('cuts three pieces of roofing from a 10 ft panel', () => {
+    for (const p of named(coop('barn'), 'Roof panel (third)'))
+      expect(Math.hypot(slope(p), p.max[2] - p.min[2])).toBeLessThan(42);
+  });
+
+  it('carries the roof over the whole run', () => {
+    for (const length of [96, 144, 192] as const) {
+      const d = coop('barn', { run: { kind: 'attached', length } });
+      const far = (name: string) => Math.max(...named(d, name).map((b) => b.max[1]));
+      expect(far('Roof panel (third)')).toBeGreaterThan(96 + length);
+      expect(named(d, 'Run ridge post')).toHaveLength(length > 96 ? 1 : 0);
+    }
   });
 });
 
@@ -859,7 +942,7 @@ describe('sizes', () => {
       '8 ft 8 in',
       '8 ft 5 in',
       '9 ft 11 in',
-      '9 ft 0 in',
+      '9 ft 10 in',
     ]);
   });
 });
@@ -948,9 +1031,12 @@ describe('doors that open', () => {
       const names = moves.map((m) => m.name);
       expect(names.filter((n) => n === 'Chicken door')).toHaveLength(1);
       const doors = parts.filter((p) => /^(Access|Walk-in) door$/.test(p.name)).map((p) => p.id);
-      const gate = parts.filter((p) => p.assembly === 'gate').map((p) => p.id);
+      const gate = parts
+        .filter((p) => p.assembly === 'gate' && !/^([A-Z]+-)?(JAMB|KEEPER)-/.test(p.id))
+        .map((p) => p.id);
       const lids = parts.filter((p) => p.name === 'Nest lid').map((p) => p.id);
-      expect(moved).toEqual(expect.arrayContaining([...doors, ...gate, ...lids]));
+      const left = [...doors, ...gate, ...lids].filter((id) => !moved.includes(id));
+      expect(left, label(d)).toEqual([]);
     }
   });
 

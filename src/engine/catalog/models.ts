@@ -55,7 +55,6 @@ const base = {
 
 const ANY_ROOF = ['metal', 'shingle'] as const;
 const SLANT = ['slant'] as const;
-const BOTH = ['slant', 'gable'] as const;
 /** An 8 ft wide run with a mesh top. */
 const meshTopRun = (suggested: RunLength) => ({
   kinds: ['attached', 'detached'] as const,
@@ -223,7 +222,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   porch: {
     id: 'porch',
     name: 'Porch coop',
-    summary: 'A walk-in coop with a front porch and a run.',
+    summary: 'A walk-in coop with a covered front porch.',
     size: [12, 80 / 12],
     walkIn: true,
     maxWindows: 5,
@@ -251,20 +250,34 @@ export const MODELS: Record<ModelId, ModelInfo> = {
       color: 'charcoal',
     },
   },
-  homestead: {
-    id: 'homestead',
-    name: 'Homestead',
-    summary: 'A big walk-in coop for a bigger flock.',
+  barn: {
+    id: 'barn',
+    name: 'Little barn',
+    summary: 'A walk-in red barn with room for up to 16 hens.',
     size: [8, 8],
     walkIn: true,
     maxWindows: 6,
-    windowSizes: EITHER,
-    maxNestBanks: 4,
-    nestsPerBank: 2,
-    addOnRun: meshTopRun(192),
+    // The larger ones don't fit beside the doors.
+    windowSizes: ['12x18'],
+    vent: true,
+    maxNestBanks: 2,
+    nestsPerBank: 3,
+    addOnRun: {
+      kinds: ['attached'],
+      lengths: [96, 144, 192],
+      suggested: 144,
+      help: 'The run is as wide as the barn, under the same roof. A full flock of 16 needs the 16 ft one.',
+      roofed: true,
+    },
     roofs: ANY_ROOF,
-    roofShapes: BOTH,
-    defaults: { ...base, model: 'homestead', windows: windows(2), nestBanks: 2 },
+    roofShapes: ['gambrel'],
+    defaults: {
+      ...base,
+      model: 'barn',
+      roofShape: 'gambrel',
+      windows: { type: 'slider', size: '12x18', count: 4 },
+      nestBanks: 2,
+    },
   },
 };
 

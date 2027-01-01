@@ -40,7 +40,24 @@ export const isIn =
 export const SIDE_WALLS = isIn('wall-left', 'wall-right');
 export const END_WALLS = isIn('wall-front', 'wall-back');
 /** Roof boards that go on before the roofing. */
-export const ROOF_BOARDS = new Set(['Fascia', 'Rake board', 'Roof sheathing']);
+export const ROOF_BOARDS = new Set([
+  'Fascia',
+  'Rake board',
+  'Top rake board',
+  'Side rake board',
+  'Roof sheathing',
+]);
+
+/** Latches, in every coop's steps. */
+export const BOLTS = 'two barrel bolts with spring clips';
+export const CLIPPED =
+  'Every bolt outside has its spring clip on. Raccoons have been known to slide a plain bolt open.';
+export const SHUTTERS =
+  'Screw hardware cloth over each window opening. Put up the trim, then hang each shutter on two small hinges. Its bolt slides up into the trim, through a 1/2 in hole.';
+export const SHUTTER_NEEDS = ['two small hinges, a barrel bolt and a spring clip for each shutter'];
+/** The second of two doors that close on each other. */
+export const insideBolts = (below: string) =>
+  `Screw the other two bolts inside the right door, one at the top and one at the bottom. Drill a 1/2 in hole for each, into the header and ${below}.`;
 
 export const list = (items: readonly string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
@@ -62,10 +79,13 @@ export interface Notch {
   plumb: number;
 }
 
+/** The rafters that sit on a wall. */
+const NOTCHED = ({ name }: Part) => name === 'Rafter' || name === 'Side rafter';
+
 /** Rafters by pattern. A saltbox roof has a short one in front and a long one behind. */
 export function rafterKinds(parts: readonly Part[]): Part[][] {
   const seen = new Map<number, Part[]>();
-  for (const part of parts.filter((p) => p.name === 'Rafter')) {
+  for (const part of parts.filter(NOTCHED)) {
     const { min, max } = bounds(part.shape);
     const tall = Math.round((max[2] - min[2]) * 100);
     seen.set(tall, [...(seen.get(tall) ?? []), part]);
@@ -75,7 +95,7 @@ export function rafterKinds(parts: readonly Part[]): Part[][] {
 
 /** Outline of a rafter from the top of its lower edge, with that edge flat and facing down. */
 export function flatRafter(parts: readonly Part[]) {
-  const { profile } = parts.find((p) => p.name === 'Rafter')!.shape;
+  const { profile } = parts.find(NOTCHED)!.shape;
   const count = (profile.length - 4) / 3;
   // A steep one starts with its plumb cut against the ridge.
   const plumbTop = profile[0]![0] === profile[1]![0];
@@ -113,8 +133,6 @@ export const chickenDoor = (wall: string) => [
   'Put its batteries in and set it to open and close by light or by time.',
 ];
 export const DOOR_BEDDING = 'Add 2 to 3 in of bedding, but keep it away from the chicken door.';
-export const HINGE_BLOCKS =
-  'Lay the nest hinge block flat against the back of the siding, above each opening. The screws of the lid hinge board go into it.';
 export const DIG =
   'Call 811 a few days before you dig or put in anchors. They mark buried lines for free.';
 export const TIGHTEN =
@@ -124,3 +142,17 @@ export const seamLine = (parts: readonly Part[]) =>
   parts.some((p) => p.name === 'Deck block')
     ? ['Screw a block between the joists all along where the plywood joint goes.']
     : [];
+
+/** Changes lines of a step, and fails loudly if one is no longer there. */
+export function change(
+  draft: Draft,
+  changes: readonly (readonly [string, string | readonly string[]])[],
+): Draft {
+  const how = [...draft.how];
+  for (const [starts, to] of changes) {
+    const at = how.findIndex((line) => line.startsWith(starts));
+    if (at < 0) throw new Error(`No line of "${draft.title}" starts with "${starts}"`);
+    how.splice(at, 1, ...(typeof to === 'string' ? [to] : to));
+  }
+  return { ...draft, how };
+}

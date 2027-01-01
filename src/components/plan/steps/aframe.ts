@@ -16,6 +16,8 @@ import {
   seamLine,
   DIG,
   TIGHTEN,
+  BOLTS,
+  CLIPPED,
 } from './shared';
 
 const porchPaver = (p: Part) => /-PAVER-P\d$/.test(p.id);
@@ -203,9 +205,9 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
         '1-5/8 in screws',
         'gasketed screws',
         'foam weatherstrip',
-        'two pairs of hinges',
+        'four small hinges',
         'gas struts',
-        'two latches',
+        BOLTS,
       ],
       how: [
         'Screw the ribs across the back of the plywood, with 1-3/8 in left clear on both sides for the stops. Screw the edge board to the last rib, under the low edge.',
@@ -213,10 +215,10 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
         'Screw the hinges across the top joint, into the upper crosspiece and the first rib.',
         'Screw the two panels on, so they lap 2 in over the panels on each side. Keep butyl tape and screws out of those laps.',
         'Cut a 10 in strip of rubber. Tuck it 4 in under the panels above, put their screws in, and lay the rest over the hinges, on top of the hatch.',
-        'Fit the gas struts and both latches. The hatch weighs about 55 lb, so prop it open as well whenever you lean in.',
+        'Fit the gas struts. Put a bolt at each end of the low edge and clip it. The hatch weighs about 55 lb, so prop it open as well whenever you lean in.',
       ],
       check:
-        'The hatch opens without rubbing, and lies level with the roof when both latches are shut.',
+        'The hatch opens without rubbing, and lies level with the roof when both bolts are shut.',
     },
     {
       id: 'trim',
@@ -242,9 +244,9 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
         'level',
         '3 in screws',
         '1-5/8 in screws',
-        'a pair of hinges',
+        'two small hinges',
         'a short chain',
-        'two latches',
+        'two toggle latches',
       ],
       how: [
         'Screw the frame together: two rails with an arm between them at each end. Screw it to the crosspiece below the opening, with its top 1/2 in lower, and a cleat under each end, into the floor frame.',
@@ -299,7 +301,7 @@ export function aframe({ design, parts, facts }: Layout): Draft[] {
         TIGHTEN,
         DOOR_BEDDING,
       ],
-      check: 'Every latch takes two steps to open. Raccoons can manage one.',
+      check: CLIPPED,
     },
   ];
 }

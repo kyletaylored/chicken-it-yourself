@@ -42,13 +42,13 @@ describe('Help me choose', () => {
     [{ hens: 5, day: 'yard' }, 'A-frame', []],
     [{ hens: 6, day: 'yard' }, 'Saltbox', []],
     [{ hens: 6, walkIn: 'yes' }, 'Modern with a 12 ft run', []],
-    [{ hens: 12 }, 'Homestead with a 16 ft run', []],
+    [{ hens: 12 }, 'Little barn with a 16 ft run', []],
     [{ hens: 9, day: 'yard', walkIn: 'yes' }, 'Modern', []],
     [{ hens: 6, space: 'small' }, 'Farmhouse with a 6 ft run', ['tight']],
     // More than is comfortable, but they fit.
-    [{ hens: 15 }, 'Homestead with a 16 ft run', ['tight']],
+    [{ hens: 15 }, 'Little barn with a 16 ft run', ['tight']],
     // Nothing holds this many.
-    [{ hens: 20 }, 'Homestead with a 16 ft run', ['hens']],
+    [{ hens: 20 }, 'Little barn with a 16 ft run', ['hens']],
   ] as [Partial<Answers>, string, string[]][])('%o gives the %s', (answers, best, misses) => {
     expect(ask(answers)).toMatchObject({ best, misses });
   });
@@ -68,9 +68,7 @@ describe('Help me choose', () => {
       );
       const note = JSON.stringify(answers);
       expect(best.misses.length === 0, note).toBe(fits.length > 0);
-      const newer = fits.filter((c) => !c.older);
-      const from = newer.length ? newer : fits;
-      if (fits.length) expect(best.coop.cost, note).toBe(Math.min(...from.map((c) => c.cost)));
+      if (fits.length) expect(best.coop.cost, note).toBe(Math.min(...fits.map((c) => c.cost)));
       if (other) expect(other.coop.model, note).not.toBe(best.coop.model);
       if (other) expect(other.misses, note).not.toContain('hens');
     }

@@ -28,10 +28,12 @@ const CONFIGURATIONS: [string, Design][] = [
     `Modern + matching ${length / 12} ft run`,
     coop('modern', { run: { kind: 'attached', length } }),
   ]),
-  ['Homestead, gable roof', coop('homestead', { roofShape: 'gable' })],
+  ...([96, 144, 192] as const).map((length): [string, Design] => [
+    `Little barn + matching ${length / 12} ft run`,
+    coop('barn', { run: { kind: 'attached', length } }),
+  ]),
   ['Saltbox + attached 8x8 run', coop('saltbox', { run: { kind: 'attached', length: 96 } })],
   ['Saltbox + detached 8x8 run', coop('saltbox', { run: { kind: 'detached', length: 96 } })],
-  ['Homestead + attached 8x16 run', coop('homestead', { run: { kind: 'attached', length: 192 } })],
 ];
 
 function matchesCutList(name: string, design: Design) {
@@ -90,8 +92,7 @@ describe.each(CONFIGURATIONS.filter(([, d]) => d.run.kind === 'none'))('%s', (na
     }
   });
 
-  it('cut list (sections 4 to 7, 10, 11, 14, 18, 21, 23 and 26)', () =>
-    matchesCutList(name, defaults));
+  it('cut list (sections 4 to 7, 14, 18, 21, 23 and 26)', () => matchesCutList(name, defaults));
 });
 
 it('Farmhouse with a run matches section 15', () => {
@@ -107,6 +108,11 @@ it('Garden cottage with a run matches section 19', () => {
 it('Porch coop with a run matches section 28', () => {
   const run = { kind: 'attached', length: 144 } as const;
   matchesCutList('Porch coop + matching 12 ft run', coop('porch', { run }));
+});
+
+it('Little barn with a run matches section 11', () => {
+  const run = { kind: 'attached', length: 144 } as const;
+  matchesCutList('Little barn + matching 12 ft run', coop('barn', { run }));
 });
 
 it('Modern with a run matches section 25', () => {
@@ -134,7 +140,7 @@ it('the cheapest Saltbox costs what the reference says', () => {
   });
   const run = { kind: 'attached', length: 96 } as const;
   const costs = [build(cheap), build(cheap, { run })].map((t) => t.subtotal);
-  expect(costs).toEqual([1369.96, 1830.56]);
+  expect(costs).toEqual([1401.96, 1872.56]);
 });
 
 it('adds contingency, then tax', () => {

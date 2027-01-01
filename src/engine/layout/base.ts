@@ -1,20 +1,21 @@
-import { D2X4, DECK_PLY_T, LEG_LENGTH, LUMBER_T, PAVER_T } from '../constants';
+import { D2X4, DECK_PLY_T, LUMBER_T, PAVER_T } from '../constants';
 import { box, prism } from '../geometry';
 import { cut, ITEM, type Kit } from './kit';
 
 /** Pavers are set flush with the ground, which is z = 0. */
-export function paver({ add }: Kit, tag: string, x: number, y: number, assembly: 'base' | 'run' | 'porch') {
+export function paver(
+  { add }: Kit,
+  tag: string,
+  x: number,
+  y: number,
+  assembly: 'base' | 'run' | 'porch',
+) {
   const shape = box(x - 6, x + 6, y - 6, y + 6, -PAVER_T, 0);
   add(`PAVER-${tag}`, 'Paver', assembly, 'PAVER', ITEM, shape, 'fixture');
 }
 
 /** 4x4 legs, one paver each. `xs` and `ys` are the near faces. */
-export function legs(
-  kit: Kit,
-  xs: readonly number[],
-  ys: readonly number[],
-  length: number = LEG_LENGTH,
-) {
+export function legs(kit: Kit, xs: readonly number[], ys: readonly number[], length: number) {
   const sides = ys.length === 2 ? ['F', 'B'] : ['F', 'M', 'B'];
   xs.forEach((x, i) =>
     ys.forEach((y, j) => {

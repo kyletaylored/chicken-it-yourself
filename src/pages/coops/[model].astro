@@ -9,7 +9,6 @@ import {
   FLOOR_NAMES,
   ROOF_NAMES,
   roughly,
-  SHAPE_NAMES,
   windowSize,
 } from '../../components/text';
 import { estimate, MODELS, takeoff } from '../../engine';
@@ -38,15 +37,7 @@ const either = (options: string[]) =>
     .join(' or ')
     .replace(/ or (?=.* or )/g, ', ');
 const changes: [string, string][] = [
-  [
-    'Roof',
-    [
-      either(model.roofs.map((r) => ROOF_NAMES[r])),
-      ...(model.roofShapes.length > 1
-        ? [`${either(model.roofShapes.map((s) => lower(SHAPE_NAMES[s])))} shape`]
-        : []),
-    ].join(', '),
-  ],
+  ['Roof', [either(model.roofs.map((r) => ROOF_NAMES[r]))].join(', ')],
   ...(model.maxWindows
     ? [
         ['Windows', `Up to ${model.maxWindows}, ${either(model.windowSizes.map(windowSize))}`] as [

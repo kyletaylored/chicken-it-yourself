@@ -58,7 +58,7 @@ test('writes sizes on the coop, and takes them off again', async ({ page }) => {
 for (const query of [
   '?m=loft',
   '?m=porch&run=attached-192',
-  '?m=homestead&run=detached-192',
+  '?m=barn&run=attached-192',
   '?r=shingle&run=attached-96',
 ])
   test(`draws ${query} from every side`, async ({ page }) => {
@@ -86,7 +86,7 @@ test('works without 3D', async ({ page }) => {
     page.getByRole('img', { name: /Drawing of the Saltbox in harbor blue/ }),
   ).toBeVisible();
   await choose(page, 'Roof', /Asphalt shingles/);
-  await expect(page.locator('.total')).toHaveText('About $1,830');
+  await expect(page.locator('.total')).toHaveText('About $1,870');
   await page.getByRole('button', { name: 'Look closer' }).click();
   await page.getByRole('button', { name: /^Rafter 5 at 46/ }).click();
   await expect(page.locator('.picked')).toContainText('cut to 46-1/16 in');

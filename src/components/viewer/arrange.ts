@@ -142,6 +142,8 @@ const EXPLODE_BY_MODEL: Partial<Record<ModelId, Partial<Record<Assembly, Vec3>>>
   modern: { ...BEHIND, ramp: [-30, 56, 0] },
   // The ramp leads down from the porch.
   aframe: { ramp: [0, -104, 0] },
+  // The chicken door is always in the back.
+  barn: BEHIND,
   // The ramp is on the left, or behind the coop with a run.
   porch: { ...BEHIND, ramp: [-30, 56, 0], porch: [0, -110, 0] },
 };

@@ -75,6 +75,18 @@ export const wallRun = (w: Wall, u0: number, u1: number, outline: readonly Point
     outline.map(([v, z]) => [w.at + outward(w) * v, z]),
   );
 
+/** An upright shape beside the wall, outlined in (u, v). */
+export const wallPost = (w: Wall, [z0, z1]: readonly [number, number], outline: readonly Point[]) =>
+  prism(
+    'z',
+    z0,
+    z1,
+    outline.map(([u, v]): Point => {
+      const out = w.at + outward(w) * v;
+      return alongX(w) ? [u, out] : [out, u];
+    }),
+  );
+
 /** A direction in a wall's own terms: along it, outward and up. */
 const direction = (w: Wall, u: number, v: number, z: number): Vec3 =>
   alongX(w) ? [u, outward(w) * v, z] : [outward(w) * v, u, z];
@@ -128,19 +140,6 @@ export function lidSeal(
     [OUT + thick, top(OUT) + 2],
   ]);
   add(id, 'Nest lid seal', assembly, 'RUBBER', ITEM, shape, 'fixture', { solid: false });
-}
-
-/** Black strap hinges, latches and handles, drawn as flat plates on the face of a wall or door. */
-export function hardware(
-  { add }: Kit,
-  w: Wall,
-  tag: string,
-  name: string,
-  assembly: Assembly,
-  shape: { u: readonly [number, number]; z: readonly [number, number]; v: number },
-) {
-  const plate = wallBox(w, shape.u, [shape.v, shape.v + 0.2], shape.z);
-  add(tag, name, assembly, 'STEEL', ITEM, plate, 'fixture', { solid: false });
 }
 
 export type Add = (

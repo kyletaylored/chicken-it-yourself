@@ -29,7 +29,7 @@ test('says so when no coop fits, and can show them all again', async ({ page }) 
   await expect(page.getByRole('status')).toHaveText('8 coops');
 });
 
-for (const id of ['farmhouse', 'aframe', 'homestead'])
+for (const id of ['farmhouse', 'aframe', 'barn'])
   test(`the ${id} page has its pictures and leads on`, async ({ page }) => {
     await page.goto(`coops/${id}/`);
     await noOverflow(page);

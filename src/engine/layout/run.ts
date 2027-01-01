@@ -1,10 +1,9 @@
 import type { Design } from '../design';
-import { COS, D2X4, LUMBER_T, OUT } from '../constants';
+import { D2X4, LUMBER_T, OUT } from '../constants';
 import { box, braces, prism, rect } from '../geometry';
-import type { Point } from '../types';
 import { paver } from './base';
+import { bolts, tHinges } from './fittings';
 import { cut, ITEM, swings, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
-import type { Slope } from './walls';
 
 const MESH = [0, 0.1] as const;
 const THICK = [-D2X4, 0] as const;
@@ -123,80 +122,11 @@ function swingGate(kit: Kit, w: Wall, { width, height }: Gate, u: number, header
   add('GATE-MESH', 'Gate mesh', 'gate', 'HC', ITEM, wallBox(w, [u0, u1], MESH, [z0, z1]), 'mesh', {
     solid: false,
   });
-  const parts = /^GATE-(STILE|RAIL|BRACE|MESH)/;
+  const on = { tag: 'GATE', assembly: 'gate', toward: -1, v: 0.1 } as const;
+  tHinges(kit, w, { ...on, edge: u1, heights: [z0 + D2X4 / 2, z1 - D2X4 / 2] });
+  bolts(kit, w, { ...on, joint: u0, heights: [z0 + 24, z0 + 40] });
+  const parts = /^GATE-(STILE|RAIL|BRACE|MESH|HINGE|LATCH)/;
   swings(kit, w, { id: 'gate', name: 'Gate', parts }, u1, -1, 0);
-}
-
-interface SlopedPanel {
-  tag: string;
-  name: string;
-  y: readonly [number, number];
-  slope: Slope;
-  /** Underside of the mid rail. */
-  mid: number;
-  /** The mesh also covers the ends of the front and back panels. */
-  mesh: readonly [number, number];
-  /** Top of the mesh, where siding takes over. Default: up to the roof. */
-  meshTop?: number;
-}
-
-/** A panel under the end of a roof, with a top rail that follows the slope. */
-export function slopedPanel({ add }: Kit, w: Wall, spec: SlopedPanel) {
-  const { tag, name, y, slope, mid, mesh, meshTop } = spec;
-  const [y0, y1] = y;
-  const railV = LUMBER_T / COS;
-  const wood = (
-    id: string,
-    part: string,
-    length: number,
-    shape: ReturnType<typeof wallBox>,
-    note?: string,
-  ) =>
-    add(
-      `${tag}-${id}`,
-      `${name} ${part}`,
-      w.assembly,
-      'PT-2x4',
-      cut(length),
-      shape,
-      'frame',
-      note ? { note } : {},
-    );
-  wood('BOTTOM', 'rail', y1 - y0, wallBox(w, y, THICK, [0, LUMBER_T]));
-  const top: Point[] = [
-    [y0, slope(y0) - railV],
-    [y1, slope(y1) - railV],
-    [y1, slope(y1)],
-    [y0, slope(y0)],
-  ];
-  wood('TOP', 'top rail', (y1 - y0) / COS, wallSheet(w, THICK, top), '14° ends');
-  for (const [i, at] of [y0, y1 - LUMBER_T].entries()) {
-    const [a, b] = [slope(at) - railV, slope(at + LUMBER_T) - railV];
-    const outline: Point[] = [
-      [at, LUMBER_T],
-      [at + LUMBER_T, LUMBER_T],
-      [at + LUMBER_T, b],
-      [at, a],
-    ];
-    wood(
-      `UPRIGHT-${i + 1}`,
-      `upright ${'AB'[i]}`,
-      a - LUMBER_T,
-      wallSheet(w, THICK, outline),
-      '14° top',
-    );
-  }
-  const inside = [y0 + LUMBER_T, y1 - LUMBER_T] as const;
-  wood('MID', 'mid rail', y1 - y0 - 3, wallBox(w, inside, THICK, [mid, mid + LUMBER_T]));
-  const outline: Point[] = [
-    [mesh[0], 0],
-    [mesh[1], 0],
-    [mesh[1], meshTop ?? slope(mesh[1])],
-    [mesh[0], meshTop ?? slope(mesh[0])],
-  ];
-  add(`${tag}-MESH`, `${name} mesh`, w.assembly, 'HC', ITEM, wallSheet(w, MESH, outline), 'mesh', {
-    solid: false,
-  });
 }
 
 /** Closes the space under a coop. */

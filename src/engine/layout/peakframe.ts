@@ -42,13 +42,13 @@ export const ventJacks = (W: number) =>
   [(W - VENT.width) / 2 - LUMBER_T, (W + VENT.width) / 2] as const;
 
 /** A vent above the top plate, under a doubled header that holds up the ridge post. */
-export function peakVent(kit: Kit, w: Wall, body: Body): number {
+export function peakVent(kit: Kit, w: Wall, body: Body, up = VENT.up): number {
   const wood = framer(kit, w);
   const plate = plateOf(body);
   const jacks = ventJacks(body.W);
   const [j0, j1] = jacks;
   const inside: Span = [j0 + LUMBER_T, j1];
-  const sill = plate + VENT.up;
+  const sill = plate + up;
   const head = sill + VENT.height;
   for (const [i, u] of jacks.entries())
     wood(`VENT-JACK-${i + 1}`, 'Vent jack', [u, u + LUMBER_T], [plate, head]);

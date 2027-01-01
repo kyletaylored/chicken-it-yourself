@@ -6,7 +6,7 @@ import { layoutAFrame } from './aframe';
 import { layoutPorch } from './porch';
 import { layoutFarmhouse } from './farmhouse';
 import { layoutGarden } from './garden';
-import { layoutHomestead } from './homestead';
+import { layoutBarn } from './barn';
 import { layoutLoft } from './loft';
 import { layoutModern } from './modern';
 import { layoutSaltbox } from './saltbox';
@@ -19,7 +19,7 @@ const LAYOUTS: Record<ModelId, (design: Design) => Layout> = {
   saltbox: layoutSaltbox,
   loft: layoutLoft,
   porch: layoutPorch,
-  homestead: layoutHomestead,
+  barn: layoutBarn,
 };
 
 export function layout(design: Design): Layout {

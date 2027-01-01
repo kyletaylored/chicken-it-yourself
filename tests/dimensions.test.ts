@@ -42,7 +42,7 @@ describe('sizes on drawings', () => {
     ['loft', [[48]], [[48, 46.65625], [96]]],
     ['saltbox', [[96]], [[48]]],
     ['porch', [[80]], [[96]]],
-    ['homestead', [[96]], [[96]]],
+    ['barn', [[96]], [[96]]],
   ] as const)('match the footprint of %s', (model, across, deep) => {
     const m = measure(layout(coop(model)));
     expect(lengths(rowsAlong(m, 0))).toEqual(across);
@@ -71,8 +71,8 @@ describe('sizes on drawings', () => {
     expect(length(nestSpan(built, m, 0)!)).toBeCloseTo(17.2, 1);
     expect(nestSpan(built, m, 1)).toBeUndefined();
 
-    const gable = layout(coop('homestead', { roofShape: 'gable' }));
-    expect(doorsFacing(gable, 'front')).toHaveLength(1);
-    expect(nestSpan(gable, measure(gable), 0)![1]).toBe(0);
+    const barn = layout(coop('barn'));
+    expect(doorsFacing(barn, 'front')).toHaveLength(1);
+    expect(nestSpan(barn, measure(barn), 0)![1]).toBe(0);
   });
 });

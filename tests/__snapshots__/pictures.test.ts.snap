@@ -1,91 +1,93 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`the picture aframe shows the coop as it is now 1`] = `"6b2d94643352"`;
+exports[`the picture aframe shows the coop as it is now 1`] = `"2d3616ea2c90"`;
 
-exports[`the picture aframe-apart shows the coop as it is now 1`] = `"6b2d94643352"`;
+exports[`the picture aframe-apart shows the coop as it is now 1`] = `"2d3616ea2c90"`;
 
-exports[`the picture aframe-back shows the coop as it is now 1`] = `"6b2d94643352"`;
+exports[`the picture aframe-back shows the coop as it is now 1`] = `"2d3616ea2c90"`;
 
-exports[`the picture aframe-front shows the coop as it is now 1`] = `"6b2d94643352"`;
+exports[`the picture aframe-front shows the coop as it is now 1`] = `"2d3616ea2c90"`;
 
-exports[`the picture aframe-inside shows the coop as it is now 1`] = `"6b2d94643352"`;
+exports[`the picture aframe-inside shows the coop as it is now 1`] = `"2d3616ea2c90"`;
 
-exports[`the picture breezeway shows the coop as it is now 1`] = `"f08282342573"`;
+exports[`the picture barn shows the coop as it is now 1`] = `"b1e5002d1da4"`;
 
-exports[`the picture breezeway-apart shows the coop as it is now 1`] = `"f08282342573"`;
+exports[`the picture barn-apart shows the coop as it is now 1`] = `"b1e5002d1da4"`;
 
-exports[`the picture breezeway-back shows the coop as it is now 1`] = `"f08282342573"`;
+exports[`the picture barn-back shows the coop as it is now 1`] = `"b1e5002d1da4"`;
 
-exports[`the picture breezeway-front shows the coop as it is now 1`] = `"f08282342573"`;
+exports[`the picture barn-front shows the coop as it is now 1`] = `"b1e5002d1da4"`;
 
-exports[`the picture breezeway-inside shows the coop as it is now 1`] = `"f08282342573"`;
+exports[`the picture barn-inside shows the coop as it is now 1`] = `"b1e5002d1da4"`;
 
-exports[`the picture farmhouse shows the coop as it is now 1`] = `"787de6f0ce25"`;
+exports[`the picture barn-run shows the coop as it is now 1`] = `"a86a1d051f0b"`;
 
-exports[`the picture farmhouse-apart shows the coop as it is now 1`] = `"787de6f0ce25"`;
+exports[`the picture farmhouse shows the coop as it is now 1`] = `"32da5fdc276f"`;
 
-exports[`the picture farmhouse-back shows the coop as it is now 1`] = `"787de6f0ce25"`;
+exports[`the picture farmhouse-apart shows the coop as it is now 1`] = `"32da5fdc276f"`;
 
-exports[`the picture farmhouse-front shows the coop as it is now 1`] = `"787de6f0ce25"`;
+exports[`the picture farmhouse-back shows the coop as it is now 1`] = `"32da5fdc276f"`;
 
-exports[`the picture farmhouse-inside shows the coop as it is now 1`] = `"787de6f0ce25"`;
+exports[`the picture farmhouse-front shows the coop as it is now 1`] = `"32da5fdc276f"`;
 
-exports[`the picture farmhouse-run shows the coop as it is now 1`] = `"e075a351a198"`;
+exports[`the picture farmhouse-inside shows the coop as it is now 1`] = `"32da5fdc276f"`;
 
-exports[`the picture garden shows the coop as it is now 1`] = `"8ee96480b8f1"`;
+exports[`the picture farmhouse-run shows the coop as it is now 1`] = `"05d9b80ed2d0"`;
 
-exports[`the picture garden-apart shows the coop as it is now 1`] = `"8ee96480b8f1"`;
+exports[`the picture garden shows the coop as it is now 1`] = `"ff6642b939c2"`;
 
-exports[`the picture garden-back shows the coop as it is now 1`] = `"8ee96480b8f1"`;
+exports[`the picture garden-apart shows the coop as it is now 1`] = `"ff6642b939c2"`;
 
-exports[`the picture garden-front shows the coop as it is now 1`] = `"8ee96480b8f1"`;
+exports[`the picture garden-back shows the coop as it is now 1`] = `"ff6642b939c2"`;
 
-exports[`the picture garden-inside shows the coop as it is now 1`] = `"8ee96480b8f1"`;
+exports[`the picture garden-front shows the coop as it is now 1`] = `"ff6642b939c2"`;
 
-exports[`the picture garden-run shows the coop as it is now 1`] = `"864a2e930bfe"`;
+exports[`the picture garden-inside shows the coop as it is now 1`] = `"ff6642b939c2"`;
 
-exports[`the picture homestead shows the coop as it is now 1`] = `"687c3b9bec2d"`;
+exports[`the picture garden-run shows the coop as it is now 1`] = `"c0d1997bc66a"`;
 
-exports[`the picture homestead-apart shows the coop as it is now 1`] = `"687c3b9bec2d"`;
+exports[`the picture loft shows the coop as it is now 1`] = `"b81d312c2ddf"`;
 
-exports[`the picture homestead-back shows the coop as it is now 1`] = `"687c3b9bec2d"`;
+exports[`the picture loft-apart shows the coop as it is now 1`] = `"b81d312c2ddf"`;
 
-exports[`the picture homestead-front shows the coop as it is now 1`] = `"687c3b9bec2d"`;
+exports[`the picture loft-back shows the coop as it is now 1`] = `"b81d312c2ddf"`;
 
-exports[`the picture homestead-inside shows the coop as it is now 1`] = `"687c3b9bec2d"`;
+exports[`the picture loft-front shows the coop as it is now 1`] = `"b81d312c2ddf"`;
 
-exports[`the picture homestead-run shows the coop as it is now 1`] = `"5efb242de89b"`;
+exports[`the picture loft-inside shows the coop as it is now 1`] = `"b81d312c2ddf"`;
 
-exports[`the picture loft shows the coop as it is now 1`] = `"1d9253a76892"`;
+exports[`the picture modern shows the coop as it is now 1`] = `"35c8bd3c204b"`;
 
-exports[`the picture loft-apart shows the coop as it is now 1`] = `"1d9253a76892"`;
+exports[`the picture modern-apart shows the coop as it is now 1`] = `"35c8bd3c204b"`;
 
-exports[`the picture loft-back shows the coop as it is now 1`] = `"1d9253a76892"`;
+exports[`the picture modern-back shows the coop as it is now 1`] = `"35c8bd3c204b"`;
 
-exports[`the picture loft-front shows the coop as it is now 1`] = `"1d9253a76892"`;
+exports[`the picture modern-front shows the coop as it is now 1`] = `"35c8bd3c204b"`;
 
-exports[`the picture loft-inside shows the coop as it is now 1`] = `"1d9253a76892"`;
+exports[`the picture modern-inside shows the coop as it is now 1`] = `"35c8bd3c204b"`;
 
-exports[`the picture modern shows the coop as it is now 1`] = `"e79378e2e086"`;
+exports[`the picture modern-run shows the coop as it is now 1`] = `"22fa1e5996a9"`;
 
-exports[`the picture modern-apart shows the coop as it is now 1`] = `"e79378e2e086"`;
+exports[`the picture porch shows the coop as it is now 1`] = `"9b4e8505d0a0"`;
 
-exports[`the picture modern-back shows the coop as it is now 1`] = `"e79378e2e086"`;
+exports[`the picture porch-apart shows the coop as it is now 1`] = `"9b4e8505d0a0"`;
 
-exports[`the picture modern-front shows the coop as it is now 1`] = `"e79378e2e086"`;
+exports[`the picture porch-back shows the coop as it is now 1`] = `"9b4e8505d0a0"`;
 
-exports[`the picture modern-inside shows the coop as it is now 1`] = `"e79378e2e086"`;
+exports[`the picture porch-front shows the coop as it is now 1`] = `"9b4e8505d0a0"`;
 
-exports[`the picture modern-run shows the coop as it is now 1`] = `"eb08d2cf5416"`;
+exports[`the picture porch-inside shows the coop as it is now 1`] = `"9b4e8505d0a0"`;
 
-exports[`the picture saltbox shows the coop as it is now 1`] = `"8501bf1bb10f"`;
+exports[`the picture porch-run shows the coop as it is now 1`] = `"60547ed3b46e"`;
 
-exports[`the picture saltbox-apart shows the coop as it is now 1`] = `"8501bf1bb10f"`;
+exports[`the picture saltbox shows the coop as it is now 1`] = `"2477c3f53718"`;
 
-exports[`the picture saltbox-back shows the coop as it is now 1`] = `"8501bf1bb10f"`;
+exports[`the picture saltbox-apart shows the coop as it is now 1`] = `"2477c3f53718"`;
 
-exports[`the picture saltbox-front shows the coop as it is now 1`] = `"8501bf1bb10f"`;
+exports[`the picture saltbox-back shows the coop as it is now 1`] = `"2477c3f53718"`;
 
-exports[`the picture saltbox-inside shows the coop as it is now 1`] = `"8501bf1bb10f"`;
+exports[`the picture saltbox-front shows the coop as it is now 1`] = `"2477c3f53718"`;
 
-exports[`the picture saltbox-run shows the coop as it is now 1`] = `"7d32f772e4fb"`;
+exports[`the picture saltbox-inside shows the coop as it is now 1`] = `"2477c3f53718"`;
+
+exports[`the picture saltbox-run shows the coop as it is now 1`] = `"cdc2268be487"`;

@@ -16,8 +16,6 @@ export interface Candidate {
   space: readonly [number, number];
   walkIn: boolean;
   run: boolean;
-  /** Due for a redesign, so offered only when no newer coop fits as well. */
-  older: boolean;
 }
 
 /** Feet, short side first. */
@@ -84,7 +82,6 @@ export function recommend(
       (a, b) =>
         (a.misses.includes('hens') && b.misses.includes('hens') ? b.coop.max - a.coop.max : 0) ||
         weight(a.misses) - weight(b.misses) ||
-        Number(a.coop.older) - Number(b.coop.older) ||
         a.coop.cost - b.coop.cost,
     );
   const best = picks[0]!;

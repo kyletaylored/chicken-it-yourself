@@ -2,8 +2,9 @@ import { D2X4, LUMBER_T } from '../constants';
 import { braces, rect } from '../geometry';
 import type { Point } from '../types';
 import { paver } from './base';
-import { cut, hardware, ITEM, swings, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
-import { plateOf, roofOf, strapHinges, THICK, type Body, type Span } from './peaked';
+import { bolts, tHinges } from './fittings';
+import { cut, ITEM, swings, wall, wallBox, wallSheet, type Kit, type Wall } from './kit';
+import { plateOf, roofOf, THICK, type Body, type Span } from './peaked';
 import { apron, panel } from './run';
 import { ridgeHeights } from './steep';
 
@@ -119,13 +120,9 @@ export function runGate(kit: Kit, w: Wall, [u0, u1]: Span, [z0, z1]: Span) {
   const face = wallBox(w, [u0, u1], MESH, [z0, z1]);
   kit.add('GATE-MESH', 'Gate mesh', 'gate', 'HC', ITEM, face, 'mesh', LOOSE);
 
-  strapHinges(kit, w, 'GATE', 'gate', u0, [z0 + 1.75, z1 - 1.75], 1, 0.1);
-  for (const [i, z] of [z0 + 30, z0 + 42].entries())
-    hardware(kit, w, `GATE-LATCH-${i + 1}`, 'Latch', 'gate', {
-      u: [u1 - 2.5, u1 + 1.75],
-      z: [z - 1, z + 1],
-      v: 0.1,
-    });
+  const on = { tag: 'GATE', assembly: 'gate', v: 0.1 } as const;
+  tHinges(kit, w, { ...on, edge: u0, toward: 1, heights: [z0 + 1.75, z1 - 1.75] });
+  bolts(kit, w, { ...on, joint: u1, toward: 1, heights: [z0 + 30, z0 + 42] });
   swings(
     kit,
     w,

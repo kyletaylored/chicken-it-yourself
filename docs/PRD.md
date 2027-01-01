@@ -31,7 +31,7 @@ The site is also the owner's production tool. Every design is made from one smal
 - Free-form drawing. People choose from valid options and cannot create an unbuildable coop.
 - Stamped engineering, permit drawings or a guarantee of code compliance.
 - Wiring, plumbing, insulation and heaters. The chicken door is automatic, but runs on batteries.
-- A-frame roofs, and a gable roof on Breezeway, whose roof also covers its run.
+- A choice of roof shape. Each coop has the one that suits it.
 
 ### 2.3 How we will know it works
 
@@ -60,7 +60,7 @@ DIY builders get the full plan for free, with no email required. The build offer
 |---|---|---|
 | Design source | Original designs on a 4 ft grid, informed by common public plans | Published plans are other people's copyrighted work. Sizes and general methods inform ours; their drawings, text and cut lists are not copied. |
 | "Vinyl" roof | Corrugated PVC panels, since dropped | The owner first confirmed PVC, then agreed to drop it: the maker limits it to open, ventilated structures, and nothing under it stops a leak. It could come back as a cover for separate runs |
-| Roof shape | Single slope, 3:12, on the first four models. Cottage and Homestead also offer a gable at the same pitch. Modern has one 4:12 slope. Farmhouse and Garden cottage have a 9:12 gable, and A-frame a 24:12 one | One pitch works for shingle and metal, and one 14° saw setting cuts every angle. The owner asked for the gable after seeing concept art |
+| Roof shape | One per coop. Modern has one 4:12 slope. Farmhouse, Garden cottage, Porch coop and Saltbox have a 9:12 gable, Loft a 12:12 one and A-frame a 24:12 one. Little barn has a barn roof, 30° at the top and 60° below | The owner asked for shapes that set the coops apart. Shingle and metal both suit every pitch used, and no coop needs more than a few saw settings |
 | New look | A new set of designs, one at a time: Farmhouse, Garden cottage, Modern and A-frame, all built. The Cedar coop and run became a color of the Garden cottage, because with its run the two were almost the same. The first four models stay until the owner decides | The owner wasn't happy with the look of the first four, and approved mockups of these |
 | Launch models | Five on the shared kit, a mobile one later | The mobile coop needs lighter framing, so it should follow once the kit is proven. |
 | Labor price | Not shown. The button says "Request a build quote" | Owner's decision. The repository and all site code are public, so draft prices stay out of both. |
@@ -74,7 +74,7 @@ None of these block development. Build with the default and keep each value in `
 | # | Question | Default until answered |
 |---|---|---|
 | Q4 | Which store do you actually buy from? | Generic item names, seed prices from section 9 |
-| Q5 | Are the model names right? | Farmhouse, Garden cottage, Modern, A-frame, Bantam, Cottage, Breezeway, Homestead, Rover |
+| Q5 | Are the model names right? | Farmhouse, Garden cottage, Modern, A-frame, Saltbox, Loft, Porch coop, Little barn, Rover |
 | Q6 | Which of your past builds can we photograph for the site? | 3D renders only |
 
 ## 5. Research behind the design
@@ -98,7 +98,7 @@ Tractor Supply rates its own 4x8 plan at 4 to 6 birds and its 8x8 at 6 to 9. Our
 
 ### 5.2 Materials
 
-- **Shingles** need at least a 2:12 slope, with doubled underlayment below 4:12. At 3:12 we always double it.
+- **Shingles** need at least a 2:12 slope, with doubled underlayment below 4:12. No coop here is shallower than 4:12.
 - **Metal panels** need 3:12 when seams are not sealed.
 - **PVC panels** are not offered. The maker says they are for open, ventilated structures, and every roof here covers an enclosed coop.
 - **T1-11 siding** can go directly on studs 24 in apart only if the panel is stamped for a 24 in span. The shopping list must say so.
@@ -120,15 +120,15 @@ Coordinates: X runs along the front, left to right. Y runs front to back. Z is u
 
 | Name | Value | Note |
 |---|---:|---|
-| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, Modern (72 x 96) with its run and A-frame (72 x 60) |
+| Grid | 48 | Every footprint is a multiple of 48, except Farmhouse (48 x 72) and Garden cottage (80 x 96) with their runs, Modern (72 x 96) with its run, Porch coop (80 x 144, porch included) and A-frame (72 x 60) |
 | Stud, joist and rafter spacing | 24 | On center |
 | Actual 2x3 / 2x4 / 2x6 / 4x4 | 1.5 x 2.5 / 1.5 x 3.5 / 1.5 x 5.5 / 3.5 x 3.5 | |
-| Slope | 3:12 | 0.25 rise per inch; cos = 0.970143; 14° cuts. Farmhouse and Garden cottage are 9:12: cos = 0.8, 37° cuts. Saltbox is 9:12 too. Loft is 12:12: cos = 0.707107, 45° cuts. Modern is 4:12: cos = 0.948683, 18° cuts. A-frame is 2 up for 1 across: cos = 0.447214, 63° cuts with a circular saw |
+| Slope | Per coop | Farmhouse, Garden cottage, Porch coop and Saltbox are 9:12: cos = 0.8, 37° cuts. Loft is 12:12: cos = 0.707107, 45° cuts. Modern is 4:12: cos = 0.948683, 18° cuts. Little barn has 30° and 60° slopes. A-frame is 2 up for 1 across: cos = 0.447214, 63° cuts with a circular saw |
 | Saw kerf | 0.125 | |
-| Leg length | 35.25 | On Saltbox, two from one 8 ft 4x4. 31.875 on Breezeway and 30 on Loft, three from one. 18.5 on Farmhouse, five from one |
-| Raised floor height | 35.969 | Leg plus 23/32 plywood. 32.594 on Breezeway, 30.719 on Loft, 19.219 on Farmhouse |
+| Leg length | 35.25 | On Saltbox, two from one 8 ft 4x4. 30 on Loft, three from one. 18.5 on Farmhouse, five from one |
+| Raised floor height | 35.969 | Leg plus 23/32 plywood. 30.719 on Loft, 19.219 on Farmhouse |
 | Run panel | 48 W x 72 H | Matches 48 in hardware cloth |
-| Siding lap below the floor line | 4.25 | Siding covers the whole floor frame. 1.4375 on Breezeway, whose floor frame is inside its panels |
+| Siding lap below the floor line | 4.25 | Siding covers the whole floor frame. |
 
 ### 6.2 Four choices that make it fast to build
 
@@ -151,18 +151,16 @@ A bay is the clear space between two studs. The configurator places openings in 
 | End bay on a front or back wall | 21-3/4 | Any opening |
 | Bay on a 4 ft side; end bay on an 8 ft side | 18-1/4 | 12x18 window or chicken door only |
 
-Breezeway's end wall is built from two panels, so its middle bays (L2, L3) are 21-3/4.
-
 An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does not fit the narrow bays. A two-box nest bank is 23.9 in wide outside, so banks can sit in neighboring bays.
 
 ### 6.5 Framing rules
 
-`W` is wall length along X, `D` is depth, `hi` and `lo` are framed heights of the front and back walls. Saltbox and Loft have their own shapes, in section 10 of the reference take-off. For Homestead `hi` = 91.75 and `lo` = 67.75.
+`W` is wall length along X, `D` is depth, `hi` and `lo` are framed heights of the front and back walls. Saltbox and Loft have their own shapes, in section 10 of the reference take-off. The steep coops and Little barn have theirs in the sections named below.
 
 | Assembly | Rule |
 |---|---|
 | Deck | 2 rims at `W`; `W/24 + 1` joists at `D - 3`; 23/32 plywood on top; all framing pressure treated |
-| Raised base | 4x4 legs inside the rim (4 for 4x4, 6 for 4x8), one paver per leg, 8 braces at 24 in (two on each side), and a 2x4 frame around the feet: 2 rails at `W` and a tie at `D - 3` beside each pair of legs. Breezeway's legs are held by its panels instead |
+| Raised base | 4x4 legs inside the rim (4 for 4x4, 6 for 4x8), one paver per leg, 8 braces at 24 in (two on each side), and a 2x4 frame around the feet: 2 rails at `W` and a tie at `D - 3` beside each pair of legs. |
 | Skid base | 3 4x4 skids at `W`, 9 pavers |
 | Front or back wall | 2 plates at `W`; `W/24 + 1` studs at height minus 3. The back wall is framed 7/8 taller than `lo` |
 | Rafter seats | A 3-1/2 x 7/8 birdsmouth at each wall. Without the taller back wall, rafters would touch the back plate along one edge only |
@@ -170,14 +168,14 @@ An 18x23 window needs an 18-1/4 in opening with a stud on each side, so it does 
 | Side stud | Near face at `y`: length = `hi - 0.25y - 1.5 - 1.5/cos`. `y` is 3.5, then each multiple of 24 less 0.75, then `D - 5` |
 | Opening | 2 blocks at bay width |
 | Window | An opening block above and below, and a side stud on each side, all to the size the window's maker asks for. 1x2 trim butts against the flange on all four sides; beside a corner, the corner trim takes the place of one board |
-| Double doors (Saltbox, Breezeway) | No stud between them. Two 2x4 headers at 46-1/2 on a jack at each side, and a 2x4 on edge on the bottom plate to hold litter in. On Breezeway a strip fixed to one door covers the joint. Saltbox's left door laps the right one by 1/2 in |
+| Double doors (Saltbox) | No stud between them. Two 2x4 headers at 46-1/2 on a jack at each side, and a 2x4 on edge on the bottom plate to hold litter in. Saltbox's left door laps the right one by 1/2 in |
 | Nest bank | Plywood boxes on a pressure-treated 2x4 shelf: 2 rails at 23-7/8, 2 arms and 2 braces, all from one 8 ft board. The lid hinges on a 1x4 board |
 | Rafters | `W/24 + 1`, two ties each. 2x4 at 57-1/8 for 4 ft depth, 2x6 at 117-1/8 for 8 ft depth, so that 60 and 120 in panels hang past them. Two extra fly rafters when sheathed. A 1x4 fascia at both eaves and a 1x4 rake board on both sloping ends, under the plywood |
 | Roof width | `W + 12`. Sheathing and purlin joints land on rafters, and neighboring rows are staggered |
 | Run panel | 2 rails at 48, 2 uprights at height minus 3, 1 mid rail at 45, all pressure treated. A gate panel's mid rail goes over the gate, and a gate post stands beside it |
 | Panel under a sloping roof | Bottom rail level, top rail at width / cos, 2 uprights cut to the slope |
 
-The space between rafters is left open at both eaves and covered with hardware cloth. That is the permanent ventilation: about 13% of floor area on raised coops and 11% on Homestead.
+The space between rafters is left open at both eaves and covered with hardware cloth. That is the permanent ventilation: about 13% of floor area on raised coops.
 
 **Keeping rain out.** The roofing hangs past the edge boards, and bent metal covers what it does not. An invariant test checks this on every design. The plan page lists the layers in order under "Keeping rain out".
 
@@ -188,8 +186,7 @@ The space between rafters is left open at both eaves and covered with hardware c
 | Ridge | Cap shingles | Ridge cap on foam strips |
 | High edge of a slanted roof | Cap on top of the shingles, down over the board | The same cap, on foam strips |
 
-- At 3:12, underlayment goes on double and metal panels get butyl tape between them. At 9:12, neither is needed.
-- Breezeway's metal roof is screwed to purlins, with no underlayment and no second layer if a panel leaks.
+- No roof is shallower than 4:12, so one layer of underlayment is enough and metal panels need no tape between them.
 - A rubber strip covers the hinge joint of every nest box lid.
 - The guidance came from search summaries, because the makers' own pages could not be opened during research. Sources disagree on whether drip edge goes over or under the underlayment on metal roofs. The plan tells builders to follow the instructions that come with their roofing (V3).
 
@@ -229,6 +226,13 @@ The space between rafters is left open at both eaves and covered with hardware c
 - Saltbox's ridge runs side to side, 17 in from the front, on a post in each end wall. Both slopes are 9:12, so the back wall is 10-1/2 in lower.
 - Loft's 12:12 roof covers the coop and the run behind it. A square window and a vent sit in its peaks.
 
+**Porch coop and Little barn** replaced Breezeway and Homestead, for the same reason:
+
+- Porch coop is Garden cottage with taller walls and a 4 ft porch, on 4x4 posts that stand on pavers. Section 29 of the reference take-off explains it.
+- Little barn's roof rests on three beams, so its rafters need no stiff joints and its walls no ties. Section 12 explains it.
+
+**Hinges and latches** are the same on every coop: black 6 in T-hinges on doors and gates, 4 in barrel bolts with spring clips, and toggle latches on lids. The 3D view draws each as it is sold, and the part on the door swings with it.
+
 ### 6.6 Roof hatch
 
 Part of A-frame's right slope lifts up for cleaning. It lies in the roof, level with it. Rain is kept out in four places:
@@ -238,9 +242,9 @@ Part of A-frame's right slope lifts up for cleaning. It lies in the roof, level 
 3. The hatch closes on foam strip, on stops inside the opening.
 4. The hatch runs past the low edge of the roof, so there is no seam at the bottom.
 
-It weighs about 55 lb, and needs gas struts, two latches and two pairs of hinges.
+It weighs about 55 lb, and needs gas struts, two barrel bolts at the low edge and two pairs of small hinges.
 
-Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md), which is the contract where a rule here is less specific.
+Exact pieces are in [REFERENCE-TAKEOFF.md](REFERENCE-TAKEOFF.md), which is the contract where a rule here is less specific.
 
 ## 7. Models and options
 
@@ -254,33 +258,30 @@ Breezeway and the walk-in door have extra parts. Their exact pieces are in [REFE
 | **A-frame** | Small raised coop that is all roof, with a porch and a roof hatch for cleaning. No run yet | 6x5 plus porch | 5 / 6 | 18-1/2 in legs | A-frame coop |
 | **Saltbox** | Raised 4x8 coop with a pair of barn doors, flower boxes and a roof that reaches lower at the back, optional run | 4x8 plus run | 6 / 8 | Legs | 4x8 raised coop |
 | **Loft** | 4x4 coop on tall legs, with a steep roof that carries on over the run behind it. Hens use the space below too | 4x8 | 3 / 4 | Legs | Small starter coop |
-| **Breezeway** | 4x8 coop inside an 8x12 walk-in run, one roof | 8x12 | 6 / 8 | Legs and panels | Covered walk-in run |
-| **Homestead** | 8x8 walk-in coop, optional run | 8x8 plus run | 12 / 16 | Skids | Walk-in shed coop |
+| **Porch coop** | Garden cottage's coop with taller walls, a long window, a gable vent and a 4 ft porch in front, optional run behind it under the same roof | 6 ft 8 in x 12 ft, plus run | 10 / 12 | Skids, and posts on pavers | Coop with a covered porch |
+| **Little barn** | 8x8 walk-in barn with a pair of doors and a nest box on each side, optional run behind it under the same roof | 8x8 plus run | 12 / 16 | Skids | Small barn or shed coop |
 | **Rover** (after launch) | Mobile coop and run on wheels | 4x8 | To be set | Wheels | Chicken tractor |
 
-Overall heights above the ground are roughly 8 ft for Farmhouse, 8 ft 5 in for Garden cottage, 8 ft 8 in for Modern, 8 ft 2 in for A-frame, 8 ft 8 in for Saltbox, 8 ft 5 in for Loft, 8 ft 10 in for Breezeway and 9 ft for Homestead. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
-
-A gable leaves Homestead about 4 in shorter: its ridge is as high as the front wall under a slanted roof. Section 12 of the reference take-off has the details.
+Overall heights above the ground are roughly 8 ft for Farmhouse, 8 ft 5 in for Garden cottage, 8 ft 8 in for Modern, 8 ft 2 in for A-frame, 8 ft 8 in for Saltbox, 8 ft 5 in for Loft, 9 ft 11 in for Porch coop and 9 ft 10 in for Little barn. Pavers are set flush with the ground, so run panels leave no gap to dig through. The engine calculates and shows this, because many places limit height.
 
 ### 7.2 Runs
 
-- Saltbox and Homestead can have no run, an **attached** run or a **detached** run. Loft and Breezeway include theirs.
+- Saltbox can have no run, an **attached** run or a **detached** run. Loft includes its own.
 - **Farmhouse** can have a run behind it, 4 ft wide and 4, 6 or 8 ft long, under its own roof. The space below the coop is closed in with mesh and counts as part of the run. A 4 ft run holds 5 hens at most, and the longer ones 6. The rest of this list is about the other runs.
 - **Garden cottage** can have a run behind it, as wide as the coop and 8, 12 or 16 ft long, under its own roof. They hold 6, 10 and 12 hens at most. Its chicken door then moves to the back wall. The other runs are taller than its eaves, so they don't fit.
 - **Modern** can have the same three lengths behind it, 6 ft wide, under its own roof. They hold 6, 9 and 12 hens at most. Its chicken door moves to the low end of the back wall.
-- Other runs are 8 ft wide and 8, 12 or 16 ft long. Defaults: 8x8 for Saltbox, 8x16 for Homestead.
-- **Attached:** the coop's side wall replaces one run panel on Saltbox and two on Homestead. On Saltbox the run lines up with the back wall and extends 4 ft past the front.
+- Other runs are 8 ft wide and 8, 12 or 16 ft long. Porch coop and Little barn can have the same three lengths behind them, under their own roofs, as wide as the coop. Both suggest 12 ft.
+- **Attached:** the coop's side wall replaces one run panel on Saltbox. The run lines up with the back wall and extends 4 ft past the front.
 - Panel count is `(2 x length + 2 x width - shared side) / 48`. The first front panel carries the gate, which hangs in a 36-1/2 in opening between one upright and a gate post, under the panel's mid rail.
 - The end panels cover the ends of the front and back panels, so a run is exactly 8 ft wide. An attached run starts at the outside of the coop's corner trim, and on Saltbox the 4 ft of extra side panel butts against the front of that trim.
 - The top is covered in hardware cloth, in 4 ft strips clamped down by a joist on edge at every seam. The site must warn that a mesh top can collect heavy snow.
 - A 24 in hardware cloth apron lies flat around the outside to stop digging.
-- **After launch:** a roofed run using Breezeway's panels.
 
 ### 7.3 Options
 
 | Option | Choices | Default |
 |---|---|---|
-| Roof shape | Slanted; gable on Homestead. Farmhouse, Garden cottage, A-frame, Saltbox and Loft are always gables, and Modern is always slanted | Slanted |
+| Roof shape | Not a choice. See section 3 | Per coop |
 | Roof material | Metal, shingle. A-frame: metal only | Metal |
 | Floor | Bare plywood, sheet vinyl | Vinyl |
 | Window type | Ready-made sliding window, screened opening with hinged shutter | Sliding glass |
@@ -293,7 +294,7 @@ A gable leaves Homestead about 4 in shorter: its ridge is as high as the front w
 
 ### 7.4 Opening positions
 
-Bays are numbered left to right on the front and back, and front to back on the sides. F front, B back, L left, R right, P the Breezeway partition.
+Bays are numbered left to right on the front and back, and front to back on the sides. F front, B back, L left, R right.
 
 | Model | Access | Chicken door | Nest banks, in order | Windows, in order | Default windows |
 |---|---|---|---|---|---:|
@@ -303,13 +304,12 @@ Bays are numbered left to right on the front and back, and front to back on the 
 | A-frame | Roof hatch on the right | Middle of the front, onto the porch | Middle of the back | One square one over the chicken door, always | 0 |
 | Saltbox | F2 and F3 together | Back of the right end | Middle of the left end | F1, F4, front of the right end, B1, B4 | 3 |
 | Loft | Middle of the front | Right bay of the back | Middle of the right side | Middle of the left side, and always a square one in the front peak | 1 |
-| Breezeway | P2 and P3 together | P4 | L2, L3 | F1, F2, B1, B2 | 1 |
-| Homestead | Walk-in door F3 and F4 | R4 | B2, B3, B1, B4 | L2, R2, L3, R3, F1, F2 | 2 |
-| Homestead, gable | Walk-in door F1 and F2 | F4, or R1 with an attached run | L2, L3, L1, L4 | F3, R2, B3, B2, R3, R4 | 2 |
+| Porch coop | Middle of the front | L4, or the middle of the back with a run | Middle of the right side | Both sides of the door, L2, both ends of the right side, and always the long one over the nest box | 3 |
+| Little barn | Middle of the front, two doors | Middle of the back | Middle of the right side, then of the left side | Both sides of the doors, both ends of the right side, both ends of the left side | 4 |
 
-A gable Homestead has a peaked end facing front, with the doors and a window in it. No nest bank and window ever want the same bay. A mirrored layout is a later feature.
+No nest bank and window ever want the same bay. A mirrored layout is a later feature.
 
-Roosts sit in lift-out brackets. On Cottage the bar runs lengthwise, 14 in from the front wall. On Homestead two bars run along the left wall, or across the back under a gable. On Cottage the nest boxes are 10 in above the floor, below the bar. On Farmhouse one bar runs front to back along the left wall. On Garden cottage and Modern two bars run along the back.
+Roosts sit in lift-out brackets, higher than the nest boxes. On Farmhouse one bar runs front to back along the left wall. On Saltbox the bar runs side to side along the back. On the walk-in coops two bars run along the back.
 
 ## 8. Take-off engine
 
@@ -342,9 +342,8 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Item | Rule |
 |---|---|
 | Deck plywood | Floor area / 32, rounded up to half sheets |
-| Roof sheathing (shingle; metal on every model but Breezeway) | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
-| Nest bank and ramp plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came out one sheet over on Homestead |
-| Purlins (metal on Breezeway) | 6 rows, no sheathing |
+| Roof sheathing  | From the same sheet layout, never turned: the 8 ft side runs across the rafters |
+| Nest bank and ramp plywood | Laid out on 4x8 sheets together with the roof sheathing, then counted. An area rule (10.7 sq ft per bank x 1.15 / 32) came out one sheet over on the first 8x8 coop |
 | Farmhouse roofing | Both sides are 40 in, so three pieces come from a 10 ft panel. The nest box lid takes one more piece, or 14 sq ft of shingles |
 | Modern roofing | One 8 ft panel per 24 in of roof width, rounded up, plus one for the lid |
 | A-frame roofing | Three 8 ft panels on the left and four on the right. The nest box lid comes from the hatch's offcuts |
@@ -362,22 +361,25 @@ Every siding piece is one full 48 in sheet wide, so siding uses the same length-
 | Rubber strip | Per foot, the width of each nest box, rounded up |
 | Roof fasteners | Shingle: 1 box. Panels: roof area / 70, rounded up |
 | Vinyl | Floor area x 1.25, rounded up, plus 1 adhesive kit |
-| Hardware cloth, eaves | Two strips, front and back, as long as the wall line (8 ft on Homestead, 12 ft on Breezeway). 8 in tall. Divide the area by 4 ft to get roll feet. On the steep roofs, two 6 in strips along the low edges, run included |
+| Hardware cloth, eaves | Two strips, front and back, as long as the wall line. 8 in tall. Divide the area by 4 ft to get roll feet. On the steep roofs, two 6 in strips along the low edges, run included |
 | Hardware cloth, coop | 0.5 ft per window, or 1 ft per 18x23 screened window, plus 1 ft for patches |
-| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 32-3/4 in under an attached Saltbox or 1 ft under an attached Homestead. All in feet |
-| Hardware cloth, built-in run | Loft: as Farmhouse's run, with 27-1/2 in under three sides of the coop. Breezeway: 94.5 and 71.4 in twice each, 92 and 80 in for the far end, four of 32.6 in under the coop, 20 ft of apron |
+| Hardware cloth, add-on run | 6 ft per panel, plus (length / 4) x width for the top, plus half the outside perimeter for the apron, plus 32-3/4 in under an attached Saltbox. All in feet |
+| Hardware cloth, built-in run | Loft: as Farmhouse's run, with 27-1/2 in under three sides of the coop. |
 | Hardware cloth, Farmhouse run | Each side panel's height, the end up to its peak, 16 in under three sides of the coop, and half the whole outside perimeter for the apron |
 | Hardware cloth, Garden cottage run | Each side panel's height, two strips up to the peak at the end, the gate's height, half the length of the apron on three sides, and 1 ft for the strip behind the skids |
 | Hardware cloth, Modern run | The same, with one full strip and one half strip up to the roof at the end |
 | Hardware cloth rolls | 24 in x 10 ft rolls, 1 per 5 ft, if 10 ft or less is needed and that is cheapest. Otherwise the cheapest mix of 25, 50 and 100 ft rolls that covers it |
-| Hinge pairs | 1 per access door, nest bank, shutter and run gate; 2 for a walk-in door, a roof hatch and the Breezeway, Farmhouse, Garden cottage, Modern and Loft gates |
-| Latches | 2 per door, hatch, gate and nest bank; 1 per shutter. Saltbox's two doors share 2 |
-| Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter in a gable, which has twice as many |
-| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Loft and 8 on Breezeway. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So do Garden cottage and Modern runs, plus 1 under the ridge post of a 12 or 16 ft Garden cottage one |
-| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage and Modern: 4, plus 2 for an 8 ft run or 4 for a longer one. A-frame: 4. Breezeway and Loft: 6. Saltbox and Homestead: 4, plus 2 for every 8 ft of add-on run |
-| 3 in screws | 1 box for Farmhouse, A-frame and Saltbox, 2 for Garden cottage, Modern, Loft, Breezeway and Homestead, 1 more per add-on run |
+| T-hinges, 6 in | 2 per raised door and run gate; 3 per walk-in door. So 4 on Saltbox's pair and 6 on Little barn's |
+| Small hinge pairs | 1 per nest box lid and shutter, 2 for the roof hatch |
+| Barrel bolts, 4 in | 2 per door, hatch and gate, and 1 per shutter. A pair of doors has 2 across the joint and 2 more inside the second door, into the header and the floor |
+| Spring clips | 1 per bolt outside, so that a raccoon cannot slide it. None on the bolts inside a pair of doors |
+| Toggle latches | 2 per nest box lid. They pull it down on its seal, and have a catch that has to be moved first |
+| Rafter ties | 2 per rafter, not counting fly rafters; 1 per rafter on roofs with two sides, which have twice as many. Little barn: 1 on each top and side rafter, at the beam or the wall |
+| Pavers | 1 per leg, 9 for skids, 1 per add-on run panel; plus 4 on Loft. A Farmhouse run takes 2 per panel joint and end: 4 for a 4 ft run, 6 for the others. So do the other runs under a coop's own roof, plus 1 under the ridge post of a 12 or 16 ft one, and 3 on Little barn. Porch coop has 4 more under its porch posts |
+| Ground anchors | Farmhouse: 4, or 6 with a run. Garden cottage and Modern: 4, plus 2 for an 8 ft run or 4 for a longer one. A-frame: 4. Loft: 6. Saltbox: 4, plus 2 for every 8 ft of add-on run. Little barn: the same as Garden cottage. Porch coop: 2 more than that |
+| 3 in screws | 1 box for Farmhouse, A-frame and Saltbox, 2 for Garden cottage, Modern, Loft, Porch coop and Little barn, 1 more per add-on run |
 | Other fixed items | 1 box of 1-5/8 in screws, 2 caulk, 1 automatic chicken door; 1 box of mesh screws per 50 ft of hardware cloth |
-| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Saltbox 115, Loft 75, Breezeway 150, Homestead 216, or 232 with a gable |
+| Stain | (Siding area + 5 per nest bank) x 1.6 / 250, rounded up. Areas: Farmhouse 110, Garden cottage 175, Modern 190, A-frame 55, Saltbox 115, Loft 75, Porch coop 220, Little barn 220 |
 
 A shutter window uses the same framing and trim as a glass one, but no window unit: the siding cut-out is the shutter.
 
@@ -390,7 +392,7 @@ roomy birds = min(floor / 5, run / 10, roost inches / 10, nest boxes x 4)  each 
 
 On A-frame, only floor with at least 9 in of headroom counts: 25 of its 30 sq ft.
 
-Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on A-frame, 41 on Loft, 89 on Saltbox and Breezeway, and 178 on Homestead. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
+Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on A-frame, 41 on Loft, 89 on Saltbox, 146 on Porch coop and 178 on Little barn. With no run, or a detached one, leave the run out of the formula and show a note about outdoor space.
 
 ### 8.5 Messages to the user
 
@@ -402,7 +404,7 @@ Roost length is 65 in on Farmhouse, 146 on Garden cottage, 130 on Modern, 92 on 
 | Total footprint over 120 sq ft | Note | Often the point where permits start. Local rules vary |
 | Every design | Note | Check zoning, setbacks and HOA rules before building |
 
-Saltbox with an 8x8 run is 96 sq ft in total. Homestead with an 8x16 run is 192, so it should show the permit note.
+Saltbox with an 8x8 run is 96 sq ft in total. Little barn with a 16 ft run is 192, so it should show the permit note.
 
 ## 9. Prices and estimate
 
@@ -419,6 +421,7 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `SPF-2x6x10` | 2x6x10 | 9.75 | Assumed |
 | `PT-2x4x8` | Pressure-treated 2x4x8 | 4.90 | Listing, 4.48 to 4.88 |
 | `PT-4x4x8` | Pressure-treated 4x4x8 | 11.50 | Assumed |
+| `PT-4x4x10` | Pressure-treated 4x4x10 | 15.50 | Assumed |
 | `PINE-1x4x8` | 1x4x8 trim | 6.00 | Assumed |
 | `PINE-1x2x8` | 1x2x8 trim | 3.00 | Assumed |
 | `T111-19/32` | T1-11 siding 4x8, stamped 24 in span | 44.78 | Listing |
@@ -437,6 +440,8 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `RIDGECAP-10` | Ridge cap, 10 ft | 22.00 | Assumed |
 | `SIDETRIM-10` | Metal roof side (gable) trim, 10 ft | 18.00 | Assumed |
 | `HIGHCAP-10` | High-edge cap for a one-slope roof, 10 ft | 20.00 | Assumed |
+| `BENDTRIM-10` | Bent trim for the bend in a barn roof, 10 ft | 20.00 | Assumed |
+| `ZFLASH-10` | Z-flashing for the joint between siding sheets, 10 ft | 9.00 | Assumed |
 | `EPDM-5x5` | EPDM rubber sheet, 5 x 5 ft | 25.00 | Assumed |
 | `RIDGECLOSURE` | Foam closure strips, 12 ft pack | 8.00 | Assumed |
 | `BUTYL` | Butyl sealing tape, 50 ft roll | 12.00 | Assumed |
@@ -454,8 +459,11 @@ These prices make the site usable on day one. **"Listing" means a retailer price
 | `SCREW-HC` | Screws and washers for hardware cloth | 15.00 | Assumed |
 | `ROOF-FAST` | Roofing nails or gasketed screws | 15.00 | Assumed |
 | `TIE` | Rafter tie | 0.90 | Assumed |
-| `HINGE-PR` | Exterior hinge pair | 8.00 | Assumed |
-| `LATCH` | Two-step predator-resistant latch | 8.00 | Assumed |
+| `HINGE-PR` | Small exterior hinges, pair | 8.00 | Assumed |
+| `THINGE` | T-hinge, 6 in, black | 8.00 | A Home Depot listing shows 8.68 |
+| `BOLT` | Barrel bolt, 4 in, black, with a hole for a clip | 7.00 | Assumed |
+| `CLIP` | Spring clip for a barrel bolt | 2.00 | Assumed |
+| `LATCH` | Toggle latch for a lid, with a safety catch | 8.00 | Assumed |
 | `AUTODOOR` | Automatic chicken door | 130.00 | Common battery models sold for $109 to $139 in December 2026 |
 | `RUBBER-FT` | EPDM rubber strip, 6 in wide, per ft | 2.00 | Assumed |
 | `CAULK` | Exterior caulk | 7.00 | Assumed |
@@ -469,31 +477,35 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 | Default design, metal roof | Materials | With 10% contingency |
 |---|---:|---:|
-| Farmhouse | $1,508 | $1,659 |
-| Farmhouse + matching 4x4 run | $1,978 | $2,176 |
-| Farmhouse + matching 4x6 run | $2,175 | $2,392 |
-| Farmhouse + matching 4x8 run | $2,224 | $2,447 |
-| Garden cottage | $2,306 | $2,537 |
-| Garden cottage + long window and vent | $2,402 | $2,643 |
-| Garden cottage + matching 8 ft run | $3,072 | $3,379 |
-| Garden cottage + matching 12 ft run | $3,390 | $3,729 |
-| Garden cottage + matching 16 ft run | $3,618 | $3,979 |
-| Modern | $1,997 | $2,197 |
-| Modern + matching 8 ft run | $2,701 | $2,971 |
-| Modern + matching 12 ft run | $2,941 | $3,235 |
-| Modern + matching 16 ft run | $3,190 | $3,510 |
-| A-frame | $1,625 | $1,787 |
-| Saltbox | $1,692 | $1,861 |
-| Saltbox + attached 8x8 run | $2,153 | $2,368 |
-| Loft | $1,779 | $1,957 |
-| Breezeway | $2,124 | $2,337 |
-| Homestead | $2,137 | $2,350 |
-| Homestead, gable roof | $2,164 | $2,380 |
-| Homestead + attached 8x16 run | $2,798 | $3,077 |
+| Farmhouse | $1,518 | $1,670 |
+| Farmhouse + matching 4x4 run | $1,990 | $2,189 |
+| Farmhouse + matching 4x6 run | $2,187 | $2,406 |
+| Farmhouse + matching 4x8 run | $2,236 | $2,460 |
+| Garden cottage | $2,316 | $2,548 |
+| Garden cottage + long window and vent | $2,412 | $2,654 |
+| Garden cottage + matching 8 ft run | $3,084 | $3,392 |
+| Garden cottage + matching 12 ft run | $3,402 | $3,742 |
+| Garden cottage + matching 16 ft run | $3,630 | $3,993 |
+| Modern | $2,007 | $2,208 |
+| Modern + matching 8 ft run | $2,713 | $2,984 |
+| Modern + matching 12 ft run | $2,953 | $3,248 |
+| Modern + matching 16 ft run | $3,202 | $3,523 |
+| A-frame | $1,627 | $1,789 |
+| Saltbox | $1,724 | $1,897 |
+| Saltbox + attached 8x8 run | $2,195 | $2,414 |
+| Loft | $1,791 | $1,971 |
+| Porch coop | $2,821 | $3,103 |
+| Porch coop + matching 8 ft run | $3,607 | $3,968 |
+| Porch coop + matching 12 ft run | $3,883 | $4,272 |
+| Porch coop + matching 16 ft run | $4,206 | $4,627 |
+| Little barn | $2,791 | $3,070 |
+| Little barn + matching 8 ft run | $3,750 | $4,125 |
+| Little barn + matching 12 ft run | $4,194 | $4,613 |
+| Little barn + matching 16 ft run | $4,462 | $4,908 |
 
 - Show the estimate rounded to the nearest $10, labeled "rough estimate, materials only", with the date prices were last checked.
 - Show what each choice does to the estimate next to it, including contingency and tax, so the numbers add up. Examples on Saltbox: vinyl floor +$86, shingles instead of metal -$30.
-- Offer "ways to save". Saltbox with a shingle roof, bare floor and no windows drops to about $1,370 before contingency.
+- Offer "ways to save". Saltbox with a shingle roof, bare floor and no windows drops to about $1,400 before contingency.
 - Let the user overwrite any price or mark an item "already have it". Save this on their device and offer a reset. Scrap lumber is common, so this matters.
 - Tools are listed separately and are not in the estimate.
 
@@ -518,7 +530,7 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 
 - **Browse:** choose a model, then adjust it.
 - **Help me choose:** five questions on one page. How many hens? In a run or loose in the yard? How much room? Do you want to walk inside? What budget? The answer changes as they go.
-  - It suggests the cheapest coop, with or without a run, that fits every answer and holds the flock at its *roomy* figure. It also suggests the next one of another model, and says why each fits. Breezeway and Homestead are due for a redesign, so they come after any other coop that fits as well.
+  - It suggests the cheapest coop, with or without a run, that fits every answer and holds the flock at its *roomy* figure. It also suggests the next one of another model, and says why each fits.
   - If nothing fits everything, it says so and shows the closest one with what it misses. The number of hens matters most, then the run, room, walking in, budget and last a snug fit.
   - Room is measured around the coop, its roof, nest boxes and run, but not the mesh lying on the ground.
   - The answers are in the page address, and the designer opens with the same number of hens.
@@ -615,10 +627,10 @@ The one-day goal covers **on-site assembly after shop preparation**, not cutting
 | Design | Two-person on-site target |
 |---|---|
 | Loft, Saltbox | 1 day |
-| Saltbox + 8x8 run, Breezeway | 1 long day; confirm on the first build |
-| Homestead, with or without run | Plan 2 days until timed |
+| Saltbox + 8x8 run | 1 long day; confirm on the first build |
+| Porch coop and Little barn, with or without run | Plan 2 days until timed |
 
-Homestead's 8 ft walls are heavy with siding attached, so side them after standing or bring a third person.
+Porch coop's side walls and the ends of Little barn are heavy with siding attached, so side them after standing or bring a third person.
 
 ### 11.3 Shop packet
 
@@ -672,13 +684,13 @@ docs/
 The code in `src/engine/types.ts` and `src/engine/design.ts` is the authority. In outline:
 
 ```ts
-type ModelId = 'farmhouse' | 'garden' | 'modern' | 'aframe' | 'saltbox' | 'loft' | 'breezeway' | 'homestead';
+type ModelId = 'farmhouse' | 'garden' | 'modern' | 'aframe' | 'saltbox' | 'loft' | 'porch' | 'barn';
 
 interface Design {
   v: 1;
   model: ModelId;
   roof: 'metal' | 'shingle';
-  roofShape: 'slant' | 'gable';
+  roofShape: 'slant' | 'gable' | 'gambrel';
   floor: 'bare' | 'vinyl';
   windows: { type: 'slider' | 'shutter'; size: '12x18' | '18x23'; count: number };
   nestBanks: number;
@@ -790,7 +802,7 @@ Finish Cottage from end to end before adding models. It exercises every part of 
 |---|---|---|
 | V1 | Rafter sizes and spacing against the current IRC or AWC span tables for the owner's snow load, especially 2x6 at 24 in over 8 ft | Structural. Research did not find a usable table |
 | V2 | 2x4 deck joists at 24 in, legs and bracing with birds, bedding and a person's weight | Structural |
-| V3 | The rain edges in 6.5 against the makers' own instructions for the shingles, panels and trim bought | Only search summaries could be read. Also decide whether Breezeway's metal roof needs plywood over the coop |
+| V3 | The rain edges in 6.5 against the makers' own instructions for the shingles, panels and trim bought | Only search summaries could be read. |
 | V4 | Window rough openings against the exact product bought | Listings vary by seller |
 | V5 | Wind anchoring for every raised coop and mesh run | Every coop and run has anchors now, but nobody has checked their number or strength. Tall light coops can tip |
 | V9 | Farmhouse's 9:12 roof framing, front header and nest box brackets | Structural |

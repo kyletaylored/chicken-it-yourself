@@ -50,5 +50,9 @@
   "BUTYL": 12,
   "RUBBER-FT": 2,
   "PT-4x4x10": 15.5,
-  "ZFLASH-10": 9
+  "ZFLASH-10": 9,
+  "BENDTRIM-10": 20,
+  "THINGE": 8,
+  "BOLT": 7,
+  "CLIP": 2
 }

@@ -62,7 +62,6 @@ export interface SteepRoof {
 export const steepRoofSize = (D: number, length = LENGTH, frontOverhang = OVERHANG) => ({
   roofLengthIn: 2 * length,
   roofWidthIn: D + frontOverhang + OVERHANG,
-  roofRise: 9 as const,
 });
 
 /** Underside of the rafters at a distance from the left face of the framing, above the ground. */

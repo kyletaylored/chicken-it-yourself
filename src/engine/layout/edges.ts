@@ -22,6 +22,8 @@ export interface EdgePlane {
   top(t: number): Point;
   /** Lower end of the roofing. */
   end: number;
+  /** It ends at a bend in the roof, which has its own flashing. */
+  bend?: boolean;
 }
 
 export interface EdgeSpec {
@@ -43,7 +45,7 @@ export function edgeMetal({ add }: Kit, spec: EdgeSpec, planes: readonly EdgePla
   const { roof, along, ends, deck } = spec;
   const [from, to] = ends;
   const loose = { solid: false };
-  for (const { tag, at, low, high, top, end } of planes) {
+  for (const { tag, at, low, high, top, end, bend } of planes) {
     const id = (name: string) => `${name}${tag && `-${tag}`}`;
     const drip = [
       at(low - 2.5, deck),
@@ -56,7 +58,7 @@ export function edgeMetal({ add }: Kit, spec: EdgeSpec, planes: readonly EdgePla
       at(low - 2.5, deck + METAL),
     ];
     const lowEdge = prism(along, from, to, drip);
-    add(id('DRIP-EDGE'), 'Drip edge', 'roof', 'FLASHING', ITEM, lowEdge, 'roof', loose);
+    if (!bend) add(id('DRIP-EDGE'), 'Drip edge', 'roof', 'FLASHING', ITEM, lowEdge, 'roof', loose);
 
     // At the sloping ends, a face on the rake board and, over metal roofing, a lip on top.
     const upper = roof === 'metal' ? deck + OVER_ROOFING.metal : deck + METAL;

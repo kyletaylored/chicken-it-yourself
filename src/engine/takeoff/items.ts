@@ -34,14 +34,17 @@ export function areaAndCountItems(
 
   // Counted from the layout: going by area came up a sheet short on some designs.
   buy('CDX-15/32', sheets.filter((s) => s.sku === 'CDX-15/32').length);
-  const gable = design.roofShape === 'gable';
+  const gable = design.roofShape !== 'slant';
   // Both low edges of a gable, and the foam and tape under both sides of its ridge cap.
   const sides = gable ? 2 : 1;
   const lowEdges = sides * roofWidthIn;
+  // A barn roof bends on each side, where the upper roofing ends over trim on the lower.
+  const bends = design.roofShape === 'gambrel' ? 2 * roofWidthIn : 0;
   const slopingEdges = 2 * roofLengthIn;
   /** 10 ft lengths, with 5% for laps and corners. */
   const lengths = (inches: number) => Math.ceil((inches * 1.05) / 120);
   if (!gable) buy('HIGHCAP-10', lengths(roofWidthIn));
+  if (bends) buy('BENDTRIM-10', lengths(bends));
   if (design.roof === 'shingle') {
     buy('UNDERLAY', 1);
     buy('DRIP-10', lengths(lowEdges + slopingEdges));
@@ -62,20 +65,19 @@ export function areaAndCountItems(
     buy(whole ? 'METAL-26x8' : 'METAL-26x10', panels);
     if (gable) buy('RIDGECAP-10', Math.ceil(roofWidthIn / 120));
     // The strips under the low edge and under the cap have opposite shapes, so they are not shared.
-    buy('RIDGECLOSURE', 2 * Math.ceil(lowEdges / 144));
-    // Under the closures and the side trim. Below 4 in 12, between the panels too.
-    const laps = facts.roofRise < 4 ? (across - 1) * roofLengthIn : 0;
-    buy('BUTYL', Math.ceil((2 * lowEdges + slopingEdges + laps) / 600));
+    buy('RIDGECLOSURE', 2 * Math.ceil((lowEdges + bends) / 144));
+    // Under the closures and the side trim.
+    buy('BUTYL', Math.ceil((2 * (lowEdges + bends) + slopingEdges) / 600));
     buy('ROOF-FAST', Math.ceil(roofArea / 70));
   }
   for (const { name, shape } of parts)
     if (name === 'Nest lid seal') buy('RUBBER-FT', Math.ceil((shape.to - shape.from) / 12));
   // One where each rafter crosses a wall: twice under a slanted roof, once in each half of a gable.
-  buy('TIE', (gable ? 1 : 2) * count((p) => p.name === 'Rafter'));
+  const rafters = count((p) => /^(Rafter|Top rafter|Side rafter)$/.test(p.name));
+  buy('TIE', (gable ? 1 : 2) * rafters);
 
   const { count: windows, type, size } = design.windows;
   const named = (name: string) => count((p) => p.name === name);
-  const [doors, walkIn, gates] = [named('Access door'), named('Walk-in door'), named('Gate mesh')];
   if (type === 'slider') buy(`WIN-${size}`, windows);
   buy(
     'WIN-10x35',
@@ -94,18 +96,20 @@ export function areaAndCountItems(
   const hatches = named('Hatch plywood');
   for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'EPDM-5x5'] as const) buy(sku, hatches);
   const shutters = type === 'shutter' ? windows : 0;
-  // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
-  const tallGate = ['porch', 'farmhouse', 'garden', 'modern', 'loft'].includes(design.model);
-  const gatePairs = tallGate ? 2 * gates : gates;
-  buy('HINGE-PR', doors + 2 * (walkIn + hatches) + gatePairs + design.nestBanks + shutters);
-  // Saltbox's two doors share theirs, across the joint.
-  const latched = (design.model === 'saltbox' ? 1 : doors) + walkIn + hatches + gates;
-  buy('LATCH', 2 * (latched + design.nestBanks) + shutters);
+  // The hatch's and lids' hinges are out of sight under a rubber strip, so they are not drawn.
+  buy('HINGE-PR', 2 * hatches + design.nestBanks + shutters);
+  const whole = (name: string) => count((p) => p.name === name && !p.unit);
+  buy('THINGE', whole('T-hinge'));
+  const bolts = whole('Barrel bolt');
+  buy('BOLT', bolts);
+  // Raccoons can slide a plain bolt, but the ones inside are out of reach.
+  buy('CLIP', bolts - count((p) => p.id.includes('-INSIDE-BOLT-') && !p.unit));
+  buy('LATCH', whole('Lid latch'));
   buy('AUTODOOR', 1);
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
-  const large = ['garden', 'modern', 'loft', 'porch', 'homestead'].includes(design.model);
+  const large = ['garden', 'modern', 'loft', 'porch', 'barn'].includes(design.model);
   buy('SCREW-3', large ? 2 : 1);
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);

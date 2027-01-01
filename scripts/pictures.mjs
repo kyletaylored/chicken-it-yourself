@@ -17,8 +17,8 @@ const FULL_SCREEN = `
   .stage { position: fixed !important; z-index: 99; inset: 0; height: 100vh !important; }
   .stage-tools, .picked { visibility: hidden !important; }`;
 
-const models = ['farmhouse', 'garden', 'modern', 'aframe', 'saltbox', 'loft', 'porch', 'homestead'];
-const runs = { farmhouse: 96, garden: 144, modern: 144, saltbox: 96, porch: 144, homestead: 192 };
+const models = ['farmhouse', 'garden', 'modern', 'aframe', 'saltbox', 'loft', 'porch', 'barn'];
+const runs = { farmhouse: 96, garden: 144, modern: 144, saltbox: 96, porch: 144, barn: 144 };
 const VIEWS = ['front', 'back', 'inside'];
 const all = [
   ...models.map((id) => ({ name: id, query: `?m=${id}`, width: 1280, height: 960, out: 960 })),

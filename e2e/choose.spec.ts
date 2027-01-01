@@ -8,7 +8,7 @@ test('A1: helps someone choose, and opens the coop in the designer', async ({ pa
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your coop');
   const pick = page.getByRole('region', { name: 'Our pick' });
   await expect(pick.getByRole('heading', { level: 3 })).toHaveText('Saltbox with an 8 ft run');
-  await expect(pick).toContainText('About $2,370 in materials');
+  await expect(pick).toContainText('About $2,410 in materials');
   await noOverflow(page);
 
   await page.getByRole('radio', { name: 'Yes' }).check();
@@ -23,7 +23,7 @@ test('A1: helps someone choose, and opens the coop in the designer', async ({ pa
   await pick.getByRole('link', { name: /Make it yours/ }).click();
   await expect(canvas(page)).toBeVisible();
   await expect(page).toHaveURL(/m=garden.*run=attached-192/);
-  await expect(page.locator('.total')).toHaveText('About $3,980');
+  await expect(page.locator('.total')).toHaveText('About $3,990');
   await expect(page.getByLabel('Hens you want')).toHaveValue('10');
 
   await page.goBack();

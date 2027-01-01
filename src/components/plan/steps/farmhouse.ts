@@ -16,6 +16,11 @@ import {
   DOOR_NEEDS,
   DIG,
   TIGHTEN,
+  BOLTS,
+  CLIPPED,
+  insideBolts,
+  SHUTTERS,
+  SHUTTER_NEEDS,
 } from './shared';
 
 export function farmhouse({ design, parts, facts }: Layout): Draft[] {
@@ -203,7 +208,14 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
     id: 'trim',
     title: `Stain the siding, then fit the ${openings ? 'windows and trim' : 'trim'}`,
     adds: (p) => /^(windows|trim)-/.test(p.assembly) && !(run && backTrim(p)),
-    needs: ['Brush or roller', 'stain', 'caulk gun', 'drill', '1-5/8 in screws'],
+    needs: [
+      'Brush or roller',
+      'stain',
+      'caulk gun',
+      'drill',
+      '1-5/8 in screws',
+      ...(windows.count && windows.type === 'shutter' ? SHUTTER_NEEDS : []),
+    ],
     how: [
       'Stain the siding, bottom edges and cut edges first. Let it dry.',
       ...(!openings
@@ -213,9 +225,7 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
               "Screw hardware cloth over each window opening from the inside. A window screen won't stop a raccoon.",
               "Run caulk behind the window's flange along the top and sides, not the bottom. Screw the window on, then put its trim around it.",
             ]
-          : [
-              'Screw hardware cloth over each window opening. Put up the trim, then hang the shutters.',
-            ]),
+          : [SHUTTERS]),
       `Put up the corner boards. The ones on the front${run ? '' : ' and back'} cover the edges of the ones on the sides.`,
       'Fit the skirt boards between them, then the boards around the barn door.',
       'Caulk where trim meets siding, except along the bottom.',
@@ -249,16 +259,9 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
     title: 'Close in the run',
     adds: (p) => isIn('gate', 'apron')(p) || (isIn('run-back', 'base')(p) && p.layer === 'mesh'),
     from: BACK,
-    needs: [
-      'Tin snips',
-      'gloves',
-      'drill',
-      'mesh screws and washers',
-      'a pair of hinges',
-      'two latches',
-    ],
+    needs: ['Tin snips', 'gloves', 'drill', 'mesh screws and washers', 'two 6 in T-hinges', BOLTS],
     how: [
-      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth and hang it.',
+      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth, hang it and add both bolts.',
       'Cover the end of the run with hardware cloth, up into the peak.',
       'Close the front and both sides under the coop with hardware cloth, from the ground up to the frame.',
       'Lay a 24 in strip flat on the ground around the outside. Screw its inner edge to the bottom boards, and cover it with soil or stones. It stops anything that digs.',
@@ -278,7 +281,7 @@ export function farmhouse({ design, parts, facts }: Layout): Draft[] {
       TIGHTEN,
       DOOR_BEDDING,
     ],
-    check: 'Every latch takes two steps to open. Raccoons can manage one.',
+    check: CLIPPED,
   };
 
   return [
@@ -344,7 +347,14 @@ export const hungNests = (roof: Design['roof'], nests = 3): Draft => ({
   title: 'Build the nest box',
   adds: (p) => p.assembly.startsWith('nests-'),
   from: [1, -0.75, 0.55],
-  needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'a pair of hinges', 'two latches'],
+  needs: [
+    'Drill',
+    'level',
+    '3 in screws',
+    '1-5/8 in screws',
+    'two small hinges',
+    'two toggle latches',
+  ],
   how: [
     'Screw the frame together: two rails with an arm between them at each end. Screw it to the sill, with its top 1/2 in below the opening, and a cleat under each end, into the floor frame.',
     `Screw the ends to the frame, the cleats and the wall. Then add the front, the floor and ${nests > 2 ? 'the two dividers, which reach' : 'the divider, which reaches'} through the wall.`,
@@ -367,18 +377,20 @@ export const barnDoors = (two = false): Draft => ({
     'Drill',
     'clamps',
     '1-5/8 in screws',
-    two ? '2 pairs of hinges' : 'a pair of hinges',
-    'two latches',
+    two ? 'four 6 in T-hinges' : 'two 6 in T-hinges',
+    two ? 'four barrel bolts' : BOLTS,
+    ...(two ? ['two spring clips'] : []),
   ],
   how: [
-    `Screw the battens across the inside of ${two ? 'each' : 'the'} piece you cut out of the front, 3 in from its top and bottom.`,
+    `Screw the battens across the inside of ${two ? 'each' : 'the'} piece you cut out of the front, ${two ? '1/4' : 3} in from its top and bottom.`,
     'Glue and screw the 1x4 frame to its face. The long brace runs from the bottom hinge up to the latch side, so it holds the door square. The short ones finish the X.',
     two
       ? 'Set each door in place, hinged on its outer edge. Screw the hinges through the 1x4s into the door, and into the stud beside it.'
       : 'Set the door in place with a 1/8 in gap all around. Screw the hinges through the 1x4s into the door, and through the trim into the stud.',
     two
-      ? 'The left door laps the right one by 1/2 in, so close the right one first. Put both latches across the joint.'
-      : 'Add both latches.',
+      ? 'The left door laps the right one by 1/2 in, so close the right one first. Put two bolts across the joint and clip them.'
+      : 'Add both bolts and clip them.',
+    ...(two ? [insideBolts('the board below the doors')] : []),
   ],
   check: two
     ? 'Both doors swing freely, and the left one holds the right one shut.'

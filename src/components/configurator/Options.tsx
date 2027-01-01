@@ -12,7 +12,6 @@ import type { ModelInfo } from '../../engine/catalog/models';
 import {
   COLORS,
   FLOORS,
-  ROOF_SHAPES,
   ROOFS,
   sortExtras,
   type Extra,
@@ -32,7 +31,6 @@ import {
   plural,
   ROOF_NAMES,
   roughly,
-  SHAPE_NAMES,
   shortSize,
   WINDOW_NAMES,
   windowSize,
@@ -132,17 +130,6 @@ const COOPS_WITH_RUN = Object.values(MODELS)
   .filter((m) => m.addOnRun)
   .map((m) => m.name);
 
-function shapeHelp({ roofShape }: Design, { roofShapes, name, builtInRun }: ModelInfo): string {
-  if (!roofShapes.includes('slant')) return 'Rain runs off both sides, away from the door.';
-  if (!roofShapes.includes('gable'))
-    return builtInRun
-      ? `The ${name}'s roof also covers its run, so it only comes slanted.`
-      : `The ${name} only comes slanted. Rain runs off the low side, away from the door.`;
-  return roofShape === 'gable'
-    ? 'Rain runs off the front and back, so expect drips by the doors.'
-    : 'Rain runs off the back, away from the doors.';
-}
-
 function windowHelp({ windows }: Design, model: ModelInfo): string | undefined {
   const text = [
     model.squareWindow &&
@@ -152,13 +139,6 @@ function windowHelp({ windows }: Design, model: ModelInfo): string | undefined {
   ];
   return text.filter(Boolean).join(' ') || undefined;
 }
-
-const RoofPicture = ({ shape }: { shape: Design['roofShape'] }) => (
-  <svg className="roof-picture" viewBox="0 0 48 32" aria-hidden="true">
-    <path className="wall" d={shape === 'gable' ? 'M9 16 24 6l15 10v14H9z' : 'M9 9l30 6v15H9z'} />
-    <path className="edge" d={shape === 'gable' ? 'M4 18 24 5l20 13' : 'M4 7l40 8'} />
-  </svg>
-);
 
 /** Every choice, a tab at a time, so the coop and the choice fit on the screen together. */
 export default function Options(props: Props) {
@@ -285,21 +265,6 @@ export default function Options(props: Props) {
     ),
     roof: (
       <>
-        <Group
-          {...shared}
-          id="roof-shape"
-          title="Roof shape"
-          columns={2}
-          tall
-          value={design.roofShape}
-          choices={ROOF_SHAPES.map((roofShape) => ({
-            value: roofShape,
-            name: SHAPE_NAMES[roofShape],
-            picture: <RoofPicture shape={roofShape} />,
-            ...(model.roofShapes.includes(roofShape) ? { change: { roofShape } } : {}),
-          }))}
-          help={shapeHelp(design, model)}
-        />
         <Group
           {...shared}
           id="roof"
@@ -565,8 +530,7 @@ function Savings({
   onChange(change: Change): void;
 }) {
   const { windows, run, nestBanks } = design;
-  const { defaults, maxNestBanks, maxWindows, nestsPerBank, roofs, roofShapes } =
-    MODELS[design.model];
+  const { defaults, maxNestBanks, maxWindows, nestsPerBank, roofs } = MODELS[design.model];
   const before = useRef<Record<string, Change>>({});
 
   const savings: Saving[] = [
@@ -577,16 +541,6 @@ function Savings({
           change: { roof },
           otherwise: { roof: roofs.find((r) => r !== roof)! },
         }))
-      : []),
-    ...(roofShapes.length > 1
-      ? [
-          {
-            name: 'Slanted roof',
-            on: design.roofShape === 'slant',
-            change: { roofShape: 'slant' as const },
-            otherwise: { roofShape: 'gable' as const },
-          },
-        ]
       : []),
     {
       name: 'Bare plywood floor',

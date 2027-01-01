@@ -17,6 +17,9 @@ import {
   seamLine,
   DIG,
   TIGHTEN,
+  BOLTS,
+  CLIPPED,
+  SHUTTER_NEEDS,
 } from './shared';
 
 export function modern({ design, parts, facts }: Layout): Draft[] {
@@ -243,12 +246,23 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     id: 'trim',
     title: 'Stain the siding, then fit the windows and trim',
     adds: (p) => /^(windows|trim)-/.test(p.assembly) && !(run && backTrim(p)),
-    needs: ['Brush or roller', 'stain', 'caulk gun', 'drill', '1-5/8 in screws'],
+    needs: [
+      'Brush or roller',
+      'stain',
+      'caulk gun',
+      'drill',
+      '1-5/8 in screws',
+      ...(shutters ? SHUTTER_NEEDS : []),
+    ],
     how: [
       'Stain the siding, bottom edges and cut edges first. Let it dry.',
       "Screw hardware cloth over each window opening from the inside, the long one too. A window screen won't stop a raccoon.",
       "Run caulk behind each window's flange along the top and sides, not the bottom. Screw the window on, then put its trim around it.",
-      ...(shutters ? ['Put up the trim at the other openings, then hang the shutters.'] : []),
+      ...(shutters
+        ? [
+            'Put up the trim at the other openings, then hang each shutter on two small hinges. Its bolt slides up into the trim, through a 1/2 in hole.',
+          ]
+        : []),
       `Put up the corner boards. The ones on the front${run ? '' : ' and back'} cover the edges of the ones on the sides. Then fit the boards around the door.`,
       'Caulk where trim meets siding, except along the bottom.',
     ],
@@ -260,7 +274,14 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     title: 'Build the nest box',
     adds: isIn('nests-right'),
     from: [1, -0.75, 0.55],
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'a pair of hinges', 'two latches'],
+    needs: [
+      'Drill',
+      'level',
+      '3 in screws',
+      '1-5/8 in screws',
+      'two small hinges',
+      'two toggle latches',
+    ],
     how: [
       'Screw the frame together: two rails with an arm between them at each end. Screw it to the sill, with its top 1/2 in below the opening, and a cleat under each end, into the floor frame.',
       'Screw the ends to the frame, the cleats and the wall. Then add the front, the floor and the two dividers, which reach through the wall.',
@@ -278,12 +299,12 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     adds: (p) => p.assembly === 'doors' && p.name !== 'Walk-in door',
     places: (p) => p.name === 'Walk-in door',
     from: [0.35, -1, 0.25],
-    needs: ['Drill', 'clamps', '1-5/8 in screws', 'three strap hinges', 'two latches'],
+    needs: ['Drill', 'clamps', '1-5/8 in screws', 'three 6 in T-hinges', BOLTS],
     how: [
       'Screw the 2x3 frame to the back of the piece you cut out of the front: a stile down each side and three rails between them. Leave 1 in of siding showing all around.',
       'Glue and screw the 1x4s to its face: one down each side, then one across the top and one across the bottom.',
       'Set the door in its hole with an even gap all around. Screw the hinges through the 1x4s into the door, and through the trim into the stud.',
-      'Add both latches.',
+      'Add both bolts and clip them.',
     ],
     check:
       'The door swings freely and stays where you leave it. If it swings by itself, check that the front wall is plumb.',
@@ -313,16 +334,9 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
     title: 'Close in the run',
     adds: (p) => isIn('gate', 'apron')(p) || (isIn('run-back', 'base')(p) && p.layer === 'mesh'),
     from: BACK,
-    needs: [
-      'Tin snips',
-      'gloves',
-      'drill',
-      'mesh screws and washers',
-      '2 pairs of hinges',
-      'two latches',
-    ],
+    needs: ['Tin snips', 'gloves', 'drill', 'mesh screws and washers', 'two 6 in T-hinges', BOLTS],
     how: [
-      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth and hang it.',
+      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth, hang it and add both bolts.',
       'Cover the end of the run with hardware cloth, up to the roof.',
       'From inside the run, close the gap under the back of the coop with hardware cloth, from the ground up to the floor frame.',
       'Lay a 24 in strip flat on the ground around the outside of the run. Screw its inner edge to the bottom rails, and cover it with soil or stones. It stops anything that digs.',
@@ -342,7 +356,7 @@ export function modern({ design, parts, facts }: Layout): Draft[] {
       TIGHTEN,
       DOOR_BEDDING,
     ],
-    check: 'Every latch takes two steps to open. Raccoons can manage one.',
+    check: CLIPPED,
   };
 
   return [

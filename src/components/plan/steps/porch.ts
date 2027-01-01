@@ -1,7 +1,7 @@
 import { formatInches, type Layout } from '../../../engine';
 import { bounds } from '../../../engine/geometry';
 import { garden } from './garden';
-import { isIn, marks, type Draft } from './shared';
+import { change, isIn, marks, type Draft } from './shared';
 
 /** Goes together like Garden cottage, with a porch to stand before the roof goes on. */
 export function porch(layout: Layout): Draft[] {
@@ -16,17 +16,6 @@ export function porch(layout: Layout): Draft[] {
   const between =
     low('Door stud')[2] -
     bounds(parts.find((p) => p.name === 'Front siding, middle')!.shape).min[2];
-
-  /** Changes lines of a step, and fails loudly if one is no longer there. */
-  const change = (draft: Draft, changes: readonly (readonly [string, string | string[]])[]) => {
-    const how = [...draft.how];
-    for (const [starts, to] of changes) {
-      const at = how.findIndex((line) => line.startsWith(starts));
-      if (at < 0) throw new Error(`No line starts with "${starts}"`);
-      how.splice(at, 1, ...[to].flat());
-    }
-    return { ...draft, how };
-  };
 
   const stand: Draft = {
     id: 'porch',

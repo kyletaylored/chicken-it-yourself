@@ -8,10 +8,10 @@ export const MODEL_IDS = [
   'saltbox',
   'loft',
   'porch',
-  'homestead',
+  'barn',
 ] as const;
 export const ROOFS = ['metal', 'shingle'] as const;
-export const ROOF_SHAPES = ['slant', 'gable'] as const;
+export const ROOF_SHAPES = ['slant', 'gable', 'gambrel'] as const;
 export const FLOORS = ['bare', 'vinyl'] as const;
 export const WINDOW_TYPES = ['slider', 'shutter'] as const;
 export const WINDOW_SIZES = ['12x18', '18x23'] as const;

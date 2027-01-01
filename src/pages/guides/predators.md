@@ -12,7 +12,7 @@ Screw it down with washers. Staples alone can be pulled out.
 
 ## Lock it like a raccoon is watching
 
-Raccoons can open a simple hook or slide bolt. Use latches that take two moves, on every door and nest box lid.
+Raccoons can open a hook and work a plain slide bolt. Put a spring clip through every bolt, and use toggle latches with a safety catch on nest box lids.
 
 ## Stop the digging
 

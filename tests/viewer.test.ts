@@ -26,7 +26,7 @@ const full = [
   coop('garden', { run: { kind: 'attached', length: 192 } }),
   coop('loft'),
   coop('porch', { run: { kind: 'attached', length: 192 } }),
-  coop('homestead', { nestBanks: 4, run: { kind: 'attached', length: 144 } }),
+  coop('barn', { run: { kind: 'attached', length: 144 } }),
 ].map((d) => layout(d).parts);
 
 /** Volume from the triangles. Negative if they face inward, which would render inside out. */
@@ -93,7 +93,7 @@ describe('views', () => {
 
   it('Inside opens up every coop and run', () => {
     for (const d of [
-      coop('homestead', { run: { kind: 'attached', length: 96 } }),
+      coop('barn', { run: { kind: 'attached', length: 96 } }),
       coop('farmhouse', { run: { kind: 'attached', length: 96 } }),
       coop('garden', { run: { kind: 'attached', length: 144 } }),
       coop('loft'),

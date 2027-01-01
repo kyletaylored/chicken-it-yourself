@@ -2,21 +2,19 @@ import { formatInches, type Layout, type Part } from '../../../engine';
 import { bounds, type Vec3 } from '../../../engine/geometry';
 import { plural } from '../../text';
 import {
-  flatRafter,
   FRONT,
   isIn,
-  list,
-  ROOF_BOARDS,
   type Draft,
   chickenDoor,
   DOOR_BEDDING,
   DOOR_NEEDS,
   TIGHTEN,
+  BOLTS,
+  CLIPPED,
+  SHUTTERS,
 } from './shared';
 
 const inches = formatInches;
-const num = (n: number) => formatInches(n).replace(' in', '');
-const pairs = (n: number) => (n === 1 ? 'a pair of hinges' : `${n} pairs of hinges`);
 const named = (parts: readonly Part[], name: string) => parts.filter((p) => p.name === name);
 
 /** Lowest and highest coordinate of a group of parts along an axis. */
@@ -31,46 +29,6 @@ export interface Walls {
   sloped: readonly [string, string];
 }
 export const RIDGE_ACROSS: Walls = { long: ['front', 'back'], sloped: ['left', 'right'] };
-
-export function cutStep({ design, parts }: Layout, more: string[] = []): Draft {
-  const gable = design.roofShape === 'gable';
-  const { notches } = flatRafter(parts);
-  const [first, second] = notches;
-  const same = second && first!.level === second.level && first!.plumb === second.plumb;
-  const cuts = (n: (typeof notches)[number]) =>
-    `${inches(n.level)} level from the first mark and ${inches(n.plumb)} plumb from the second`;
-  const where = (n: (typeof notches)[number]) => `${inches(n.from)} and ${inches(n.to)}`;
-  const notching = !second
-    ? `For the notch, measure along the lower edge from the ridge end and mark ${where(first!)}. Cut ${cuts(first!)}.`
-    : `There are two notches. Measure along the lower edge from the high end and mark ${where(first!)}, then ${where(second)}. ${
-        same
-          ? `At each, cut ${cuts(first!)}.`
-          : `At the first, cut ${cuts(first!)}. At the second, cut ${cuts(second)}.`
-      }`;
-  const braces = parts.some((p) => p.name === 'Leg brace')
-    ? 'leg braces and nest braces'
-    : 'nest braces';
-  return {
-    id: 'cut',
-    title: 'Cut and label the pieces',
-    needs: ['Saw', 'speed square', 'marker', 'brush'],
-    how: [
-      'Cut the framing first and write each label on its piece. Cut trim last, and check it against the coop before you do.',
-      `Make one rafter and use it as the pattern for the rest. Cut ${
-        gable ? '14° at the ridge end and square at the low end' : 'both ends square'
-      }. ${notching}`,
-      ...(parts.some((p) => p.name === 'Fly rafter')
-        ? ['The fly rafters are the same, without the notches.']
-        : []),
-      `Cut the sloping top plates, and the tops of the studs under them, at 14°. Cut both ends of the ${braces} at 45°.`,
-      ...more,
-      'Stain or paint the trim boards on every side while they lie flat.',
-    ],
-    check: gable
-      ? 'Two rafters held against a scrap of ridge board meet it with no gap.'
-      : 'Stack two rafters. Their ends and notches line up.',
-  };
-}
 
 export function floorStep({ design, parts }: Layout): Draft {
   const vinyl = design.floor === 'vinyl';
@@ -150,103 +108,6 @@ export function standStep({ parts }: Layout, { long, sloped }: Walls): Draft {
   };
 }
 
-export function roofSteps({ design, parts }: Layout, { long, sloped }: Walls): Draft[] {
-  const gable = design.roofShape === 'gable';
-  const axis = long[0] === 'front' ? 0 : 1;
-  const low = `${long[0]} and ${long[1]}`;
-  const rafters = named(parts, 'Rafter').filter((p) => bounds(p.shape).min[1 - axis]! < 20);
-  const at = `${list(
-    [...new Set(rafters.map((p) => bounds(p.shape).min[axis]!))].sort((x, y) => x - y).map(num),
-  )} in`;
-  const ridge = named(parts, 'Ridge board');
-  const past = ridge.length ? -reach(ridge, axis)[0] : 0;
-  const from = axis === 0 ? 'left' : 'front';
-  const frame: Draft = {
-    id: 'roof-frame',
-    title: 'Frame the roof',
-    // A slanted roof has no ridge to hold its fly rafters, so they wait for the fascia.
-    adds: (p) => p.assembly === 'roof-frame' && (gable || p.name !== 'Fly rafter'),
-    needs: ['A helper', 'ladder', 'level', '3 in screws', 'rafter ties', 'hardware cloth'],
-    how: gable
-      ? [
-          `Set the ridge board on the ridge posts in the ${sloped[0]} and ${sloped[1]} walls, with ${inches(past)} hanging past the framing at each end. Screw it to the posts.`,
-          `Put up the rafters in pairs, one on each side. They start ${at} from the ${from}. Each notch sits on the wall with its heel outside the framing.`,
-          'Fasten every rafter to the wall with a metal rafter tie, and to the ridge with two 3 in screws.',
-          `Screw a ceiling tie beside each pair between the ${sloped[0]} and ${sloped[1]} walls, resting on the ${low} walls. They stop the roof from pushing the walls apart.`,
-          'Screw the fly rafters to the ends of the ridge. They hang free until the next step.',
-          `Close each gap between the rafters, above the ${low} walls, with hardware cloth. This is where the coop breathes, so leave it open to the air.`,
-        ]
-      : [
-          `Put up the rafters, high end at the front. They start ${at} from the left.`,
-          'Each rafter has a notch for the front wall and one for the back. Seat both before you screw it down.',
-          'Fasten every rafter to both walls with a metal rafter tie.',
-          'Close each gap between the rafters, above the front and back walls, with hardware cloth. This is where the coop breathes, so leave it open to the air.',
-        ],
-    check: gable
-      ? 'The ridge is straight, and the walls under it have not spread in the middle.'
-      : 'A straight board laid across the rafters touches every one.',
-  };
-  const two = named(parts, 'Rake board').length > (gable ? 4 : 2);
-  const rake = `Screw the rake boards to the outside of the fly rafters${two ? ', two to a side, end to end' : ''}.`;
-  const boards: Draft = {
-    id: 'roof-boards',
-    title: 'Close in the roof',
-    adds: (p) =>
-      (p.assembly === 'roof' && ROOF_BOARDS.has(p.name)) || (!gable && p.name === 'Fly rafter'),
-    needs: ['A helper', 'ladder', 'drill', '1-5/8 in screws', ...(gable ? [] : ['3 in screws'])],
-    how: [
-      ...(gable
-        ? ['Screw the fascia boards to the low ends of the rafters, fly rafters included.']
-        : [
-            'Screw the fascia boards to both ends of the rafters, sticking out past the outer ones.',
-            'Hold each fly rafter between the two fascia boards, at their ends, and screw through the boards into it.',
-          ]),
-      rake,
-      'Lay the plywood with its long side across the rafters. It covers the top edges of the fascia and rake boards. Each end joint lands on a rafter.',
-      'Screw it down every 6 in around the edges and every 12 in along the rafters.',
-    ],
-    check:
-      'Sight along each low edge. It should be straight, with the plywood flush with the face of the boards.',
-  };
-  return [frame, boards, roofingStep(design.roof, parts)];
-}
-
-export function roofingStep(
-  roof: 'metal' | 'shingle',
-  parts: readonly Part[],
-  open = false,
-): Draft {
-  const panels = parts.filter((p) => p.name.startsWith('Roof panel'));
-  const top = parts.some((p) => p.name.startsWith('Ridge')) ? 'ridge' : 'high edge';
-  const per = panels[0]?.name.includes('quarter') ? 4 : panels[0]?.name.includes('half') ? 2 : 1;
-  return {
-    id: 'roofing',
-    title: 'Put on the roofing',
-    adds: (p) => p.assembly === 'roof' && !ROOF_BOARDS.has(p.name),
-    needs: [
-      'A helper',
-      'ladder',
-      'gloves',
-      ...(roof === 'metal'
-        ? ['tin snips', 'gasketed screws', 'foam strips', 'butyl tape']
-        : ['hammer', 'utility knife', 'roofing nails']),
-      ...(open ? [] : ['underlayment']),
-    ],
-    how: [
-      `Follow "Keeping rain out" above, from the first layer to the ${top}. The order is what keeps water out.`,
-      'Work from a ladder, not from the roof.',
-      ...(roof === 'shingle'
-        ? []
-        : per === 1
-          ? ['Panels go on whole.']
-          : [`Cut each 10 ft panel into ${per === 2 ? 'two' : 'four'}.`]),
-    ],
-    check: open
-      ? 'Run a hose on the high end for five minutes. No water comes through between the panels.'
-      : `Run a hose on the ${top} for five minutes. The plywood stays dry underneath.`,
-  };
-}
-
 export function trimStep(
   { design, parts }: Layout,
   { long, sloped }: Walls,
@@ -266,7 +127,12 @@ export function trimStep(
       'caulk gun',
       'drill',
       '1-5/8 in screws',
-      ...(shutters ? [pairs(shutters), plural(shutters, 'latch', 'latches')] : []),
+      ...(shutters
+        ? [
+            `${2 * shutters} small hinges`,
+            plural(shutters, 'barrel bolt with a spring clip', 'barrel bolts with spring clips'),
+          ]
+        : []),
     ],
     how: [
       'Stain the siding, bottom edges and cut edges first. Let it dry.',
@@ -277,9 +143,7 @@ export function trimStep(
               "Screw hardware cloth over each window opening from the inside. A window screen won't stop a raccoon.",
               "Run caulk behind the window's flange along the top and sides, not the bottom. Screw the window on, then put its trim around it.",
             ]
-          : [
-              'Screw hardware cloth over each window opening. Put up the trim, then hang the shutters.',
-            ]),
+          : [SHUTTERS]),
       `${corners}${
         parts.some((p) => p.name === 'Corner trim' && p.note)
           ? ' Notch the board that meets the nest box, as the picture shows.'
@@ -297,83 +161,6 @@ export function trimStep(
     check: count
       ? "Every window opens, and you can't push a finger past the mesh at any edge."
       : 'No bare siding edges show at the corners.',
-  };
-}
-
-export function nestStep({ parts }: Layout): Draft[] {
-  const lids = named(parts, 'Nest lid');
-  const banks = lids.length;
-  if (!banks) return [];
-  const walls = [...new Set(lids.map((p) => p.assembly.replace('nests-', '')))];
-  const from: Vec3 = walls.includes('left')
-    ? [-1, walls.includes('back') ? 1 : -0.6, 0.55]
-    : [0.5, 1, 0.55];
-  const one = banks === 1;
-  const split = named(parts, 'Nest lip').length > banks;
-  return [
-    {
-      id: 'nests',
-      title: one ? 'Build the nest box' : 'Build the nest boxes',
-      adds: (p) => p.assembly.startsWith('nests-'),
-      from,
-      needs: [
-        'Drill',
-        'level',
-        '3 in screws',
-        '1-5/8 in screws',
-        pairs(banks),
-        plural(2 * banks, 'latch', 'latches'),
-      ],
-      how: [
-        `Screw ${one ? 'the' : 'each'} shelf frame together: two rails with an arm between them at each end. Screw it to the wall with its top 1/2 in below the opening, and fit a brace under each end.`,
-        'Screw the floor to the frame. Add the back board and the three side boards, fastened to the floor and the wall.',
-        `Screw the ${split ? 'lips across the inside of the openings' : 'lip across the inside of the opening'} to hold the bedding.`,
-        `Paint ${one ? 'the' : 'each'} lid on both sides and every edge. Screw the hinge board to the wall above, into the block behind the siding, and hinge the lid to it.`,
-        'Lay the rubber strip over the hinge joint. Fasten it to the hinge board only, so the lid can lift.',
-        `Add two latches to ${one ? 'the' : 'each'} lid.`,
-      ],
-      check: `${one ? 'The' : 'Each'} lid opens without touching the roof edge, and both latches pull it down tight.`,
-    },
-  ];
-}
-
-export function accessDoorStep({ parts }: Layout): Draft {
-  const leaves = named(parts, 'Access door');
-  const two = leaves.length > 1;
-  const strips = parts.filter((p) => p.assembly === 'doors' && p.name === 'Door trim').length;
-  const batten = named(parts, 'Access door batten')[0]!;
-  const inset = reach([batten], 2)[0] - reach(leaves, 2)[0];
-  const side = leaves[0]!.shape;
-  const flat = bounds(side).max[0]! - bounds(side).min[0]! < 1;
-  return {
-    id: 'door',
-    title: two ? 'Hang the access doors' : 'Hang the access door',
-    adds: (p) => p.assembly === 'doors' && p.name !== 'Access door',
-    places: (p) => p.name === 'Access door',
-    from: flat ? [1, -0.35, 0.4] : [0.35, -1, 0.25],
-    needs: [
-      'Drill',
-      'clamps',
-      '1-5/8 in screws',
-      pairs(leaves.length),
-      plural(2 * leaves.length, 'latch', 'latches'),
-    ],
-    how: [
-      `Screw two battens across the inside of ${two ? 'each door' : 'the door'}, ${inches(inset)} from its top and bottom edges.`,
-      ...(strips > 1 ? ['Screw a 1x4 up the outer edge of each door.'] : []),
-      ...(strips
-        ? [
-            'Screw the middle 1x4 to one door, half over its edge, so it covers the joint and the other door closes behind it.',
-          ]
-        : []),
-      two
-        ? 'Set each door in place with an even gap. Hinge it on its outer edge to the framing beside it.'
-        : 'Set the door in place with an even gap. Hinge its right edge to the middle stud.',
-      `Add two latches to ${two ? 'each' : 'the'} door.`,
-    ],
-    check: two
-      ? 'Both doors swing freely, and close flush with the wall.'
-      : 'The door swings freely and closes flush with the wall.',
   };
 }
 
@@ -484,13 +271,13 @@ export function addOnRunSteps({ design, parts, facts }: Layout): Draft[] {
         'drill',
         '3 in screws',
         'mesh screws and washers',
-        'a pair of hinges',
-        '2 latches',
+        'two 6 in T-hinges',
+        BOLTS,
       ],
       how: [
         'Roll the hardware cloth across the top of the run, one strip to each panel length.',
         'Screw the top joists across the run on top of it, one at each end and one over each joint.',
-        'Screw the gate together flat: two stiles, three rails and the brace, which runs from the bottom hinge up to the latch side. Check that it is square, cover it with hardware cloth and hang it.',
+        'Screw the gate together flat: two stiles, three rails and the brace, which runs from the bottom hinge up to the latch side. Check that it is square, cover it with hardware cloth, hang it and add both bolts.',
         'Lay a 24 in strip flat on the ground around the outside. Screw its inner edge to the bottom rails, and cover it with soil or stones. It stops anything that digs.',
       ],
       check: 'The gate closes with no gap wider than 1/2 in.',
@@ -511,6 +298,6 @@ export function lastStep(from: Vec3): Draft {
       TIGHTEN,
       DOOR_BEDDING,
     ],
-    check: 'Every latch takes two steps to open. Raccoons can manage one.',
+    check: CLIPPED,
   };
 }

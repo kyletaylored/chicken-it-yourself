@@ -38,11 +38,10 @@ export function wishesIn(design: Design): Wishes {
 /** Another coop as it comes, with every wish it can grant. */
 export function switchTo(to: ModelInfo, wishes: Wishes): Design {
   const { defaults } = to;
-  const { roof, roofShape, windows = {}, nestBanks, run, extras = defaults.extras } = wishes;
+  const { roof, windows = {}, nestBanks, run, extras = defaults.extras } = wishes;
   return {
     ...defaults,
     roof: roof && to.roofs.includes(roof) ? roof : defaults.roof,
-    roofShape: roofShape && to.roofShapes.includes(roofShape) ? roofShape : defaults.roofShape,
     floor: wishes.floor ?? defaults.floor,
     color: wishes.color ?? defaults.color,
     windows: {
@@ -69,10 +68,9 @@ function nearestRun(run: Design['run'], to: ModelInfo): Design['run'] {
 /** Wishes that the coop can't grant, in words that follow "can't have". */
 export function notPossible({ model }: Design, wishes: Wishes): string[] {
   const to = MODELS[model];
-  const { roof, roofShape, windows = {}, run, extras = [] } = wishes;
+  const { roof, windows = {}, run, extras = [] } = wishes;
   return [
     roof === 'shingle' && !to.roofs.includes(roof) && 'shingles',
-    roofShape && !to.roofShapes.includes(roofShape) && `a ${NAMES[roofShape]} roof`,
     run && run.kind !== 'none' && !to.addOnRun && !to.builtInRun && 'a run yet',
     (windows.count ?? 0) > to.maxWindows &&
       (to.maxWindows ? `more than ${to.maxWindows} windows` : 'extra windows'),
@@ -87,7 +85,6 @@ export function notPossible({ model }: Design, wishes: Wishes): string[] {
     extras.includes('vent') && !to.vent && !to.extras?.includes('vent') && 'the gable vent',
   ].filter((text): text is string => Boolean(text));
 }
-const NAMES = { slant: 'slanted', gable: 'gable' };
 
 /** "a", "a or b", "a, b or c" */
 export const orList = (items: readonly string[]) =>

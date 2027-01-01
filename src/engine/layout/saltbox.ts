@@ -97,7 +97,7 @@ export function layoutSaltbox(design: Design): Layout {
   leftWall(kit, left, nests);
   rightWall(kit, right);
 
-  doubleDoors(kit, front, { floor: FLOOR, head: FRONT - LUMBER_T - D2X4, drip: 2, barn: true });
+  doubleDoors(kit, front, { floor: FLOOR, head: FRONT - LUMBER_T - D2X4, drip: 2 });
   const bay = (i: number) => ({ from: STUDS[i]! + LUMBER_T, to: STUDS[i + 1]! });
   const frontSlot = { wall: front, head: WINDOW_HEAD.front };
   const backSlot = { wall: back, head: WINDOW_HEAD.back };

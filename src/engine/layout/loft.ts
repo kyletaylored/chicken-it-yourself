@@ -190,7 +190,6 @@ export function layoutLoft(design: Design): Layout {
       footprintSqFt: footprint,
       runSqFt: footprint,
       ...steepRoofSize(LENGTH, SLOPE),
-      roofRise: 12,
       lidRoofIn: LID_ROOF_IN,
       sidingSqFt: 75,
       roostInches: roostLength,

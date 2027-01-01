@@ -36,6 +36,7 @@ export const ROOF_NAMES: Record<Design['roof'], string> = {
 export const SHAPE_NAMES: Record<Design['roofShape'], string> = {
   slant: 'Slanted',
   gable: 'Gable',
+  gambrel: 'Barn',
 };
 export const FLOOR_NAMES: Record<Design['floor'], string> = {
   vinyl: 'Sheet vinyl',
@@ -155,7 +156,7 @@ export function messageText(code: MessageCode, plan: Takeoff): string {
 function moreRoom({ flock, layout: { design, facts } }: Takeoff): string {
   const runDecides = facts.runSqFt > 0 && facts.coopFloorSqFt / 4 > flock.max;
   if (design.run.kind === 'attached' && runDecides) return ' A longer run would fit more.';
-  return design.model === 'homestead' ? '' : ' The Homestead can hold up to 16.';
+  return design.model === 'barn' ? '' : ' The Little barn can hold up to 16.';
 }
 
 /** Made by scripts/pictures.mjs from the same 3D view as the designer. */

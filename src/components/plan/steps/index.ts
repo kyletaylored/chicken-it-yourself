@@ -1,8 +1,8 @@
 import type { Layout, ModelId, Part } from '../../../engine';
 import { aframe } from './aframe';
+import { barn } from './barn';
 import { farmhouse } from './farmhouse';
 import { garden } from './garden';
-import { homestead } from './homestead';
 import { loft } from './loft';
 import { modern } from './modern';
 import { porch } from './porch';
@@ -19,7 +19,7 @@ const DRAFTS: Record<ModelId, Steps> = {
   saltbox,
   loft,
   porch,
-  homestead,
+  barn,
 };
 
 /** The build in order. */

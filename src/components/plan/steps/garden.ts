@@ -17,32 +17,21 @@ import {
   seamLine,
   DIG,
   TIGHTEN,
+  BOLTS,
+  CLIPPED,
+  SHUTTERS,
+  SHUTTER_NEEDS,
 } from './shared';
 
-export function garden({ design, parts, facts }: Layout): Draft[] {
-  const { windows, roof, floor } = design;
-  const run = design.run.kind !== 'none';
-  const notch = flatRafter(parts).notches[0]!;
-  const inches = formatInches;
-  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
-  const low = (name: string, axis: 0 | 1 | 2) => Math.min(...named(name).map((b) => b.min[axis]!));
-  const high = (name: string, axis: 0 | 1 | 2) => Math.max(...named(name).map((b) => b.max[axis]!));
-  const [width, depth] = [high('Deck plywood', 0), high('Deck plywood', 1)];
-  const lap = low('Side plate', 2) - low('Side siding', 2);
-  const back = run ? high('Run end rail', 1) : depth;
-  const ridges = named('Ridge board');
-  const roostUp = high('Roost cleat', 2) - high('Deck plywood', 2);
-  const long = design.extras.includes('long-window');
-  const vent = design.extras.includes('vent');
-  const openings = windows.count > 0 || long;
-  const frontWindows = parts.some((p) => p.assembly === 'windows-front');
-  /** With a run, the coop's back is finished before the run closes it in. */
-  const backTrim = isIn('trim-back');
-  const overhead = isIn('roof', 'roof-frame');
-  const anchors = facts.anchors ?? 0;
-  const popSide = run ? 'back' : 'left';
+export function garden(layout: Layout): Draft[] {
+  return [cutStep(layout), ...walkInSteps(layout)];
+}
 
-  const cut: Draft = {
+function cutStep({ design, parts }: Layout): Draft {
+  const inches = formatInches;
+  const notch = flatRafter(parts).notches[0]!;
+  const run = design.run.kind !== 'none';
+  return {
     id: 'cut',
     title: 'Cut and label the pieces',
     needs: ['Saw', 'speed square', 'marker', 'brush'],
@@ -55,6 +44,30 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     ],
     check: 'Two rafters held against a scrap of ridge board meet it with no gap.',
   };
+}
+
+/** Everything after cutting. The other walk-in coops on skids change some of it. */
+export function walkInSteps({ design, parts, facts }: Layout): Draft[] {
+  const { windows, roof, floor } = design;
+  const run = design.run.kind !== 'none';
+  const inches = formatInches;
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+  const low = (name: string, axis: 0 | 1 | 2) => Math.min(...named(name).map((b) => b.min[axis]!));
+  const high = (name: string, axis: 0 | 1 | 2) => Math.max(...named(name).map((b) => b.max[axis]!));
+  const [width, depth] = [high('Deck plywood', 0), high('Deck plywood', 1)];
+  const lap = low('Side plate', 2) - low('Side siding', 2);
+  const back = run ? high('Run end rail', 1) : depth;
+  const ridges = named('Ridge board');
+  const roostUp = high('Roost cleat', 2) - high('Deck plywood', 2);
+  const long = named('Shed window 10 x 35').length > 0;
+  const vent = parts.some((p) => p.material === 'VENT');
+  const openings = windows.count > 0 || long;
+  const frontWindows = parts.some((p) => p.assembly === 'windows-front');
+  /** With a run, the coop's back is finished before the run closes it in. */
+  const backTrim = isIn('trim-back');
+  const overhead = isIn('roof', 'roof-frame');
+  const anchors = facts.anchors ?? 0;
+  const popSide = parts.some((p) => p.assembly === 'pop-door-left') ? 'left' : 'back';
 
   const base: Draft = {
     id: 'base',
@@ -256,7 +269,14 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     id: 'trim',
     title: `Stain the siding, then fit the ${openings ? 'windows and trim' : 'trim'}`,
     adds: (p) => /^(windows|trim)-/.test(p.assembly) && !(run && backTrim(p)),
-    needs: ['Brush or roller', 'stain', 'caulk gun', 'drill', '1-5/8 in screws'],
+    needs: [
+      'Brush or roller',
+      'stain',
+      'caulk gun',
+      'drill',
+      '1-5/8 in screws',
+      ...(windows.count && windows.type === 'shutter' ? SHUTTER_NEEDS : []),
+    ],
     how: [
       'Stain the siding, bottom edges and cut edges first. Let it dry.',
       ...(!windows.count
@@ -266,9 +286,7 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
               "Screw hardware cloth over each window opening from the inside. A window screen won't stop a raccoon.",
               "Run caulk behind the window's flange along the top and sides, not the bottom. Screw the window on, then put its trim around it.",
             ]
-          : [
-              'Screw hardware cloth over each window opening. Put up the trim, then hang the shutters.',
-            ]),
+          : [SHUTTERS]),
       ...(long
         ? [
             "Caulk behind the long window's flange along the top and sides, screw it on, then trim it. It doesn't open, so it needs no hardware cloth.",
@@ -291,9 +309,16 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
   const nests: Draft = {
     id: 'nests',
     title: 'Build the nest box',
-    adds: isIn('nests-right'),
+    adds: isIn('nests-right', 'nests-left'),
     from: [1, -0.75, 0.55],
-    needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', 'a pair of hinges', 'two latches'],
+    needs: [
+      'Drill',
+      'level',
+      '3 in screws',
+      '1-5/8 in screws',
+      'two small hinges',
+      'two toggle latches',
+    ],
     how: [
       'Screw the frame together: two rails with an arm between them at each end. Screw it to the sill, with its top 1/2 in below the opening, and a cleat under each end, into the floor frame.',
       'Screw the ends to the frame, the cleats and the wall. Then add the front, the floor and the two dividers, which reach through the wall.',
@@ -311,12 +336,12 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     adds: (p) => p.assembly === 'doors' && p.name !== 'Walk-in door',
     places: (p) => p.name === 'Walk-in door',
     from: [0.35, -1, 0.25],
-    needs: ['Drill', 'clamps', '1-5/8 in screws', 'three strap hinges', 'two latches'],
+    needs: ['Drill', 'clamps', '1-5/8 in screws', 'three 6 in T-hinges', BOLTS],
     how: [
       'Screw the 2x3 frame to the back of the piece you cut out of the front: a stile down each side and three rails between them. Leave 1 in of siding showing all around.',
       'Glue and screw the 1x4s to its face. The long brace runs from the bottom hinge up to the latch side, and the two short ones finish the X.',
       'Set the door in its hole with an even gap all around. Screw the hinges through the 1x4s into the door, and through the trim into the stud.',
-      'Add both latches.',
+      'Add both bolts and clip them.',
     ],
     check:
       'The door swings freely and stays where you leave it. If it swings by itself, check that the front wall is plumb.',
@@ -330,7 +355,7 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     hides: (p) =>
       overhead(p) ||
       isIn('wall-front', 'windows-front', 'trim-front', 'doors')(p) ||
-      (!run && isIn('wall-left', 'windows-left', 'trim-left')(p)) ||
+      (popSide === 'left' && isIn('wall-left', 'windows-left', 'trim-left')(p)) ||
       p.assembly.startsWith('run'),
     needs: ['Drill', 'level', '3 in screws', '1-5/8 in screws', DOOR_NEEDS],
     how: [
@@ -347,16 +372,9 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     title: 'Close in the run',
     adds: (p) => isIn('gate', 'apron')(p) || (isIn('run-back', 'base')(p) && p.layer === 'mesh'),
     from: BACK,
-    needs: [
-      'Tin snips',
-      'gloves',
-      'drill',
-      'mesh screws and washers',
-      'a pair of hinges',
-      'two latches',
-    ],
+    needs: ['Tin snips', 'gloves', 'drill', 'mesh screws and washers', 'two 6 in T-hinges', BOLTS],
     how: [
-      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth and hang it.',
+      'Screw the gate together flat. Its brace runs from the bottom hinge up to the latch side. Cover it with hardware cloth, hang it and add both bolts.',
       'Cover the end of the run with hardware cloth, up into the peak.',
       'From inside the run, close the gap under the back of the coop with hardware cloth, from the ground up to the floor frame.',
       'Lay a 24 in strip flat on the ground around the outside of the run. Screw its inner edge to the bottom rails, and cover it with soil or stones. It stops anything that digs.',
@@ -376,11 +394,10 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
       TIGHTEN,
       DOOR_BEDDING,
     ],
-    check: 'Every latch takes two steps to open. Raccoons can manage one.',
+    check: CLIPPED,
   };
 
   return [
-    cut,
     base,
     deck,
     sides,

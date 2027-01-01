@@ -124,7 +124,6 @@ export function layoutAFrame(design: Design): Layout {
       runSqFt: 0,
       roofLengthIn: 2 * SLOPE,
       roofWidthIn: width,
-      roofRise: 24,
       lidRoofIn: LID_ROOF_IN,
       sidingSqFt: 55,
       roostInches: 2 * (r1 - r0),

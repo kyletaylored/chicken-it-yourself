@@ -1,7 +1,8 @@
 import type { Design } from '../design';
-import { D2X3, D2X4, LUMBER_T, OUT, PLY_T, SIDING_T, TRIM_1X2, TRIM_T } from '../constants';
+import { D2X3, D2X4, LUMBER_T, OUT, PLY_T, SIDING_T, TRIM_T } from '../constants';
 import type { Assembly, Point } from '../types';
-import { cut, hardware, ITEM, lidSeal, lifts, wallBox, wallRun, type Kit, type Wall } from './kit';
+import { lidLatch } from './fittings';
+import { cut, ITEM, lidSeal, lifts, wallBox, wallRun, type Kit, type Wall } from './kit';
 
 /** One long box with a lid, hung on the outside of a wall and finished like it. */
 export interface NestBox {
@@ -13,6 +14,8 @@ export interface NestBox {
   /** Bottom edge of the wall's siding, which the box reaches down to. */
   bottom: number;
   roof: Design['roof'];
+  /** Start of its part ids, if the coop has another one. */
+  tag?: string;
   /** Depth of the wall's studs, if not a 2x4's. */
   wall?: number;
 }
@@ -38,14 +41,14 @@ export const nestOpening = (count: number) => count * NEST.width + (count - 1) *
  * wall's own studs carry on above it.
  */
 export function nestFrame({ add }: Kit, w: Wall, floor: number, height: number, spec: NestBox) {
-  const { middle, z } = spec;
+  const { middle, z, tag: start = 'NEST' } = spec;
   const half = nestOpening(spec.count) / 2;
   const [u0, u1] = [middle - half, middle + half];
   const head = z + NEST.back;
   const base = floor + LUMBER_T;
   const thick = [-D2X4, 0] as const;
   const wood = (tag: string, name: string, length: number, shape: ReturnType<typeof wallBox>) =>
-    add(`NEST-${tag}`, name, w.assembly, 'SPF-2x4', cut(length), shape, 'frame');
+    add(`${start}-${tag}`, name, w.assembly, 'SPF-2x4', cut(length), shape, 'frame');
   for (const [i, u] of [u0 - LUMBER_T, u1].entries()) {
     const stud = i ? u + LUMBER_T : u - LUMBER_T;
     const top = floor + height - LUMBER_T;
@@ -69,13 +72,13 @@ export function nestFrame({ add }: Kit, w: Wall, floor: number, height: number, 
   wood('SILL', 'Nest sill', u1 - u0, wallBox(w, [u0, u1], thick, [z - LUMBER_T, z]));
   // Keeps the bedding in the boxes.
   const lip = wallBox(w, [u0, u1], [-D2X4, TRIM_T - D2X4], [z, z + D2X4]);
-  add('NEST-LIP', 'Nest lip', `nests-${w.faces}`, 'PINE-1x4', cut(u1 - u0), lip, 'fixture');
+  add(`${start}-LIP`, 'Nest lip', `nests-${w.faces}`, 'PINE-1x4', cut(u1 - u0), lip, 'fixture');
   return { opening: [u0, u1] as const, top: head, header: head + D2X4 };
 }
 
 export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   const { add } = kit;
-  const { middle, count, z, bottom, roof, wall = D2X4 } = spec;
+  const { middle, count, z, bottom, roof, wall = D2X4, tag: start = 'NEST' } = spec;
   const assembly: Assembly = `nests-${w.faces}`;
   const half = nestOpening(count) / 2;
   const [u0, u1] = [middle - half, middle + half];
@@ -87,7 +90,7 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   // A frame under the boxes, screwed to the wall, with a cleat below it at each end. The end panels
   // are screwed to all three, so they work as brackets.
   const wood = (tag: string, name: string, length: number, shape: ReturnType<typeof wallBox>) =>
-    add(`NEST-${tag}`, name, assembly, 'SPF-2x3', cut(length), shape, 'frame');
+    add(`${start}-${tag}`, name, assembly, 'SPF-2x3', cut(length), shape, 'frame');
   const top = z - PLY_T;
   const low = top - D2X3;
   for (const [i, v] of [V0, V1 - LUMBER_T].entries()) {
@@ -104,11 +107,16 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
 
   for (const [i, u] of [e0, u1].entries())
     add(
-      `NEST-END-${i + 1}`,
+      `${start}-END-${i + 1}`,
       'Nest box end',
       assembly,
       'T111-19/32',
-      { kind: 'blank', id: 'nest-ends', name: 'Nest box end pair', length: z + NEST.back - bottom },
+      {
+        kind: 'blank',
+        id: `${start}-ends`,
+        name: 'Nest box end pair',
+        length: z + NEST.back - bottom,
+      },
       wallRun(w, u, u + SIDING_T, [
         [V0, bottom],
         [V1, bottom],
@@ -122,10 +130,10 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
     z + FRONT - bottom,
     wallBox(w, [e0, e1], [V1, outer], [bottom, z + FRONT]),
   ] as const;
-  add('NEST-FRONT', 'Nest box front', assembly, 'T111-19/32', cut(face[0]), face[1], 'siding');
+  add(`${start}-FRONT`, 'Nest box front', assembly, 'T111-19/32', cut(face[0]), face[1], 'siding');
 
   const ply = (tag: string, name: string, shape: ReturnType<typeof wallBox>) =>
-    add(`NEST-${tag}`, name, assembly, 'CDX-15/32', ITEM, shape, 'fixture');
+    add(`${start}-${tag}`, name, assembly, 'CDX-15/32', ITEM, shape, 'fixture');
   ply('FLOOR', 'Nest floor', wallBox(w, [u0, u1], [V0, V1], [top, z]));
   const inside = TRIM_T - wall;
   for (let i = 1; i < count; i++) {
@@ -154,19 +162,26 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   for (const [i, u] of [middle - lidHalf, middle + lidHalf - 26].entries()) {
     const shape = wallRun(w, u, u + 26, sheet(PLY_T + i * 0.1, 0.1));
     const loose = { solid: false };
-    add(`NEST-LID-ROOF-${i + 1}`, cover, assembly, roofing, ITEM, shape, 'fixture', loose);
+    add(`${start}-LID-ROOF-${i + 1}`, cover, assembly, roofing, ITEM, shape, 'fixture', loose);
   }
   // Gives the lid's hinges solid wood to hold on to, above the joint where rain could get in.
   const hinge = under(V0) + (PLY_T + 0.2) / COS;
   const board = wallBox(w, [e0, e1], [SIDING_T, OUT], [hinge, hinge + D2X4]);
-  add('NEST-HINGE-BOARD', 'Nest hinge board', assembly, 'PINE-1x4', cut(e1 - e0), board, 'siding');
+  add(
+    `${start}-HINGE-BOARD`,
+    'Nest hinge board',
+    assembly,
+    'PINE-1x4',
+    cut(e1 - e0),
+    board,
+    'siding',
+  );
   const over = { z: under(V0) + (PLY_T + 0.3) / COS, drop: DROP };
-  lidSeal(kit, w, 'NEST-LID-SEAL', assembly, [e0, e1], over);
-  lifts(kit, w, { id: 'nest-lid', name: 'Nest box lid', parts: /^NEST-LID(-ROOF-\d)?$/ }, hinge);
+  lidSeal(kit, w, `${start}-LID-SEAL`, assembly, [e0, e1], over);
 
   const trim = (tag: string, length: number, u: readonly [number, number], z0: number) =>
     add(
-      `NEST-TRIM-${tag}`,
+      `${start}-TRIM-${tag}`,
       'Nest box trim',
       assembly,
       'PINE-1x4',
@@ -179,14 +194,26 @@ export function nestBox(kit: Kit, w: Wall, spec: NestBox) {
   const between = [e0 + D2X4, e1 - D2X4] as const;
   trim('BOTTOM', between[1] - between[0], between, bottom);
   trim('TOP', between[1] - between[0], between, z + FRONT - D2X4);
+  const edge = under(LID_REACH);
   for (const [i, u] of [middle - 12, middle + 12].entries())
-    hardware(kit, w, `NEST-LATCH-${i + 1}`, 'Latch', assembly, {
-      u: [u - TRIM_1X2 / 2, u + TRIM_1X2 / 2],
-      z: [z + FRONT - 3.25, z + FRONT - 0.25],
+    lidLatch(kit, w, {
+      tag: `${start}-LATCH-${i + 1}`,
+      strike: `${start}-LID-STRIKE-${i + 1}`,
+      assembly,
+      u,
+      top: z + FRONT - 0.4,
       v: outer + TRIM_T,
+      lid: { v: LID_REACH, z: [edge, edge + (PLY_T + 0.2) / COS] },
     });
+  lifts(
+    kit,
+    w,
+    {
+      id: start === 'NEST' ? 'nest-lid' : `nest-lid-${w.faces}`,
+      name: start === 'NEST' ? 'Nest box lid' : 'Left nest box lid',
+      parts: RegExp(`^${start}-LID(-(ROOF|STRIKE)-\\d)?$`),
+    },
+    hinge,
+  );
 }
-
-/** How high the nest box reaches up its wall, hinge board included. */
-export const nestBoxTop = (z: number) => z + NEST.back + (PLY_T + 0.2) / COS + D2X4;
 export { LID as NEST_LID_LENGTH };
