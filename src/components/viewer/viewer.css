@@ -216,7 +216,7 @@
   .stage-tools .copy-link button {
     min-height: 2.5rem;
     padding-inline: 0.7rem;
-    border-color: var(--line-strong);
+    border-color: var(--line-strong) !important;
   }
   .stage-tools .toggle {
     padding-inline: 0;
