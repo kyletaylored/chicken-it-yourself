@@ -29,6 +29,7 @@ While it is empty, `/build-for-me/` says quotes open soon and its send button is
   "coop": {
     "name": "Garden cottage",
     "link": "https://kyletaylored.github.io/chicken-it-yourself/design/?v=1&m=garden...",
+    "shop": "https://kyletaylored.github.io/chicken-it-yourself/shop/?v=1&m=garden...",
     "materials": 2410,
     "details": { "Roof": "Gable, corrugated metal", "Color": "Slate blue" }
   },
@@ -38,6 +39,7 @@ While it is empty, `/build-for-me/` says quotes open soon and its send button is
 
 - `text` is the whole request in plain words, ready to be the body of an email.
 - `name`, `email` and `zip` are always filled in. The rest can be empty. `timing` is `Soon`, `In a month or two` or `No rush`; `ground` and `access` are `Yes`, `No` or `Not sure`.
+- `shop` opens the same design as a shop packet to print. Leave it out of anything sent to the customer.
 - `details` has more lines than shown here, and they can change. Show them, but don't depend on them.
 - `id` stays the same if someone tries again. Treat a repeat as a newer copy of the same request.
 

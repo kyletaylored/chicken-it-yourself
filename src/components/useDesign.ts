@@ -82,5 +82,5 @@ export function useDesign() {
   return { ...state, setDesign, undo, redo };
 }
 
-export const pageFor = (page: 'design' | 'plan' | 'build-for-me', design: Design) =>
+export const pageFor = (page: 'design' | 'plan' | 'build-for-me' | 'shop', design: Design) =>
   `${import.meta.env.BASE_URL}${page}/?${toParams(design)}`;

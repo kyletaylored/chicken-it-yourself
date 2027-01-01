@@ -118,3 +118,13 @@ export function doorsFacing({ parts }: Layout, view: View): Bounds[] {
     return outward === (view === 'back' || view === 'right' ? 1 : -1) ? [box] : [];
   });
 }
+
+/** Outside size in whole feet, short side first. The roof and nest boxes count, the apron doesn't. */
+export function groundNeeded({ parts }: Layout): [number, number] {
+  const boxes = parts.filter((p) => p.assembly !== 'apron').map((p) => bounds(p.shape));
+  const [a, b] = ([0, 1] as const).map((k) => {
+    const [low, high] = [boxes.map((c) => c.min[k]), boxes.map((c) => c.max[k])];
+    return Math.ceil((Math.max(...high) - Math.min(...low)) / 12);
+  });
+  return [Math.min(a!, b!), Math.max(a!, b!)];
+}

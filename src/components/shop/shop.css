@@ -1,0 +1,123 @@
+.box {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+.boxes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-left: var(--space-3);
+  vertical-align: -0.15rem;
+}
+.shop .blanks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+.shop .blank {
+  height: 3.25rem;
+  margin: 0;
+  border-bottom: 1px solid var(--ink);
+}
+.blank span {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.shop .ticks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop .ticks li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding-block: 0.3rem;
+  break-inside: avoid;
+}
+.ticks .box {
+  transform: translateY(0.15rem);
+}
+.shop .columns {
+  columns: 2 18rem;
+}
+.shop tbody th {
+  font-weight: 500;
+}
+.shop .log {
+  table-layout: fixed;
+}
+.shop .log :is(th, td) {
+  height: 2.1rem;
+  padding-inline: 0.4rem;
+  border: 1px solid var(--line-strong);
+}
+.shop .log :is(th, td):first-child {
+  width: 34%;
+}
+.shop [aria-labelledby='time'] th:last-child {
+  width: 24%;
+}
+.shop .sum > * {
+  font-weight: 700;
+}
+.shop .tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+  /* Room for the 1px the boxes overlap by. */
+  padding: 0 1px 1px 0;
+  list-style: none;
+}
+.tags li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  margin: 0 -1px -1px 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px dashed var(--line-strong);
+  line-height: 1.25;
+  break-inside: avoid;
+}
+.tags b {
+  flex: none;
+  min-width: 2.25rem;
+  font: 700 1.25rem / 1 var(--display);
+}
+.tags span {
+  min-width: 0;
+}
+.tags small {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 48rem) {
+  .shop .blanks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop .log {
+    table-layout: auto;
+    font-size: var(--size-small);
+  }
+  .shop .log :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+  .shop section:has(> .log) {
+    overflow-x: auto;
+  }
+}
+@media print {
+  .shop .tags {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shop section:is([aria-labelledby='cuts'], [aria-labelledby='load'], [aria-labelledby='time']) {
+    break-before: page;
+  }
+}

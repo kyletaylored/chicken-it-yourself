@@ -618,13 +618,13 @@ Homestead's 8 ft walls are heavy with siding attached, so side them after standi
 
 `/shop/?...` takes the same design and prints:
 
-- Cut sheet by board, in cutting order, with a label for every piece (for example `COT-SIDE-L-STUD-2`).
+- Cut sheet by board, in cutting order, with a box to tick for each board, and a tag for every piece (for example `COT-SIDE-L-STUD-2`).
 - Pull list covering several coops at once, so two builds share offcuts. *(After launch.)*
-- Panel list with sizes and loading order for the trailer.
+- Panel list with sizes and loading order for the trailer: walls and doors built ahead, and the loose pieces for each step. What is needed last goes in first.
 - Site checklist: level, access, distance to property line, underground utilities if digging.
 - Blank time log per step and a blank column for actual cost, to improve the targets above.
 
-This page is reachable by anyone who finds it. Keep fees, margins and customer details out of it and out of the repository.
+Nothing links to it. A quote request carries its address, in `coop.shop`. This page is reachable by anyone who finds it. Keep fees, margins and customer details out of it and out of the repository.
 
 ## 12. Technical design
 
@@ -767,7 +767,7 @@ Each milestone is one or more pull requests and ends with something the owner ca
 | M3 | Configurator and plan page for Cottage | A2 to A4 pass. **Built.** The steps part of A2 comes with M5 |
 | M4 | Runs, then Bantam, Homestead and Breezeway | All golden tests pass. **Built.** Modeling corrected some reference numbers; see section 9 of the reference take-off. **Added at the owner's request:** gable roofs, trim around Cottage's doors, stained nest boxes, sizes on the 3D view and plan, and a color picker |
 | M4b | New designs, starting with Farmhouse | Each one matches the look the owner approved, and golden tests pass. **Farmhouse, Garden cottage, Modern and A-frame are built**, with their cuts and prices in sections 14 to 16 and 18 to 25 of the reference take-off |
-| M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Steps for all eight coops are built** and follow the roof, floor, windows and run. The shop packet comes next |
+| M5 | Build steps and shop packet | Owner reviews the Farmhouse packet. **Steps for all eight coops are built** and follow the roof, floor, windows and run. **The shop packet is built** and waits for the owner's review |
 | M6 | Home, gallery, chooser, guides and quote request | A1, A5 to A8 pass. **Home, chooser and the quote form are built** |
 | M7 | **Owner builds one Cottage from the printed plan** | Corrections fed back; A9 passes |
 | M8 | Public launch | Section 15 is complete |

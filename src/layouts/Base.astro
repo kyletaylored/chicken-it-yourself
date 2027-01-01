@@ -13,8 +13,10 @@ interface Props {
   description?: string;
   /** Fills the screen exactly, like an app, with no footer. */
   app?: boolean;
+  /** Keeps the page out of search engines. */
+  unlisted?: boolean;
 }
-const { title, description = site.description, app = false } = Astro.props;
+const { title, description = site.description, app = false, unlisted = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -25,7 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {!site.indexable && <meta name="robots" content="noindex" />}
+    {(unlisted || !site.indexable) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}icon.svg`} />
   </head>

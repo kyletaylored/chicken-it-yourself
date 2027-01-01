@@ -12,7 +12,8 @@ for (const [key, value] of [
   form.set(key, value);
 const design = MODELS.garden.defaults;
 const link = 'https://example.com/design/?v=1&m=garden';
-const coop = { name: 'Garden cottage', link, plan: takeoff(design), materials: 2412.4 };
+const shop = 'https://example.com/shop/?v=1&m=garden';
+const coop = { name: 'Garden cottage', link, shop, plan: takeoff(design), materials: 2412.4 };
 const request = quoteRequest('id-1', readAnswers(form), coop);
 
 afterEach(() => vi.unstubAllGlobals());
@@ -24,10 +25,11 @@ it('carries the answers, the design and a plain text copy', () => {
     name: 'Sam Example',
     phone: '',
     website: '',
-    coop: { link, materials: 2412, details: { Color: 'Slate blue' } },
+    coop: { link, shop, materials: 2412, details: { Color: 'Slate blue' } },
   });
   for (const line of [
     `Link: ${link}`,
+    `Shop packet: ${shop}`,
     'Name: Sam Example',
     'Ground is level: No',
     'Phone: Not answered',

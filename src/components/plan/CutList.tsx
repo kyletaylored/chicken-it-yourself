@@ -6,6 +6,7 @@ import {
   SHEET,
   type Board,
   type Sheet,
+  type Sku,
   type Takeoff,
 } from '../../engine';
 import { plural } from '../text';
@@ -86,7 +87,8 @@ function alike<T>(items: readonly T[], key: (item: T) => string): { item: T; cou
 
 const howMany = (count: number) => (count === 1 ? '' : `, ${count} cut this way`);
 
-export function CuttingDiagrams({ boards, sheets }: Takeoff) {
+/** With `tick`, there is a box to tick for every board and sheet. */
+export function CuttingDiagrams({ boards, sheets, tick }: Takeoff & { tick?: boolean }) {
   const longest = Math.max(...boards.map((b) => b.length));
   return (
     <section aria-labelledby="diagrams">
@@ -97,31 +99,49 @@ export function CuttingDiagrams({ boards, sheets }: Takeoff) {
       </p>
       {alike(boards, (b) => `${b.sku} ${b.cuts.map((c) => c.label).join(' ')}`).map(
         ({ item, count }, i) => (
-          <BoardDiagram key={i} board={item} count={count} scale={longest} />
+          <BoardDiagram key={i} board={item} count={count} scale={longest} tick={tick} />
         ),
       )}
       <div className="sheets">
         {alike(sheets, (s) =>
           JSON.stringify([s.sku, s.pieces.map((p) => [p.piece.label, p.along, p.across])]),
         ).map(({ item, count }, i) => (
-          <SheetDiagram key={i} sheet={item} count={count} />
+          <SheetDiagram key={i} sheet={item} count={count} tick={tick} />
         ))}
       </div>
     </section>
   );
 }
 
-function BoardDiagram({ board, count, scale }: { board: Board; count: number; scale: number }) {
+interface Drawn {
+  count: number;
+  tick?: boolean | undefined;
+}
+
+function Caption({ sku, count, tick }: Drawn & { sku: Sku }) {
+  return (
+    <figcaption>
+      {PRICE_BOOK[sku].name}
+      {howMany(count)}
+      {tick && (
+        <span className="boxes" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <i key={i} className="box" />
+          ))}
+        </span>
+      )}
+    </figcaption>
+  );
+}
+
+function BoardDiagram({ board, scale, ...drawn }: Drawn & { board: Board; scale: number }) {
   const { sku, length, cuts, offcut } = board;
   const siding = sku === 'T111-19/32';
   const left = offcut >= WORTH_KEEPING ? `, ${formatInches(offcut)} left over` : '';
   const label = `${cuts.map((c) => `${c.label} ${formatInches(c.length)}`).join(', ')}${left}`;
   return (
     <figure className="board">
-      <figcaption>
-        {PRICE_BOOK[sku].name}
-        {howMany(count)}
-      </figcaption>
+      <Caption sku={sku} {...drawn} />
       <div
         className={siding ? 'bar-drawing siding' : 'bar-drawing'}
         role="img"
@@ -143,17 +163,14 @@ function BoardDiagram({ board, count, scale }: { board: Board; count: number; sc
   );
 }
 
-function SheetDiagram({ sheet, count }: { sheet: Sheet; count: number }) {
+function SheetDiagram({ sheet, ...drawn }: Drawn & { sheet: Sheet }) {
   const [w, h] = SHEET;
   const label = sheet.pieces
     .map(({ piece, size }) => `${piece.label} ${formatSize(size)}`)
     .join(', ');
   return (
     <figure className="sheet">
-      <figcaption>
-        {PRICE_BOOK[sheet.sku].name}
-        {howMany(count)}
-      </figcaption>
+      <Caption sku={sheet.sku} {...drawn} />
       <svg viewBox={`-0.5 -0.5 ${w + 1} ${h + 1}`} role="img" aria-label={label}>
         <rect className="whole" width={w} height={h} />
         {sheet.pieces.map(({ piece, along, across, size: [a, c] }) => {

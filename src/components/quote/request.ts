@@ -45,6 +45,8 @@ export interface CoopAsked {
   name: string;
   /** Full address that opens the design. */
   link: string;
+  /** Opens the same design as a shop packet. */
+  shop: string;
   plan: Takeoff;
   /** Rough cost of materials in dollars. */
   materials: number;
@@ -57,6 +59,7 @@ export function quoteRequest(id: string, answers: Answers, coop: CoopAsked) {
   const lines = [
     `Coop: ${coop.name}`,
     `Link: ${coop.link}`,
+    `Shop packet: ${coop.shop}`,
     ...Object.entries(details).map(([term, detail]) => `${term}: ${detail}`),
     `Materials: about $${materials}`,
     '',
@@ -66,7 +69,7 @@ export function quoteRequest(id: string, answers: Answers, coop: CoopAsked) {
     version: 1,
     id,
     ...answers,
-    coop: { name: coop.name, link: coop.link, materials, details },
+    coop: { name: coop.name, link: coop.link, shop: coop.shop, materials, details },
     text: lines.join('\n'),
   };
 }

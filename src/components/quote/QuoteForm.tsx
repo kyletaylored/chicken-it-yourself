@@ -31,9 +31,11 @@ export default function QuoteForm({ endpoint, area }: Props) {
 
   const request = (): QuoteRequest => {
     id.current ||= crypto.randomUUID();
-    const link = new URL(pageFor('design', design), window.location.href).href;
+    const address = (page: 'design' | 'shop') =>
+      new URL(pageFor(page, design), window.location.href).href;
+    const [link, shop] = [address('design'), address('shop')];
     const answers = readAnswers(new FormData(form.current!));
-    return quoteRequest(id.current, answers, { name, link, plan, materials });
+    return quoteRequest(id.current, answers, { name, link, shop, plan, materials });
   };
 
   const submit = async (event: SubmitEvent) => {

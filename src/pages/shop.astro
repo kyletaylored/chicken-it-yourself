@@ -1,0 +1,25 @@
+---
+import ShopPacket from '../components/shop/ShopPacket';
+import Warning from '../components/Warning.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base title={`Cottage shop packet | ${site.name}`} unlisted>
+  <Warning />
+  <main class="wrap">
+    <ShopPacket client:load />
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: var(--space-6) var(--space-8);
+  }
+  @media print {
+    main {
+      max-width: none;
+      padding: 0;
+    }
+  }
+</style>
