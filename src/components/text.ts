@@ -1,4 +1,5 @@
 import { MODELS, PRICES_CHECKED, type Design, type MessageCode, type Takeoff } from '../engine';
+import type { Extra } from '../engine/design';
 
 export const dollars = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -61,8 +62,18 @@ export const describeColor = (color: Design['color']) =>
 
 export const windowSize = (size: Design['windows']['size']) => `${size.replace('x', ' x ')} in`;
 
-export function describeWindows({ model, windows: { count, type, size } }: Design): string {
-  const { longWindow: long, squareWindow } = MODELS[model];
+export const EXTRA_NAMES: Record<Extra, string> = {
+  'long-window': 'Long window over the nest boxes',
+  vent: 'Gable vent in the back',
+};
+
+export const hasLongWindow = ({ model, extras }: Design) =>
+  Boolean(MODELS[model].longWindow) || extras.includes('long-window');
+
+export function describeWindows(design: Design): string {
+  const { count, type, size } = design.windows;
+  const { squareWindow } = MODELS[design.model];
+  const long = hasLongWindow(design);
   if (squareWindow) return 'One square one, 12 x 12 in, clear acrylic';
   if (!count) return long ? 'Only the long one, 10 x 35 in' : 'None';
   const others = `${count}, ${WINDOW_NAMES[type].toLowerCase()}, ${windowSize(size)}`;
@@ -114,6 +125,7 @@ export function describeDesign(plan: Takeoff): [string, string][] {
     ['Roof', describeRoof(design)],
     ['Floor', FLOOR_NAMES[design.floor]],
     ['Windows', describeWindows(design)],
+    ...(design.extras.includes('vent') ? [['Vent', 'In the back peak'] as [string, string]] : []),
     ['Nest boxes', String(facts.nestBoxes)],
     ['Color', describeColor(design.color)],
   ];

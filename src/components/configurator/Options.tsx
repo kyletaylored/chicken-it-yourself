@@ -14,6 +14,8 @@ import {
   FLOORS,
   ROOF_SHAPES,
   ROOFS,
+  sortExtras,
+  type Extra,
   WINDOW_SIZES,
   WINDOW_TYPES,
 } from '../../engine/design';
@@ -24,6 +26,7 @@ import {
   COLOR_NAMES,
   coopImage,
   difference,
+  EXTRA_NAMES,
   FLOOR_NAMES,
   flockText,
   plural,
@@ -370,6 +373,9 @@ export default function Options(props: Props) {
             />
           </>
         )}
+        {model.extras && (
+          <Extras design={design} available={model.extras} cost={cost} onChange={apply} />
+        )}
       </>
     ),
     inside: (
@@ -640,22 +646,60 @@ function Savings({
       <legend>Ways to save</legend>
       <div className="choices">
         {worthIt.map((saving) => (
-          <label key={saving.name} className="choice">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={saving.on}
-              onChange={() => press(saving)}
-            />
-            <span>{saving.name}</span>
-            <span className="extra">
-              {saving.on ? 'saving' : 'save'} ${Math.round(saving.saves)}
-            </span>
-            <i className="switch" />
-          </label>
+          <Switch
+            key={saving.name}
+            name={saving.name}
+            on={saving.on}
+            extra={`${saving.on ? 'saving' : 'save'} $${Math.round(saving.saves)}`}
+            onPress={() => press(saving)}
+          />
         ))}
       </div>
       <p className="help">Turn any of these off again to put it back.</p>
     </fieldset>
+  );
+}
+
+/** What a coop can have besides its windows, each on or off. */
+function Extras(props: {
+  design: Design;
+  available: readonly Extra[];
+  cost(change: Change): number;
+  onChange(change: Change): void;
+}) {
+  const { design, available, cost, onChange } = props;
+  return (
+    <fieldset className="savings">
+      <legend>Extras</legend>
+      <div className="choices">
+        {available.map((extra) => {
+          const on = design.extras.includes(extra);
+          const others = design.extras.filter((e) => e !== extra);
+          const change = { extras: on ? others : sortExtras([...others, extra]) };
+          return (
+            <Switch
+              key={extra}
+              name={EXTRA_NAMES[extra]}
+              on={on}
+              extra={on ? '' : difference(cost(change))}
+              onPress={() => onChange(change)}
+            />
+          );
+        })}
+      </div>
+      <p className="help">The long window doesn't open. The vent lets hot air out at the back.</p>
+    </fieldset>
+  );
+}
+
+function Switch(props: { name: string; on: boolean; extra: string; onPress(): void }) {
+  const { name, on, extra, onPress } = props;
+  return (
+    <label className="choice">
+      <input type="checkbox" role="switch" checked={on} onChange={onPress} />
+      <span>{name}</span>
+      <span className="extra">{extra}</span>
+      <i className="switch" />
+    </label>
   );
 }

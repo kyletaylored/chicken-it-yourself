@@ -45,6 +45,7 @@ export const coop = (model: ModelId, changes: Partial<Design> = {}): Design => (
 export function allDesigns(model: ModelId): Design[] {
   const designs: Design[] = [];
   const { maxWindows, maxNestBanks, roofs, roofShapes, windowSizes } = MODELS[model];
+  const choices = extrasFor(model);
   for (const roofShape of roofShapes)
     for (const roof of roofs)
       for (const floor of FLOORS)
@@ -53,16 +54,25 @@ export function allDesigns(model: ModelId): Design[] {
             for (const size of windowSizes)
               for (let count = 0; count <= maxWindows; count++)
                 designs.push(
-                  coop(model, {
-                    roofShape,
-                    roof,
-                    floor,
-                    nestBanks,
-                    windows: { type, size, count },
-                  }),
+                  ...choices.map((extras) =>
+                    coop(model, {
+                      roofShape,
+                      roof,
+                      floor,
+                      nestBanks,
+                      windows: { type, size, count },
+                      extras,
+                    }),
+                  ),
                 );
   return designs;
 }
+/** Without extras, and with every one the model can have. */
+const extrasFor = (model: ModelId): Design['extras'][] => {
+  const { extras } = MODELS[model];
+  return extras ? [[], [...extras]] : [[]];
+};
+
 export const allSaltboxes = () => allDesigns('saltbox');
 
 /** Every add-on run a model can have. */
@@ -75,9 +85,11 @@ export const runsFor = (model: ModelId): Design['run'][] => {
 export const allRuns = (): Design[] =>
   MODEL_IDS.flatMap((m) =>
     MODELS[m].roofShapes.flatMap((roofShape) =>
-      runsFor(m).map((run) => coop(m, { roofShape, run })),
+      runsFor(m).flatMap((run) =>
+        extrasFor(m).map((extras) => coop(m, { roofShape, run, extras })),
+      ),
     ),
   );
 
-export const label = ({ model, roof, roofShape, floor, nestBanks, windows, run }: Design) =>
-  `${model} ${roofShape} ${roof} ${floor} nests:${nestBanks} ${windows.type} ${windows.size} x${windows.count} ${Object.values(run).join('-')}`;
+export const label = ({ model, roof, roofShape, floor, nestBanks, windows, run, extras }: Design) =>
+  `${model} ${roofShape} ${roof} ${floor} nests:${nestBanks} ${windows.type} ${windows.size} x${windows.count} ${Object.values(run).join('-')}${extras.map((e) => ` ${e}`).join('')}`;

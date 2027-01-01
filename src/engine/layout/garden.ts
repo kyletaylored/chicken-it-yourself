@@ -4,6 +4,7 @@ import { box, rect } from '../geometry';
 import type { Layout } from '../types';
 import { deck, paver, vinyl } from './base';
 import { baysBetween, cut, startKit, wall, wallSheet, type Kit, type Wall } from './kit';
+import { acrossSeam, longWindow } from './longwindow';
 import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
 import {
   innerWindow,
@@ -29,6 +30,7 @@ import {
 } from './peaked';
 import { runEndMesh, runGate, runPanels, runPeak, runSides, peakedEnd } from './peakedrun';
 import { apron, underMesh } from './run';
+import { squareVent } from './square';
 import {
   ridgeHeights,
   steepEaveMeshFt,
@@ -64,9 +66,13 @@ const HEAD = 72;
 const SEAMS = { front: [23.5, 56.5], back: [16, 64] } as const;
 
 const WINDOW_HEAD = 54.625;
+/** Top of the long window, under a header. The windows beside it line up with it. */
+const LONG_HEAD = HEIGHT - LUMBER_T - D2X4;
 /** Middle of a window beside the door, from the corner. Its side stud fits against the corner's. */
 const FRONT_WINDOW = 12.625;
 const NESTS = { middle: D / 2, count: 3, z: FLOOR + 7.5, bottom: BOTTOM };
+/** Opening of the vent in the back peak, and how far it is above the side walls. */
+const VENT = { width: 12, height: 12, up: 7.5 };
 const RAMP = 30;
 const ROOSTS = [62.75, 78.75] as const;
 const ROOF = { length: 60, frontOverhang: 12 } as const;
@@ -161,21 +167,23 @@ export function layoutGarden(design: Design): Layout {
   // The pair of studs beside the nests takes the place of two others.
   longWall(kit, right, { ...side, tag: 'RIGHT', skip: [1, 2, 3] });
   const nest = nestFrame(kit, right, FLOOR, HEIGHT, nests);
+  const long = design.extras.includes('long-window');
+  const vent = design.extras.includes('vent');
   const middle: Span = [STUDS[2], STUDS[2] + LUMBER_T];
-  framer(kit, right)('RIGHT-CRIPPLE', 'Side cripple', middle, [nest.header, PLATE - LUMBER_T]);
+  const plate = PLATE - LUMBER_T;
+  if (long) longWindow(kit, right, NESTS, nest.header, plate);
+  else framer(kit, right)('RIGHT-CRIPPLE', 'Side cripple', middle, [nest.header, plate]);
   // The opening crosses the joint between two sheets of siding.
-  right.holes.push(
-    rect(nest.opening[0], 48, nests.z, nest.top),
-    rect(48, nest.opening[1], nests.z, nest.top),
-  );
+  for (const [a, b] of acrossSeam(nest.opening)) right.holes.push(rect(a, b, nests.z, nest.top));
   nestBox(kit, right, nests);
 
   frontWall(kit, front);
-  backWall(kit, back);
-  windows(kit, windowSlots({ front, left, right }), design.windows, FLOOR);
+  const studs = backStuds(vent);
+  backWall(kit, back, studs, vent);
+  windows(kit, windowSlots({ front, left, right }, long), design.windows, FLOOR);
   // The chicken door opens into the run if there is one.
   const popWall = run ? back : left;
-  const popBay = run ? BACK_BAYS[1]! : BAYS[3]!;
+  const popBay = run ? baysBetween(studs)[1]! : BAYS[3]!;
   popDoor(kit, popWall, popBay, FLOOR);
   ramp(kit, popWall, popBay, FLOOR, RAMP);
   const skirt = BOTTOM + SKIRT;
@@ -244,16 +252,21 @@ export function layoutGarden(design: Design): Layout {
       nestBoxes: NESTS.count,
       anchors: 4 + 2 * Math.ceil(run / 96),
       hardwareClothFt:
-        steepEaveMeshFt(D + run) + windowMeshFt(design.windows) + 1 + (run ? runMeshFt(run) : 0),
+        steepEaveMeshFt(D + run) +
+        windowMeshFt(design.windows) +
+        1 +
+        (vent ? 0.5 : 0) +
+        (run ? runMeshFt(run) : 0),
       ...(run ? { runInside: [D2X4, W - D2X4, RUN, D + run - D2X4] as const } : {}),
     },
   };
 }
 
 /** Beside the nest box on the right, one on the left, then one on each side of the door. */
-function windowSlots(walls: Record<'front' | 'left' | 'right', Wall>): WindowSlot[] {
+function windowSlots(walls: Record<'front' | 'left' | 'right', Wall>, long: boolean): WindowSlot[] {
   const { front, left, right } = walls;
   const head = WINDOW_HEAD;
+  const rightHead = long ? LONG_HEAD : head;
   const beside = nestOpening(NESTS.count) / 2 + 2 * LUMBER_T;
   const edge = 2 * D2X4 - 2;
   const near = { wall: front, bay: { from: edge, to: KINGS[0] }, head };
@@ -265,13 +278,13 @@ function windowSlots(walls: Record<'front' | 'left' | 'right', Wall>): WindowSlo
       wall: right,
       label: 'R1',
       bay: { from: LUMBER_T, to: NESTS.middle - beside },
-      head,
+      head: rightHead,
     }),
     innerWindow({
       wall: right,
       label: 'R2',
       bay: { from: NESTS.middle + beside, to: D - LUMBER_T },
-      head,
+      head: rightHead,
     }),
     { ...near, label: 'F1', at: FRONT_WINDOW, room: anywhere },
     { ...far, label: 'F2', at: W - FRONT_WINDOW, room: anywhere },
@@ -330,28 +343,52 @@ function frontWall(kit: Kit, w: Wall) {
 
 /** Studs under the joints in the back's siding. */
 const BACK_SEAMS = SEAMS.back.map((u) => u - LUMBER_T / 2);
-const BACK_STUDS = [
+/** Studs on both sides of the vent's opening. */
+const VENT_JACKS = [(W - VENT.width) / 2 - LUMBER_T, (W + VENT.width) / 2] as const;
+/** With a vent, the ridge's load comes down beside it, so two studs replace the middle one. */
+const backStuds = (vent: boolean) => [
   INNER[0],
   BACK_SEAMS[0]!,
-  (W - LUMBER_T) / 2,
+  ...(vent ? VENT_JACKS : [(W - LUMBER_T) / 2]),
   BACK_SEAMS[1]!,
   INNER[1] - LUMBER_T,
 ];
-const BACK_BAYS = baysBetween(BACK_STUDS);
 
-function backWall(kit: Kit, w: Wall) {
+function backWall(kit: Kit, w: Wall, studs: readonly number[], vent: boolean) {
   const wood = framer(kit, w);
   const base = FLOOR + LUMBER_T;
   const top: Span = [PLATE - LUMBER_T, PLATE];
   wood('BACK-PLATE-BOTTOM', 'Back plate', INNER, [FLOOR, base]);
   wood('BACK-PLATE-TOP', 'Back plate', INNER, top);
-  BACK_STUDS.forEach((u, i) =>
+  studs.forEach((u, i) =>
     wood(`BACK-STUD-${i + 1}`, 'End stud', [u, u + LUMBER_T], [base, top[0]]),
   );
   BACK_SEAMS.forEach((u, i) =>
     peakedStud(kit, w, `BACK-GABLE-STUD-${i + 1}`, 'Gable stud', u, PLATE),
   );
-  ridgePost(kit, w, 'BACK-POST', PLATE);
+  ridgePost(kit, w, 'BACK-POST', vent ? peakVent(kit, w) : PLATE);
+}
+
+/** A vent above the top plate, under a doubled header that holds up the ridge post. */
+function peakVent(kit: Kit, w: Wall): number {
+  const wood = framer(kit, w);
+  const [j0, j1] = VENT_JACKS;
+  const inside: Span = [j0 + LUMBER_T, j1];
+  const sill = PLATE + VENT.up;
+  const head = sill + VENT.height;
+  for (const [i, u] of VENT_JACKS.entries())
+    wood(`VENT-JACK-${i + 1}`, 'Vent jack', [u, u + LUMBER_T], [PLATE, head]);
+  wood('VENT-SILL', 'Vent sill', inside, [sill - LUMBER_T, sill]);
+  for (const [i, v] of [-LUMBER_T, -D2X4].entries())
+    wood(
+      `VENT-HEADER-${i + 1}`,
+      'Vent header',
+      [j0, j1 + LUMBER_T],
+      [head, head + D2X4],
+      [v, v + LUMBER_T],
+    );
+  squareVent(kit, w, inside, [sill, head], D2X4);
+  return head + D2X4;
 }
 
 function ridgePost(kit: Kit, w: Wall, tag: string, from: number) {

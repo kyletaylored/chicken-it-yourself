@@ -37,5 +37,7 @@ export function layout(design: Design): Layout {
   if (design.windows.count > maxWindows)
     refuse(maxWindows ? `has room for ${maxWindows} windows.` : 'has no room for more windows.');
   if (design.nestBanks > maxNestBanks) refuse(`has room for ${maxNestBanks} nest banks.`);
+  for (const extra of design.extras)
+    if (!model.extras?.includes(extra)) refuse(`doesn't come with an extra ${extra}.`);
   return LAYOUTS[design.model](design);
 }

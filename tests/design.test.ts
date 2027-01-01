@@ -4,6 +4,7 @@ import { fromParams, MODELS, takeoff, toParams, type Design } from '../src/engin
 import { COLORS, MODEL_IDS } from '../src/engine/design';
 import { hardwareCloth } from '../src/engine/takeoff/items';
 import { allDesigns, allRuns, coop, saltbox, SEED_PRICES } from './helpers';
+import { notPossible, switchTo, wishesIn } from '../src/components/configurator/choices';
 
 const OWN = { siding: '#5b7389', trim: '#fbf7ef', doors: '#dfbd8b' };
 
@@ -170,4 +171,36 @@ describe('hardware cloth rolls', () => {
     [116.7, { 'HC-48x100': 1, 'HC-48x25': 1 }],
     [250, { 'HC-48x100': 2, 'HC-48x50': 1 }],
   ])('%f ft', (feet, expected) => expect(rolls(feet)).toEqual(expected));
+});
+
+describe('extras', () => {
+  const both = { ...MODELS.garden.defaults, extras: ['long-window', 'vent'] } as Design;
+
+  it('go in the address only when there are some, in one order', () => {
+    expect(toParams(MODELS.garden.defaults).has('x')).toBe(false);
+    expect(toParams(both).get('x')).toBe('long-window.vent');
+    expect(fromParams(new URLSearchParams('m=garden&x=vent.long-window.vent'))).toEqual({
+      design: both,
+      replaced: [],
+    });
+  });
+
+  it('are left out where a coop or a link gets them wrong', () => {
+    for (const text of ['m=farmhouse&x=vent', 'm=garden&x=tower']) {
+      const { design, replaced } = fromParams(new URLSearchParams(text));
+      expect(design.extras).toEqual([]);
+      expect(replaced).toEqual(['x']);
+    }
+  });
+
+  it('come back after a look at a coop that has none', () => {
+    const wishes = wishesIn(both);
+    const other = switchTo(MODELS.farmhouse, wishes);
+    expect(other.extras).toEqual([]);
+    expect(notPossible(other, wishes)).toEqual(['the long window', 'the gable vent']);
+    expect(switchTo(MODELS.garden, wishes)).toEqual(both);
+    // These come with their own.
+    expect(notPossible(MODELS.modern.defaults, wishes)).toEqual(['the gable vent']);
+    expect(notPossible(MODELS.loft.defaults, wishes)).toEqual(['the long window']);
+  });
 });

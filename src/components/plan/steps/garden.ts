@@ -32,7 +32,9 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
   const back = run ? high('Run end rail', 1) : depth;
   const ridges = named('Ridge board');
   const roostUp = high('Roost cleat', 2) - high('Deck plywood', 2);
-  const openings = windows.count > 0;
+  const long = design.extras.includes('long-window');
+  const vent = design.extras.includes('vent');
+  const openings = windows.count > 0 || long;
   const frontWindows = parts.some((p) => p.assembly === 'windows-front');
   /** With a run, the coop's back is finished before the run closes it in. */
   const backTrim = isIn('trim-back');
@@ -103,7 +105,12 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     needs: ['Drill', 'framing square', 'jigsaw', '3 in screws', '1-5/8 in screws'],
     how: [
       `Lay each wall out flat. On the left wall the studs start ${marks(parts, 1, 'Side stud', 'wall-left')} from the front.`,
-      `On the right wall they start ${marks(parts, 1, 'Side stud', 'wall-right')} from the front. The nest box opening sits in the wide gap: a jack beside each middle stud, the doubled header on the jacks, the sill between them, and the short stud on top.`,
+      `On the right wall they start ${marks(parts, 1, 'Side stud', 'wall-right')} from the front. The nest box opening sits in the wide gap: a jack beside each middle stud, the doubled header on the jacks, the sill between them, and ${long ? 'the frame of the long window' : 'the short stud'} on top.`,
+      ...(long
+        ? [
+            'The long window gets a jack at each end, standing on the nest header. Its own doubled header goes on them, tight under the top plate. Below it go a sill, a side at each end of the window, and the short stud in the middle.',
+          ]
+        : []),
       'Put two 3 in screws into every joint.',
       ...(openings
         ? [
@@ -125,7 +132,12 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     needs: ['Drill', 'framing square', 'jigsaw', '3 in screws', '1-5/8 in screws'],
     how: [
       `For the front, put an end stud at each end. The door studs start ${marks(parts, 0, 'Door stud', 'wall-front')} from the left edge of the floor. A jack goes inside each one, with the doubled header on the jacks and the ridge post on the header. The bottom and top plates stop at the doorway.`,
-      `For the back, looking from the front, the studs start ${marks(parts, 0, 'End stud', 'wall-back')} from the left edge of the floor. Put the two gable studs and the ridge post on the top plate${run ? ', and the blocks above and below the chicken door' : ''}.`,
+      `For the back, looking from the front, the studs start ${marks(parts, 0, 'End stud', 'wall-back')} from the left edge of the floor. Put the two gable studs${vent ? '' : ' and the ridge post'} on the top plate${run ? ', and the blocks above and below the chicken door' : ''}.`,
+      ...(vent
+        ? [
+            'For the vent, stand the two jacks on the top plate, right over the two middle studs, which carry the ridge. Put the doubled header on them, the ridge post on its middle, and the sill between them. Cut the opening out of the siding.',
+          ]
+        : []),
       `Before the front siding goes on, cut the door out of the middle sheet in one careful piece, 3/4 in bigger than the doorway on the sides and top. Its edges will sit over the framing, so you can't cut it later.`,
       `Lay the three sheets on each wall. They stick out 3-1/2 in past the frame on both sides and hang ${inches(lap)} below it. The notch at the peak fits around the top of the ridge post.`,
       ...(frontWindows || run
@@ -247,7 +259,7 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
     needs: ['Brush or roller', 'stain', 'caulk gun', 'drill', '1-5/8 in screws'],
     how: [
       'Stain the siding, bottom edges and cut edges first. Let it dry.',
-      ...(!openings
+      ...(!windows.count
         ? []
         : windows.type === 'slider'
           ? [
@@ -257,12 +269,22 @@ export function garden({ design, parts, facts }: Layout): Draft[] {
           : [
               'Screw hardware cloth over each window opening. Put up the trim, then hang the shutters.',
             ]),
+      ...(long
+        ? [
+            "Caulk behind the long window's flange along the top and sides, screw it on, then trim it. It doesn't open, so it needs no hardware cloth.",
+          ]
+        : []),
+      ...(vent
+        ? [
+            'Screw hardware cloth over the vent opening from the inside. Caulk the top and sides of the vent, then screw it on.',
+          ]
+        : []),
       `Put up the corner boards. The ones on the front${run ? '' : ' and back'} cover the edges of the ones on the sides.`,
       'Fit the skirt boards between them, then the boards around the door.',
       'Caulk where trim meets siding, except along the bottom.',
     ],
-    check: openings
-      ? "Every window opens, and you can't push a finger past the mesh at any edge."
+    check: windows.count
+      ? `Every window ${long ? 'but the long one ' : ''}opens, and you can't push a finger past the mesh at any edge.`
       : 'No bare siding edges show at the corners.',
   };
 

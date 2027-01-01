@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feetAndInches } from '../src/components/text';
+import { feetAndInches, hasLongWindow } from '../src/components/text';
 import { layout, MODELS, takeoff, UnsupportedDesignError } from '../src/engine';
 import { KERF } from '../src/engine/constants';
 import { bounds, box, polygonArea, prism, type Bounds } from '../src/engine/geometry';
@@ -108,7 +108,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 48, 48, 8, 96, 32, 160, 896, 27]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 96, 48, 8, 96, 32, 160, 896, 30]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -264,7 +264,7 @@ describe('framing', () => {
       const walls = parts.filter((p) => p.layer === 'frame' && p.assembly !== 'roof-frame');
       const wood = walls.map((p) => bounds(p.shape));
       const units = parts.filter((p) => p.material === 'WINDOW' && !p.unit);
-      expect(units).toHaveLength(d.windows.count + (MODELS[d.model].longWindow ? 1 : 0));
+      expect(units).toHaveLength(d.windows.count + (hasLongWindow(d) ? 1 : 0));
       for (const unit of units) {
         const { min, max } = bounds(unit.shape);
         const away = max[0] - min[0] < 1 ? 0 : 1;
@@ -980,4 +980,33 @@ describe('doors that open', () => {
       expect(Math.abs(lowest - hinge), label(d)).toBeLessThan((max[at] - min[at]) / 2);
     }
   });
+});
+
+it("holds up the Garden cottage's ridge on both sides of a vent", () => {
+  for (const run of [{ kind: 'none' }, { kind: 'attached', length: 96 }] as const) {
+    const { parts } = layout(coop('garden', { extras: ['vent'], run }));
+    const named = (name: string, wall = 'wall-back') =>
+      parts.filter((p) => p.name === name && p.assembly === wall).map((p) => bounds(p.shape));
+    const [ridge] = parts.filter((p) => p.name === 'Ridge board').map((p) => bounds(p.shape));
+    const [post] = named('Ridge post');
+    const headers = named('Vent header');
+    const jacks = named('Vent jack');
+    expect(post!.max[2]).toBeCloseTo(ridge!.min[2]);
+    for (const header of headers) {
+      expect(header.max[2]).toBeCloseTo(post!.min[2]);
+      for (const jack of jacks) expect(jack.max[2]).toBeCloseTo(header.min[2]);
+    }
+    const studs = named('End stud').map((b) => b.min[0]);
+    expect(jacks).toHaveLength(2);
+    for (const jack of jacks) expect(studs).toContain(jack.min[0]);
+  }
+});
+
+it("lines up the tops of the Garden cottage's windows beside a long one", () => {
+  const { parts } = layout(coop('garden', { extras: ['long-window'] }));
+  const tops = parts
+    .filter((p) => p.material === 'WINDOW' && !p.unit && p.assembly === 'windows-right')
+    .map((p) => bounds(p.shape).max[2]);
+  expect(tops).toHaveLength(3);
+  for (const top of tops) expect(top).toBeCloseTo(tops[0]!);
 });

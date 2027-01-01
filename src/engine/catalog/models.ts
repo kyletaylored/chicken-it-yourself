@@ -1,4 +1,4 @@
-import type { Design, ModelId, RUN_LENGTHS } from '../design';
+import { EXTRAS, type Design, type Extra, type ModelId, type RUN_LENGTHS } from '../design';
 
 type RunLength = (typeof RUN_LENGTHS)[number];
 type RoofShape = Design['roofShape'];
@@ -15,6 +15,10 @@ export interface ModelInfo {
   longWindow?: true;
   /** A square one that is always there. */
   squareWindow?: true;
+  /** A vent in a peak that is always there. */
+  vent?: true;
+  /** What can be added. */
+  extras?: readonly Extra[];
   maxNestBanks: number;
   /** Boxes in each nest bank. */
   nestsPerBank: number;
@@ -44,6 +48,7 @@ const base = {
   roof: 'metal',
   roofShape: 'slant',
   floor: 'vinyl',
+  extras: [] as Extra[],
   run: { kind: 'none' },
   color: 'barn-red',
 } as const;
@@ -100,6 +105,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxWindows: 5,
     // The larger ones don't fit beside the door.
     windowSizes: ['12x18'],
+    extras: EXTRAS,
     maxNestBanks: 1,
     nestsPerBank: 3,
     addOnRun: {
@@ -156,6 +162,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxWindows: 0,
     windowSizes: EITHER,
     squareWindow: true,
+    vent: true,
     maxNestBanks: 1,
     nestsPerBank: 2,
     roofs: ['metal'],
@@ -198,6 +205,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     maxWindows: 1,
     windowSizes: EITHER,
     squareWindow: true,
+    vent: true,
     maxNestBanks: 1,
     nestsPerBank: 2,
     builtInRun: true,

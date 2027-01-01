@@ -38,7 +38,7 @@ export function wishesIn(design: Design): Wishes {
 /** Another coop as it comes, with every wish it can grant. */
 export function switchTo(to: ModelInfo, wishes: Wishes): Design {
   const { defaults } = to;
-  const { roof, roofShape, windows = {}, nestBanks, run } = wishes;
+  const { roof, roofShape, windows = {}, nestBanks, run, extras = defaults.extras } = wishes;
   return {
     ...defaults,
     roof: roof && to.roofs.includes(roof) ? roof : defaults.roof,
@@ -54,6 +54,7 @@ export function switchTo(to: ModelInfo, wishes: Wishes): Design {
       count: Math.min(windows.count ?? defaults.windows.count, to.maxWindows),
     },
     nestBanks: Math.min(nestBanks ?? defaults.nestBanks, to.maxNestBanks),
+    extras: extras.filter((extra) => to.extras?.includes(extra)),
     run: nearestRun(run ?? defaults.run, to),
   };
 }
@@ -68,7 +69,7 @@ function nearestRun(run: Design['run'], to: ModelInfo): Design['run'] {
 /** Wishes that the coop can't grant, in words that follow "can't have". */
 export function notPossible({ model }: Design, wishes: Wishes): string[] {
   const to = MODELS[model];
-  const { roof, roofShape, windows = {}, run } = wishes;
+  const { roof, roofShape, windows = {}, run, extras = [] } = wishes;
   return [
     roof === 'shingle' && !to.roofs.includes(roof) && 'shingles',
     roofShape && !to.roofShapes.includes(roofShape) && `a ${NAMES[roofShape]} roof`,
@@ -79,6 +80,11 @@ export function notPossible({ model }: Design, wishes: Wishes): string[] {
       to.maxWindows > 0 &&
       !to.windowSizes.includes(windows.size) &&
       'that window size',
+    extras.includes('long-window') &&
+      !to.longWindow &&
+      !to.extras?.includes('long-window') &&
+      'the long window',
+    extras.includes('vent') && !to.vent && !to.extras?.includes('vent') && 'the gable vent',
   ].filter((text): text is string => Boolean(text));
 }
 const NAMES = { slant: 'slanted', gable: 'gable' };

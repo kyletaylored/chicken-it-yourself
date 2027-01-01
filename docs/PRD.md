@@ -287,6 +287,7 @@ A gable leaves Homestead about 4 in shorter: its ridge is as high as the front w
 | Window size | 12x18, 18x23. Only 12x18 on Garden cottage | 18x23 |
 | Window count | 0 up to the free bays | Per 7.4 |
 | Nest banks (2 boxes each, 3 on Farmhouse, Garden cottage and Modern) | 1 up to the free bays | Enough for the maximum flock |
+| Extras | On Garden cottage: a fixed 10x35 window over the nest box, and a 12 in louvered vent in the back peak. Modern has the window already, and A-frame and Loft the vent. Section 27 of the reference take-off explains the framing | None |
 | Run | Per 7.2 | None |
 | Siding and trim color | 8 presets, or pick your own for siding, trim and doors. Appearance only. The outside of the nest boxes matches the siding. Natural cedar gives Farmhouse, Garden cottage, Modern and A-frame wood trim and a brown roof. Modern and A-frame have wood-colored trim with every preset. With a preset, Farmhouse, Garden cottage, Modern and A-frame keep a wood-colored door | Barn red, white trim; sage on Farmhouse, slate blue on Garden cottage, harbor blue on Saltbox, cream on Loft |
 
@@ -473,6 +474,7 @@ Estimate = materials subtotal + 10% contingency + sales tax (0% until the user e
 | Farmhouse + matching 4x6 run | $2,175 | $2,392 |
 | Farmhouse + matching 4x8 run | $2,224 | $2,447 |
 | Garden cottage | $2,306 | $2,537 |
+| Garden cottage + long window and vent | $2,402 | $2,643 |
 | Garden cottage + matching 8 ft run | $3,072 | $3,379 |
 | Garden cottage + matching 12 ft run | $3,390 | $3,729 |
 | Garden cottage + matching 16 ft run | $3,618 | $3,979 |

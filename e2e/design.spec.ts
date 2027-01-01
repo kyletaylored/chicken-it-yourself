@@ -319,3 +319,22 @@ test('on a phone the page scrolls, and the coop and price stay in sight', async 
   expect(top).toBeGreaterThan(0);
   expect(top).toBeLessThan(60);
 });
+
+test('adds a long window and a vent to the Garden cottage, and takes them off', async ({
+  page,
+}) => {
+  const errors = await openDesign(page, '?m=garden');
+  const total = page.locator('.total');
+  const before = (await total.textContent())!;
+  await open(page, 'Windows');
+  const long = page.getByRole('switch', { name: /Long window/ });
+  const vent = page.getByRole('switch', { name: /Gable vent/ });
+  await changesPicture(page, () => long.check());
+  await vent.check();
+  await expect(page).toHaveURL(/x=long-window\.vent$/);
+  await expect(total).toHaveText('About $2,640');
+  await long.uncheck();
+  await vent.uncheck();
+  await expect(total).toHaveText(before);
+  expect(errors).toEqual([]);
+});

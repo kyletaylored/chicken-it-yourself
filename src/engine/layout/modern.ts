@@ -6,10 +6,9 @@ import { deck, paver, vinyl } from './base';
 import { baysBetween, cut, startKit, wall, wallBox, wallSheet } from './kit';
 import type { Kit, Wall } from './kit';
 import { LEAN, leanEaveMeshFt, leanRoof, leanRoofSize, leanUnder } from './lean';
-import { LID_ROOF_IN, nestBox, nestFrame, nestOpening, type NestBox } from './nestbox';
+import { acrossSeam, longWindow } from './longwindow';
+import { LID_ROOF_IN, nestBox, nestFrame, type NestBox } from './nestbox';
 import {
-  bandWindow,
-  BAND_OPENING,
   innerWindow,
   popDoor,
   ramp,
@@ -129,7 +128,7 @@ export function layoutModern(design: Design): Layout {
   const nest = nestFrame(kit, right, FLOOR, HIGH, nests);
   for (const [a, b] of acrossSeam(nest.opening)) right.holes.push(rect(a, b, nests.z, nest.top));
   nestBox(kit, right, nests);
-  longWindow(kit, right, nest.header);
+  longWindow(kit, right, NESTS, nest.header, FLOOR + HIGH - LUMBER_T);
 
   frontWall(kit, front);
   backWall(kit, back);
@@ -213,33 +212,6 @@ export function layoutModern(design: Design): Layout {
       ...(run ? { runInside: [D2X4, W - D2X4, RUN, D + run - D2X4] as const } : {}),
     },
   };
-}
-
-/** An opening on both sheets of siding, as one hole in each. */
-const acrossSeam = ([a, b]: Span) => [[a, 48] as const, [48, b] as const];
-
-/** The long window under the top plate. Its header stands on jacks on top of the nest header. */
-function longWindow(kit: Kit, w: Wall, from: number) {
-  const wood = framer(kit, w);
-  const half = nestOpening(NESTS.count) / 2;
-  const [j0, j1] = [NESTS.middle - half, NESTS.middle + half];
-  const [length, height] = BAND_OPENING;
-  const [u0, u1] = [NESTS.middle - length / 2, NESTS.middle + length / 2];
-  const plate = FLOOR + HIGH - LUMBER_T;
-  const head = plate - D2X4;
-  const sill = head - height;
-  const over: Span = [j0 - LUMBER_T, j1 + LUMBER_T];
-  for (const [i, v] of [-LUMBER_T, -D2X4].entries())
-    wood(`BAND-HEADER-${i + 1}`, 'Long window header', over, [head, plate], [v, v + LUMBER_T]);
-  for (const [i, u] of [j0 - LUMBER_T, j1].entries())
-    wood(`BAND-JACK-${i + 1}`, 'Long window jack', [u, u + LUMBER_T], [from, head]);
-  wood('BAND-SILL', 'Long window sill', [j0, j1], [sill - LUMBER_T, sill]);
-  const middle: Span = [NESTS.middle - LUMBER_T / 2, NESTS.middle + LUMBER_T / 2];
-  wood('BAND-CRIPPLE', 'Long window cripple', middle, [from, sill - LUMBER_T]);
-  for (const [i, u] of [u0 - LUMBER_T, u1].entries())
-    wood(`BAND-SIDE-${i + 1}`, 'Long window side', [u, u + LUMBER_T], [sill, head]);
-  for (const [a, b] of acrossSeam([u0, u1])) w.holes.push(rect(a, b, sill, head));
-  bandWindow(kit, w, 'BAND', [u0, u1], [sill, head]);
 }
 
 /** A stud that reaches the sloping top plate. */

@@ -6,8 +6,8 @@ const PAINTED = ['siding', 'trim', 'doors'] as const;
 
 /** PRD section 12.4. Keep old links working: a change in meaning needs a new `v` and a converter. */
 export function toParams(design: Design): URLSearchParams {
-  const { windows, run, color } = design;
-  return new URLSearchParams({
+  const { windows, run, color, extras } = design;
+  const params = new URLSearchParams({
     v: String(design.v),
     m: design.model,
     r: design.roof,
@@ -18,6 +18,8 @@ export function toParams(design: Design): URLSearchParams {
     run: run.kind === 'none' ? 'none' : `${run.kind}-${run.length}`,
     c: typeof color === 'string' ? color : PAINTED.map((k) => color[k].slice(1)).join('-'),
   });
+  if (extras.length) params.set('x', extras.join('.'));
+  return params;
 }
 
 export interface ParsedDesign {
@@ -55,6 +57,7 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
       model.roofs.includes(result.data.roof) &&
       result.data.nestBanks <= model.maxNestBanks &&
       model.roofShapes.includes(result.data.roofShape) &&
+      result.data.extras.every((extra) => model.extras?.includes(extra)) &&
       allowsRun(model, result.data.run);
     if (fits) design = result.data;
     else replaced.push(key);
@@ -79,5 +82,6 @@ export function fromParams(params: URLSearchParams): ParsedDesign {
     if (!own) return { color: raw };
     return { color: Object.fromEntries(PAINTED.map((k, i) => [k, `#${paints[i]}`])) };
   });
+  apply('x', (raw) => ({ extras: raw.split('.') }));
   return { design, replaced };
 }
