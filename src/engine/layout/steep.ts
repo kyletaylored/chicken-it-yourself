@@ -290,6 +290,8 @@ export function steepRoof(kit: Kit, spec: SteepRoof) {
   // Eave vents: mesh between the rafters, from the wall plate to the roof deck.
   const vent = rise * (0.75 - SEAT) + V;
   baysBetween(rafters).forEach((bay, i) => {
+    // A porch in front of the walls is open anyway.
+    if (bay.from < 0) return;
     for (const [tag, x, seat] of [
       ['L', 0.75, planes[0]!.seat],
       ['R', W - 0.75, planes[1]!.seat],

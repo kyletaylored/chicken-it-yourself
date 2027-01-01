@@ -74,6 +74,7 @@ describe('page address', () => {
   it.each([
     ['cottage', 'saltbox'],
     ['bantam', 'loft'],
+    ['breezeway', 'porch'],
   ] as const)('opens a link to the old %s as a %s, and says so', (old, model) => {
     const link = new URLSearchParams(`v=1&m=${old}&r=shingle&s=slant&f=bare&n=1&run=none&c=sage`);
     expect(fromParams(link)).toEqual({
@@ -129,7 +130,9 @@ describe('flock size with a run', () => {
     ['aframe', {}, { roomy: 5, max: 6 }],
     ['loft', {}, { roomy: 3, max: 4 }],
     ['saltbox', attached(96), { roomy: 6, max: 8 }],
-    ['breezeway', {}, { roomy: 6, max: 8 }],
+    ['porch', {}, { roomy: 10, max: 12 }],
+    ['porch', attached(96), { roomy: 5, max: 6 }],
+    ['porch', attached(192), { roomy: 10, max: 12 }],
     ['homestead', {}, { roomy: 12, max: 16 }],
     ['homestead', attached(192), { roomy: 12, max: 16 }],
     ['homestead', attached(96), { roomy: 6, max: 8 }],
@@ -153,7 +156,7 @@ describe('flock size with a run', () => {
     ]);
     expect(codes(coop('saltbox', attached(96)))).not.toContain('permit-footprint');
     expect(codes(coop('farmhouse', attached(96)))).toEqual(['check-local-rules']);
-    expect(codes(coop('breezeway'))).toEqual(['check-local-rules']);
+    expect(codes(coop('porch', attached(96)))).toEqual(['permit-footprint', 'check-local-rules']);
   });
 });
 

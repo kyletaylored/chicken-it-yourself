@@ -108,7 +108,7 @@ describe.each(GROUPS)('every valid %s', (_, designs) => {
 });
 
 it('checks the full option range', () =>
-  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 96, 48, 8, 96, 32, 160, 896, 30]));
+  expect(GROUPS.map(([, d]) => d.length)).toEqual([48, 96, 48, 8, 96, 32, 48, 896, 33]));
 
 describe('overlap check', () => {
   const block = box(0, 10, 0, 10, 0, 10);
@@ -290,28 +290,26 @@ describe('framing', () => {
   });
 
   it('leaves nothing standing between a pair of doors', () => {
-    for (const d of [saltbox(), coop('breezeway')]) {
-      const { parts } = layout(d);
-      const leaves = parts.filter((p) => p.name === 'Access door').map((p) => bounds(p.shape));
-      const axis = d.model === 'breezeway' ? 1 : 0;
-      const middle = 48;
-      expect(leaves.map((b) => [b.min[axis], b.max[axis]])).toEqual([
-        [25.5, middle],
-        [middle, 70.5],
-      ]);
-      const [z0, z1] = [leaves[0]!.min[2] + 1, leaves[0]!.max[2] - 1];
-      const wall = d.model === 'breezeway' ? 'partition' : 'wall-front';
-      // The partition's top plate slopes, so the box around it reaches lower than it does here.
-      const inTheWay = parts.filter((p) => {
-        if (p.name.endsWith('top plate')) return false;
-        const b = bounds(p.shape);
-        const across = b.min[axis] < middle && b.max[axis] > middle;
-        return (
-          p.assembly === wall && p.layer === 'frame' && across && b.min[2] < z1 && b.max[2] > z0
-        );
-      });
-      expect(inTheWay.map((p) => p.id)).toEqual([]);
-    }
+    const { parts } = layout(saltbox());
+    const leaves = parts.filter((p) => p.name === 'Access door').map((p) => bounds(p.shape));
+    const middle = 48;
+    expect(leaves.map((b) => [b.min[0], b.max[0]])).toEqual([
+      [25.5, middle],
+      [middle, 70.5],
+    ]);
+    const [z0, z1] = [leaves[0]!.min[2] + 1, leaves[0]!.max[2] - 1];
+    const inTheWay = parts.filter((p) => {
+      const b = bounds(p.shape);
+      const across = b.min[0] < middle && b.max[0] > middle;
+      return (
+        p.assembly === 'wall-front' &&
+        p.layer === 'frame' &&
+        across &&
+        b.min[2] < z1 &&
+        b.max[2] > z0
+      );
+    });
+    expect(inTheWay.map((p) => p.id)).toEqual([]);
   });
 
   it('covers the floor frame with siding', () => {
@@ -321,6 +319,7 @@ describe('framing', () => {
       'modern',
       'aframe',
       'loft',
+      'porch',
       'saltbox',
       'homestead',
     ] as const) {
@@ -328,7 +327,7 @@ describe('framing', () => {
       const low = (name: RegExp) =>
         parts.filter((p) => name.test(p.name)).map((p) => bounds(p.shape).min[2]);
       const frame = Math.min(...low(/^Deck (rim|joist)$/));
-      for (const z of low(/siding$/)) expect(z, model).toBeLessThanOrEqual(frame);
+      for (const z of low(/^(?!Peak).*siding$/)) expect(z, model).toBeLessThanOrEqual(frame);
     }
   });
 });
@@ -518,19 +517,29 @@ describe('Garden cottage geometry', () => {
   });
 });
 
-describe.each([96, 144, 192] as const)('Garden cottage with a %i in run', (length) => {
-  const { parts, facts } = layout(coop('garden', { run: { kind: 'attached', length } }));
+describe.each(
+  (['garden', 'porch'] as const).flatMap((model) =>
+    ([96, 144, 192] as const).map((length) => [model, length] as const),
+  ),
+)('%s with a %i in run', (model, length) => {
+  const { parts, facts } = layout(coop(model, { run: { kind: 'attached', length } }));
   const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
   const back = 96 + length;
+  const front = model === 'porch' ? -48 : 0;
   /** Ends along the roof that are not at its front or back. */
   const joints = (boxes: ReturnType<typeof named>) => {
     const ends = boxes.flatMap((b) => [b.min[1], b.max[1]]);
-    return [...new Set(ends.filter((y) => y > -10 && y < back + 4))];
+    return [...new Set(ends.filter((y) => y > front - 5 && y < back + 4))];
   };
   const middles = (boxes: ReturnType<typeof named>) => boxes.map((b) => (b.min[1] + b.max[1]) / 2);
 
   it('joins the ridge over posts, with no span much over 8 ft', () => {
-    const posts = [...named('Ridge post'), ...named('Run ridge post'), ...named('Run end post')];
+    const posts = [
+      ...named('Ridge post'),
+      ...named('Porch ridge post'),
+      ...named('Run ridge post'),
+      ...named('Run end post'),
+    ];
     const at = middles(posts).sort((a, b) => a - b);
     for (const y of joints(named('Ridge board')))
       expect(Math.min(...at.map((p) => Math.abs(p - y)))).toBeLessThan(0.01);
@@ -559,7 +568,36 @@ describe.each([96, 144, 192] as const)('Garden cottage with a %i in run', (lengt
 
   it('counts only the run behind the coop', () => {
     expect(facts.runSqFt).toBeCloseTo((80 * length) / 144);
-    expect(facts.footprintSqFt).toBeCloseTo((80 * back) / 144);
+    expect(facts.footprintSqFt).toBeCloseTo((80 * (back - front)) / 144);
+  });
+});
+
+describe('Porch coop geometry', () => {
+  const { parts } = layout(coop('porch'));
+  const named = (name: string) => parts.filter((p) => p.name === name).map((p) => bounds(p.shape));
+
+  it('leaves room to walk under the porch beam', () => {
+    const [beam] = named('Porch front beam');
+    expect(beam!.min[2]).toBeGreaterThan(80);
+    expect(beam!.max[2]).toBeCloseTo(Math.max(...named('Side plate').map((b) => b.max[2])));
+  });
+
+  it('covers the joint in the front and back siding', () => {
+    const joint = Math.max(...named('Front siding, middle').map((b) => b.max[2]));
+    const bands = named('Band board');
+    expect(bands).toHaveLength(2);
+    for (const b of bands) {
+      expect(b.min[2]).toBeLessThan(joint);
+      expect(b.max[2]).toBeGreaterThan(joint);
+    }
+    for (const p of named('Peak siding')) expect(p.min[2]).toBeCloseTo(joint);
+  });
+
+  it('steps down from the door to the porch', () => {
+    const [door] = named('Walk-in door');
+    const step = door!.min[2] - Math.max(...named('Porch board').map((b) => b.max[2]));
+    expect(step).toBeGreaterThan(0.5);
+    expect(step).toBeLessThan(7);
   });
 });
 
@@ -820,7 +858,7 @@ describe('sizes', () => {
       '8 ft 2 in',
       '8 ft 8 in',
       '8 ft 5 in',
-      '8 ft 10 in',
+      '9 ft 11 in',
       '9 ft 0 in',
     ]);
   });
@@ -835,7 +873,8 @@ it('refuses designs that cannot be built', () => {
     coop('farmhouse', { run: { kind: 'detached', length: 96 } }),
     coop('farmhouse', { run: { kind: 'attached', length: 144 } }),
     saltbox({ run: { kind: 'attached', length: 48 } }),
-    coop('breezeway', { run }),
+    coop('porch', { run: { kind: 'detached', length: 96 } }),
+    coop('porch', { windows }),
     coop('loft', { windows }),
     saltbox({ nestBanks: 2 }),
     saltbox({ roofShape: 'slant' }),

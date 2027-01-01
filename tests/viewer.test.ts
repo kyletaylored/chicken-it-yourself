@@ -25,7 +25,7 @@ const full = [
   coop('aframe'),
   coop('garden', { run: { kind: 'attached', length: 192 } }),
   coop('loft'),
-  coop('breezeway', { nestBanks: 2 }),
+  coop('porch', { run: { kind: 'attached', length: 192 } }),
   coop('homestead', { nestBanks: 4, run: { kind: 'attached', length: 144 } }),
 ].map((d) => layout(d).parts);
 
@@ -109,10 +109,10 @@ describe('views', () => {
   it('puts every part in one of the large parts that can be hidden', () => {
     for (const model of MODEL_IDS) {
       const { parts } = layout(coop(model));
-      const sections = sectionsIn(model, parts);
-      for (const p of parts) expect(sections, `${model} ${p.id}`).toContain(sectionOf(model, p));
+      const sections = sectionsIn(parts);
+      for (const p of parts) expect(sections, `${model} ${p.id}`).toContain(sectionOf(p));
       for (const door of parts.filter((p) => p.name === 'Access door'))
-        expect(sectionOf(model, door)).toBe(model === 'breezeway' ? 'partition' : 'front');
+        expect(sectionOf(door)).toBe('front');
     }
   });
 

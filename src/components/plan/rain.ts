@@ -9,20 +9,15 @@ export function rainSteps({ design, facts }: Layout): string[] {
   const gable = roofShape === 'gable';
   const steep = facts.roofRise >= 4;
   const lowEdges = gable ? 'both low edges' : 'the low edge';
-  const plywood = roof === 'shingle' || model !== 'breezeway';
   const lids =
     'Screw the rubber strip to the nest hinge board so it lies over the joint and the lid.';
 
-  const under = plywood
-    ? [
-        `Run the plywood out to the face of the fascia boards. Nail drip edge along ${lowEdges}, on the bare plywood and down over the board.`,
-        steep
-          ? 'Roll underlayment over that drip edge, starting at the bottom. Lap each sheet at least 2 in over the one below.'
-          : 'Roll two layers of underlayment over that drip edge, because the roof is this shallow: a 19 in strip along the bottom, then full 36 in sheets that each lap 19 in over the one below.',
-      ]
-    : [
-        'This roof has no plywood or underlayment, so the panels and their seals do all the work. Fix drip edge along the low edge, on the last purlin and down over the board.',
-      ];
+  const under = [
+    `Run the plywood out to the face of the fascia boards. Nail drip edge along ${lowEdges}, on the bare plywood and down over the board.`,
+    steep
+      ? 'Roll underlayment over that drip edge, starting at the bottom. Lap each sheet at least 2 in over the one below.'
+      : 'Roll two layers of underlayment over that drip edge, because the roof is this shallow: a 19 in strip along the bottom, then full 36 in sheets that each lap 19 in over the one below.',
+  ];
 
   if (roof === 'shingle')
     return [

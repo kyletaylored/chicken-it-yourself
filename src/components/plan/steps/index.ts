@@ -1,11 +1,11 @@
 import type { Layout, ModelId, Part } from '../../../engine';
 import { aframe } from './aframe';
-import { breezeway } from './breezeway';
 import { farmhouse } from './farmhouse';
 import { garden } from './garden';
 import { homestead } from './homestead';
 import { loft } from './loft';
 import { modern } from './modern';
+import { porch } from './porch';
 import { saltbox } from './saltbox';
 import { FRONT, type Step, type Steps } from './shared';
 
@@ -18,7 +18,7 @@ const DRAFTS: Record<ModelId, Steps> = {
   aframe,
   saltbox,
   loft,
-  breezeway,
+  porch,
   homestead,
 };
 

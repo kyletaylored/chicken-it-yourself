@@ -29,7 +29,7 @@ export interface ParsedDesign {
 }
 
 /** Coops no longer offered, and what took their place. */
-const RETIRED: Record<string, ModelId> = { cottage: 'saltbox', bantam: 'loft' };
+const RETIRED: Record<string, ModelId> = { cottage: 'saltbox', bantam: 'loft', breezeway: 'porch' };
 
 const WHOLE = /^\d{1,3}$/;
 

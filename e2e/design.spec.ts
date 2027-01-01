@@ -59,7 +59,7 @@ test('changing coops keeps the choices that still fit', async ({ page }) => {
   await choose(page, 'Color', 'Sage');
   await choose(page, 'Roof', /Asphalt shingles/);
   await choose(page, 'Run', /Attached to the coop/);
-  for (const name of ['Farmhouse', 'Garden cottage', 'Modern', 'Homestead', 'Breezeway', 'Loft']) {
+  for (const name of ['Farmhouse', 'Garden cottage', 'Modern', 'Homestead', 'Porch coop', 'Loft']) {
     await changesPicture(page, () => choose(page, 'Coop', RegExp(name)));
     await expect(await choice(page, 'Color', 'Sage')).toBeChecked();
     await expect(await choice(page, 'Roof', /Asphalt shingles/)).toBeChecked();
@@ -78,7 +78,7 @@ test('a roof shape is offered where it fits, and is dropped where it does not', 
   await expect(page).toHaveURL(/s=gable/);
   await expect(page.locator('.total')).toHaveText('About $2,380');
   await expect(page.getByText('expect drips by the doors')).toBeVisible();
-  await changesPicture(page, () => choose(page, 'Coop', /Breezeway/));
+  await changesPicture(page, () => choose(page, 'Coop', /Modern/));
   await expect(await choice(page, 'Roof', /^Gable/)).toBeDisabled();
   await expect(await choice(page, 'Roof', /^Slanted/)).toBeChecked();
   await expect(page.getByText('it only comes slanted')).toBeVisible();

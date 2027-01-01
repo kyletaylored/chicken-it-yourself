@@ -33,8 +33,11 @@ export const plateOf = ({ floor, height }: Body) => floor + height;
 export const roofOf = (body: Body) => (x: number) =>
   steepUnder(body.W, plateOf(body), body.pitch)(x) + rafterV(body.pitch);
 
-/** Siding on a peaked end between two heights along it, notched at the top for the ridge board. */
-export function peakedOutline(body: Body, [a, b]: Span): Point[] {
+/**
+ * Siding on a peaked end between two heights along it, notched at the top for the ridge board. It
+ * starts at the bottom of the walls, or higher where the peak is a piece of its own.
+ */
+export function peakedOutline(body: Body, [a, b]: Span, bottom = bottomOf(body)): Point[] {
   const { W, ridge, pitch } = body;
   const roof = roofOf(body);
   const [r0, r1] = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2];
@@ -45,16 +48,15 @@ export function peakedOutline(body: Body, [a, b]: Span): Point[] {
     [r0, notch],
     [r0, roof(r0)],
   ];
-  const bottom = bottomOf(body);
   return [[a, bottom], [b, bottom], [b, roof(b)], ...(a < r0 && b > r1 ? peak : []), [a, roof(a)]];
 }
 
 /** Tallest edge of a piece of that siding. */
-export function peakedHeight(body: Body, [a, b]: Span): number {
+export function peakedHeight(body: Body, [a, b]: Span, bottom = bottomOf(body)): number {
   const top = (W: number) => (W - LUMBER_T) / 2;
   const { W } = body;
   const x = Math.min(top(W), a < W / 2 ? b : W - a);
-  return roofOf(body)(x) - bottomOf(body);
+  return roofOf(body)(x) - bottom;
 }
 
 /** A pair of strap hinges, long arm toward the door or gate. */

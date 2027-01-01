@@ -21,6 +21,10 @@ const CONFIGURATIONS: [string, Design][] = [
   ]),
   ['Garden cottage + long window and vent', coop('garden', { extras: ['long-window', 'vent'] })],
   ...([96, 144, 192] as const).map((length): [string, Design] => [
+    `Porch coop + matching ${length / 12} ft run`,
+    coop('porch', { run: { kind: 'attached', length } }),
+  ]),
+  ...([96, 144, 192] as const).map((length): [string, Design] => [
     `Modern + matching ${length / 12} ft run`,
     coop('modern', { run: { kind: 'attached', length } }),
   ]),
@@ -98,6 +102,11 @@ it('Farmhouse with a run matches section 15', () => {
 it('Garden cottage with a run matches section 19', () => {
   const run = { kind: 'attached', length: 144 } as const;
   matchesCutList('Garden cottage + matching 12 ft run', coop('garden', { run }));
+});
+
+it('Porch coop with a run matches section 28', () => {
+  const run = { kind: 'attached', length: 144 } as const;
+  matchesCutList('Porch coop + matching 12 ft run', coop('porch', { run }));
 });
 
 it('Modern with a run matches section 25', () => {

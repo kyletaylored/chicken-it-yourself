@@ -93,16 +93,14 @@ export default function CoopViewer({ layout: built, head, foot, share, children 
   const visible = useMemo(
     () =>
       new Set(
-        parts
-          .filter((p) => isVisible(p, hidden, view) && !away.has(sectionOf(design.model, p)))
-          .map((p) => p.id),
+        parts.filter((p) => isVisible(p, hidden, view) && !away.has(sectionOf(p))).map((p) => p.id),
       ),
     [parts, hidden, view, away],
   );
-  const sections = useMemo(() => sectionsIn(design.model, parts), [parts]);
+  const sections = useMemo(() => sectionsIn(parts), [parts]);
   const gone = sections.filter((id) => away.has(id));
   const picked = chosen?.part ?? parts.find((p) => p.id === group?.partIds[0]);
-  const section = picked && sectionOf(design.model, picked);
+  const section = picked && sectionOf(picked);
   const selected = useMemo(() => {
     if (!group || !chosen?.part) return new Set(group?.partIds);
     const whole = chosen.part.unit ?? chosen.part.id;

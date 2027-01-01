@@ -28,7 +28,7 @@ export const candidates = (): Candidate[] =>
         space: groundNeeded(layout),
         walkIn: !!model.walkIn,
         run: added || !!model.builtInRun,
-        older: model.id === 'breezeway' || model.id === 'homestead',
+        older: model.id === 'homestead',
       };
     });
   });

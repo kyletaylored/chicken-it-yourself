@@ -3,7 +3,7 @@ import type { Design, ModelId } from '../design';
 import { UnsupportedDesignError } from '../errors';
 import type { Layout } from '../types';
 import { layoutAFrame } from './aframe';
-import { layoutBreezeway } from './breezeway';
+import { layoutPorch } from './porch';
 import { layoutFarmhouse } from './farmhouse';
 import { layoutGarden } from './garden';
 import { layoutHomestead } from './homestead';
@@ -18,7 +18,7 @@ const LAYOUTS: Record<ModelId, (design: Design) => Layout> = {
   aframe: layoutAFrame,
   saltbox: layoutSaltbox,
   loft: layoutLoft,
-  breezeway: layoutBreezeway,
+  porch: layoutPorch,
   homestead: layoutHomestead,
 };
 

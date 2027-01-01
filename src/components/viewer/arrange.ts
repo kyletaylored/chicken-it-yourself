@@ -48,15 +48,13 @@ const SECTION_OF = new Map<Assembly, SectionId>(
   SECTION_IDS.flatMap((id) => SECTIONS[id].has.map((a) => [a, id] as const)),
 );
 
-export function sectionOf(model: ModelId, { assembly }: Part): SectionId {
-  // On Breezeway, the doors and the chicken door are in the wall between coop and run.
-  const inside = model === 'breezeway' && (assembly === 'doors' || assembly === 'pop-door-right');
-  return inside ? 'partition' : SECTION_OF.get(assembly)!;
+export function sectionOf({ assembly }: Part): SectionId {
+  return SECTION_OF.get(assembly)!;
 }
 
 /** The sections a coop has, in a fixed order. */
-export function sectionsIn(model: ModelId, parts: readonly Part[]): SectionId[] {
-  const found = new Set(parts.map((p) => sectionOf(model, p)));
+export function sectionsIn(parts: readonly Part[]): SectionId[] {
+  const found = new Set(parts.map((p) => sectionOf(p)));
   return SECTION_IDS.filter((id) => found.has(id));
 }
 
@@ -144,23 +142,8 @@ const EXPLODE_BY_MODEL: Partial<Record<ModelId, Partial<Record<Assembly, Vec3>>>
   modern: { ...BEHIND, ramp: [-30, 56, 0] },
   // The ramp leads down from the porch.
   aframe: { ramp: [0, -104, 0] },
-  // Its outer walls stand on the ground, and the coop comes apart inside them.
-  breezeway: {
-    'wall-front': [0, -44, 0],
-    'windows-front': [0, -72, 0],
-    'trim-front': [0, -60, 0],
-    gate: [0, -72, 0],
-    'wall-back': [0, 44, 0],
-    'windows-back': [0, 72, 0],
-    'trim-back': [0, 60, 0],
-    'wall-left': [-44, 0, 0],
-    'nests-left': [-76, 0, 0],
-    'wall-right': [60, 0, 0],
-    doors: [58, 0, 34],
-    'pop-door-right': [18, 0, 34],
-    ramp: [72, 0, 0],
-    apron: [0, 0, 0],
-  },
+  // The ramp is on the left, or behind the coop with a run.
+  porch: { ...BEHIND, ramp: [-30, 56, 0], porch: [0, -110, 0] },
 };
 
 export function explodeOffset(model: ModelId, assembly: Assembly, amount: number): Vec3 {

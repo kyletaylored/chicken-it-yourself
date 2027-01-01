@@ -57,7 +57,7 @@ test('writes sizes on the coop, and takes them off again', async ({ page }) => {
 
 for (const query of [
   '?m=loft',
-  '?m=breezeway',
+  '?m=porch&run=attached-192',
   '?m=homestead&run=detached-192',
   '?r=shingle&run=attached-96',
 ])

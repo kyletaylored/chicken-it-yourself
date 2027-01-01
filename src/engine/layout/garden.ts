@@ -30,15 +30,8 @@ import {
 } from './peaked';
 import { runEndMesh, runGate, runPanels, runPeak, runSides, peakedEnd } from './peakedrun';
 import { apron, underMesh } from './run';
-import { squareVent } from './square';
-import {
-  ridgeHeights,
-  steepEaveMeshFt,
-  steepRoof,
-  steepRoofSize,
-  steepUnder,
-  type SteepRoof,
-} from './steep';
+import { peakedStud, peakVent, ridgePost, ventJacks } from './peakframe';
+import { ridgeHeights, steepEaveMeshFt, steepRoof, steepRoofSize, type SteepRoof } from './steep';
 import { walkInDoor } from './walkin';
 import { longSiding, longWall } from './walls';
 
@@ -71,8 +64,6 @@ const LONG_HEAD = HEIGHT - LUMBER_T - D2X4;
 /** Middle of a window beside the door, from the corner. Its side stud fits against the corner's. */
 const FRONT_WINDOW = 12.625;
 const NESTS = { middle: D / 2, count: 3, z: FLOOR + 7.5, bottom: BOTTOM };
-/** Opening of the vent in the back peak, and how far it is above the side walls. */
-const VENT = { width: 12, height: 12, up: 7.5 };
 const RAMP = 30;
 const ROOSTS = [62.75, 78.75] as const;
 const ROOF = { length: 60, frontOverhang: 12 } as const;
@@ -294,28 +285,6 @@ function windowSlots(walls: Record<'front' | 'left' | 'right', Wall>, long: bool
 /** Near faces of the full studs on both sides of the door. */
 const KINGS = [OPENING[0] - 2 * LUMBER_T, OPENING[1] + LUMBER_T] as const;
 
-/** A stud that reaches the end rafter, cut to its slope. */
-function peakedStud(
-  { add }: Kit,
-  w: Wall,
-  tag: string,
-  name: string,
-  u: number,
-  from: number,
-  material: 'SPF-2x4' | 'PT-2x4' = 'SPF-2x4',
-) {
-  const under = steepUnder(W, PLATE);
-  const [a, b] = [under(u), under(u + LUMBER_T)];
-  const shape = wallSheet(w, THICK, [
-    [u, from],
-    [u + LUMBER_T, from],
-    [u + LUMBER_T, b],
-    [u, a],
-  ]);
-  const extra = { note: '37° top' };
-  add(tag, name, w.assembly, material, cut(Math.max(a, b) - from), shape, 'frame', extra);
-}
-
 /** The door's header sits higher than the side walls, so the top plate stops at the studs beside it. */
 function frontWall(kit: Kit, w: Wall) {
   const wood = framer(kit, w);
@@ -331,25 +300,23 @@ function frontWall(kit: Kit, w: Wall) {
   wood('FRONT-PLATE-TOP-2', 'Front top plate', [k1 + LUMBER_T, i1], top);
   wood('FRONT-STUD-1', 'End stud', [i0, i0 + LUMBER_T], [base, top[0]]);
   wood('FRONT-STUD-2', 'End stud', [i1 - LUMBER_T, i1], [base, top[0]]);
-  peakedStud(kit, w, 'FRONT-KING-1', 'Door stud', k0, base);
-  peakedStud(kit, w, 'FRONT-KING-2', 'Door stud', k1, base);
+  peakedStud(kit, w, BODY, 'FRONT-KING-1', 'Door stud', k0, base);
+  peakedStud(kit, w, BODY, 'FRONT-KING-2', 'Door stud', k1, base);
   wood('DOOR-JACK-1', 'Door jack', [o0 - LUMBER_T, o0], [base, head]);
   wood('DOOR-JACK-2', 'Door jack', [o1, o1 + LUMBER_T], [base, head]);
   const over: Span = [o0 - LUMBER_T, o1 + LUMBER_T];
   for (const [i, v] of [-LUMBER_T, -D2X4].entries())
     wood(`DOOR-HEADER-${i + 1}`, 'Door header', over, [head, head + D2X4], [v, v + LUMBER_T]);
-  ridgePost(kit, w, 'FRONT-POST', head + D2X4);
+  ridgePost(kit, w, BODY, 'FRONT-POST', head + D2X4);
 }
 
 /** Studs under the joints in the back's siding. */
 const BACK_SEAMS = SEAMS.back.map((u) => u - LUMBER_T / 2);
-/** Studs on both sides of the vent's opening. */
-const VENT_JACKS = [(W - VENT.width) / 2 - LUMBER_T, (W + VENT.width) / 2] as const;
 /** With a vent, the ridge's load comes down beside it, so two studs replace the middle one. */
 const backStuds = (vent: boolean) => [
   INNER[0],
   BACK_SEAMS[0]!,
-  ...(vent ? VENT_JACKS : [(W - LUMBER_T) / 2]),
+  ...(vent ? ventJacks(W) : [(W - LUMBER_T) / 2]),
   BACK_SEAMS[1]!,
   INNER[1] - LUMBER_T,
 ];
@@ -364,36 +331,9 @@ function backWall(kit: Kit, w: Wall, studs: readonly number[], vent: boolean) {
     wood(`BACK-STUD-${i + 1}`, 'End stud', [u, u + LUMBER_T], [base, top[0]]),
   );
   BACK_SEAMS.forEach((u, i) =>
-    peakedStud(kit, w, `BACK-GABLE-STUD-${i + 1}`, 'Gable stud', u, PLATE),
+    peakedStud(kit, w, BODY, `BACK-GABLE-STUD-${i + 1}`, 'Gable stud', u, PLATE),
   );
-  ridgePost(kit, w, 'BACK-POST', vent ? peakVent(kit, w) : PLATE);
-}
-
-/** A vent above the top plate, under a doubled header that holds up the ridge post. */
-function peakVent(kit: Kit, w: Wall): number {
-  const wood = framer(kit, w);
-  const [j0, j1] = VENT_JACKS;
-  const inside: Span = [j0 + LUMBER_T, j1];
-  const sill = PLATE + VENT.up;
-  const head = sill + VENT.height;
-  for (const [i, u] of VENT_JACKS.entries())
-    wood(`VENT-JACK-${i + 1}`, 'Vent jack', [u, u + LUMBER_T], [PLATE, head]);
-  wood('VENT-SILL', 'Vent sill', inside, [sill - LUMBER_T, sill]);
-  for (const [i, v] of [-LUMBER_T, -D2X4].entries())
-    wood(
-      `VENT-HEADER-${i + 1}`,
-      'Vent header',
-      [j0, j1 + LUMBER_T],
-      [head, head + D2X4],
-      [v, v + LUMBER_T],
-    );
-  squareVent(kit, w, inside, [sill, head], D2X4);
-  return head + D2X4;
-}
-
-function ridgePost(kit: Kit, w: Wall, tag: string, from: number) {
-  const [u0, u1] = [(W - LUMBER_T) / 2, (W + LUMBER_T) / 2];
-  framer(kit, w)(tag, 'Ridge post', [u0, u1], [from, ridgeHeights(W, PLATE, D2X6)[0]]);
+  ridgePost(kit, w, BODY, 'BACK-POST', vent ? peakVent(kit, w, BODY) : PLATE);
 }
 
 /** A sheet in the middle that comes to a point, and a strip on each side of it. */
@@ -471,7 +411,7 @@ function runEnd(kit: Kit, w: Wall) {
   sides.forEach(({ corner, jack, king }, i) => {
     const n = i + 1;
     wood(`UPRIGHT-${n}`, 'Run end upright', [corner, corner + LUMBER_T], [base, top[0]]);
-    peakedStud(kit, w, `RUN-END-KING-${n}`, 'Gate stud', king, base, 'PT-2x4');
+    peakedStud(kit, w, BODY, `RUN-END-KING-${n}`, 'Gate stud', king, base, 'PT-2x4');
     wood(`JACK-${n}`, 'Gate jack', [jack, jack + LUMBER_T], [base, head]);
     wood(`PLATE-${n}`, 'Run end top rail', i ? [king + LUMBER_T, i1] : [i0, king], top);
     const inside: Span = i ? [king + LUMBER_T, corner] : [corner + LUMBER_T, king];

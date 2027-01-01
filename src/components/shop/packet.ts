@@ -1,4 +1,4 @@
-import { formatInches, partGroups, type Layout, type Part, type Takeoff } from '../../engine';
+import { formatInches, partGroups, type Part, type Takeoff } from '../../engine';
 import { bounds } from '../../engine/geometry';
 import type { Step } from '../plan/steps';
 import { plural } from '../text';
@@ -34,12 +34,12 @@ const isLoose = ({ material, source }: Part) =>
  * Walls and doors built in the shop, and the loose pieces for each step, in the order to load
  * them: what is needed last goes in first.
  */
-export function loadingList(steps: readonly Step[], { design }: Layout): Load[] {
+export function loadingList(steps: readonly Step[]): Load[] {
   const loads = steps.flatMap(({ adds, places, spread, title }, i): Load[] => {
     if (spread) return [];
     const panels = new Map<string, Part[]>();
     for (const part of places) {
-      const name = part.assembly === 'doors' ? 'Door' : sectionName(sectionOf(design.model, part));
+      const name = part.assembly === 'doors' ? 'Door' : sectionName(sectionOf(part));
       panels.set(name, [...(panels.get(name) ?? []), part]);
     }
     const loose = partGroups(adds.filter(isLoose));

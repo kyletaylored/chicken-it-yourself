@@ -9,7 +9,7 @@ const DESIGNS = allRuns().map((d) => [label(d), d] as const);
 describe.each(DESIGNS)('shop packet for %s', (_, design) => {
   const plan = takeoff(design);
   const steps = buildSteps(plan.layout);
-  const loads = loadingList(steps, plan.layout);
+  const loads = loadingList(steps);
 
   it('loads what is needed last first, with a sensible size for everything', () => {
     const order = loads.map((l) => l.step);
@@ -35,7 +35,7 @@ describe.each(DESIGNS)('shop packet for %s', (_, design) => {
 it('lists the walls and door of a Farmhouse by their real size', () => {
   const plan = takeoff(coop('farmhouse'));
   const named = Object.fromEntries(
-    loadingList(buildSteps(plan.layout), plan.layout).map((l) => [l.name, l.detail]),
+    loadingList(buildSteps(plan.layout)).map((l) => [l.name, l.detail]),
   );
   expect(named).toMatchObject({ 'Left wall': expect.stringContaining('72 in') });
   expect(Object.keys(named)).toEqual(

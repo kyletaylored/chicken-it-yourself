@@ -35,6 +35,7 @@ export const PRICE_BOOK = {
   'SPF-2x6x10': item('2x6x10', 'Lumber', 9.75),
   'PT-2x4x8': item('Pressure-treated 2x4x8', 'Lumber', 4.9, 'listing'),
   'PT-4x4x8': item('Pressure-treated 4x4x8', 'Lumber', 11.5),
+  'PT-4x4x10': item('Pressure-treated 4x4x10', 'Lumber', 15.5),
   'PINE-1x4x8': item('1x4x8 trim board', 'Lumber', 6),
   'PINE-1x2x8': item('1x2x8 trim board', 'Lumber', 3),
   'T111-19/32': item(
@@ -52,6 +53,7 @@ export const PRICE_BOOK = {
   'SHINGLE-BDL': item('Architectural shingles, bundle', 'Roofing', 44.97, 'listing'),
   STARTER: item('Starter strip shingles, 100 ft bundle', 'Roofing', 50),
   UNDERLAY: item('Roof underlayment, roll of at least 400 sq ft', 'Roofing', 35),
+  'ZFLASH-10': item('Z-flashing for 5/8 in siding, 10 ft', 'Roofing', 9),
   'DRIP-10': item('Drip edge, 10 ft', 'Roofing', 9),
   'METAL-26x10': item('Corrugated metal panel, 26 in x 10 ft', 'Roofing', 32),
   'METAL-26x8': item('Corrugated metal panel, 26 in x 8 ft', 'Roofing', 25.6),

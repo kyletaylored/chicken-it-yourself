@@ -41,7 +41,7 @@ describe('sizes on drawings', () => {
     ['aframe', [[72]], [[60]]],
     ['loft', [[48]], [[48, 46.65625], [96]]],
     ['saltbox', [[96]], [[48]]],
-    ['breezeway', [[144]], [[96]]],
+    ['porch', [[80]], [[96]]],
     ['homestead', [[96]], [[96]]],
   ] as const)('match the footprint of %s', (model, across, deep) => {
     const m = measure(layout(coop(model)));

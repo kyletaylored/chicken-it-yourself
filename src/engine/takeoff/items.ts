@@ -18,8 +18,6 @@ export function areaAndCountItems(
 
   const { roofLengthIn, roofWidthIn, coopFloorSqFt } = facts;
   const { lidRoofIn = 0 } = facts;
-  /** Breezeway's metal is screwed to purlins. Every other roof has plywood under it. */
-  const sheathed = design.roof === 'shingle' || design.model !== 'breezeway';
   const roofArea = (roofLengthIn * roofWidthIn) / 144;
 
   buy(
@@ -54,7 +52,7 @@ export function areaAndCountItems(
     buy('SHINGLE-BDL', Math.ceil((roofArea * 1.15 + ridge + lid) / 33.3));
     buy('ROOF-FAST', 1);
   } else {
-    if (sheathed) buy('UNDERLAY', 1);
+    buy('UNDERLAY', 1);
     buy('DRIP-10', lengths(lowEdges));
     buy('SIDETRIM-10', lengths(slopingEdges));
     // Whole and half 8 ft panels. Every other length comes from 10 ft ones.
@@ -91,11 +89,13 @@ export function areaAndCountItems(
     'VENT-12x12',
     count((p) => p.material === 'VENT' && !p.unit),
   );
+  // Over the joint between two sheets of siding, one above the other.
+  buy('ZFLASH-10', named('Band board'));
   const hatches = named('Hatch plywood');
   for (const sku of ['STRUT-PR', 'WEATHERSTRIP', 'EPDM-5x5'] as const) buy(sku, hatches);
   const shutters = type === 'shutter' ? windows : 0;
   // Their gates are about 6 ft tall, so like the walk-in door they hang on two pairs.
-  const tallGate = ['breezeway', 'farmhouse', 'garden', 'modern', 'loft'].includes(design.model);
+  const tallGate = ['porch', 'farmhouse', 'garden', 'modern', 'loft'].includes(design.model);
   const gatePairs = tallGate ? 2 * gates : gates;
   buy('HINGE-PR', doors + 2 * (walkIn + hatches) + gatePairs + design.nestBanks + shutters);
   // Saltbox's two doors share theirs, across the joint.
@@ -105,7 +105,7 @@ export function areaAndCountItems(
 
   hardwareCloth(facts.hardwareClothFt, prices).forEach((n, sku) => buy(sku, n));
   buy('SCREW-HC', Math.ceil(facts.hardwareClothFt / 50));
-  const large = ['garden', 'modern', 'loft', 'breezeway', 'homestead'].includes(design.model);
+  const large = ['garden', 'modern', 'loft', 'porch', 'homestead'].includes(design.model);
   buy('SCREW-3', large ? 2 : 1);
   if (design.run.kind !== 'none') buy('SCREW-3', 1);
   buy('SCREW-158', 1);

@@ -3,7 +3,7 @@ import { box, prism } from '../geometry';
 import { cut, ITEM, type Kit } from './kit';
 
 /** Pavers are set flush with the ground, which is z = 0. */
-export function paver({ add }: Kit, tag: string, x: number, y: number, assembly: 'base' | 'run') {
+export function paver({ add }: Kit, tag: string, x: number, y: number, assembly: 'base' | 'run' | 'porch') {
   const shape = box(x - 6, x + 6, y - 6, y + 6, -PAVER_T, 0);
   add(`PAVER-${tag}`, 'Paver', assembly, 'PAVER', ITEM, shape, 'fixture');
 }

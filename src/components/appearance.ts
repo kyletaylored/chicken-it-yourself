@@ -33,6 +33,7 @@ const PAINTED = new Set([
   'Nest box trim',
   'Hatch edge board',
   'Flower box board',
+  'Band board',
 ]);
 
 /** Plywood boxes hung outside and plain corners, stained to match the walls. */
@@ -121,6 +122,10 @@ const STYLE: Partial<Record<ModelId, Style>> = {
     doors: CEDAR,
     trim: CEDAR,
     others: { metal: '#56694e', shingle: '#4d5a48', flashing: '#4b5d44' },
+  },
+  porch: {
+    doors: CEDAR,
+    others: { metal: '#99603e', shingle: '#6a4a3a', flashing: '#855236', treated: '#b98a58' },
   },
   modern: { doors: CEDAR, trim: CEDAR, others: { ...DARK_ROOF, window: '#2b2e30' } },
 };

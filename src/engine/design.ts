@@ -7,7 +7,7 @@ export const MODEL_IDS = [
   'aframe',
   'saltbox',
   'loft',
-  'breezeway',
+  'porch',
   'homestead',
 ] as const;
 export const ROOFS = ['metal', 'shingle'] as const;

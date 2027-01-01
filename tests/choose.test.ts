@@ -44,7 +44,7 @@ describe('Help me choose', () => {
     [{ hens: 6, walkIn: 'yes' }, 'Modern with a 12 ft run', []],
     [{ hens: 12 }, 'Homestead with a 16 ft run', []],
     [{ hens: 9, day: 'yard', walkIn: 'yes' }, 'Modern', []],
-    [{ hens: 6, space: 'small' }, 'Breezeway', []],
+    [{ hens: 6, space: 'small' }, 'Farmhouse with a 6 ft run', ['tight']],
     // More than is comfortable, but they fit.
     [{ hens: 15 }, 'Homestead with a 16 ft run', ['tight']],
     // Nothing holds this many.

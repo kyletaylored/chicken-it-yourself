@@ -10,7 +10,7 @@ test('the gallery filters coops, and remembers how', async ({ page }) => {
   await page.getByRole('button', { name: 'Walk in' }).click();
   await expect(page.getByRole('status')).toHaveText('4 of 8 coops');
   await page.getByRole('button', { name: 'Up to 64' }).click();
-  await expect(page.getByRole('link', { name: 'Breezeway' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Porch coop' })).toBeHidden();
   await noOverflow(page);
   await page.getByRole('link', { name: 'Modern' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modern');

@@ -36,7 +36,7 @@ export default function ShopPacket() {
   const { options } = usePrices();
   const plan = useMemo(() => takeoff(design, options), [design, options]);
   const steps = useMemo(() => buildSteps(layout(design)), [design]);
-  const loads = useMemo(() => loadingList(steps, plan.layout), [steps, plan]);
+  const loads = useMemo(() => loadingList(steps), [steps]);
   const { name } = MODELS[design.model];
   useEffect(() => {
     document.title = document.title.replace(/^.*(?= shop packet)/, name);
