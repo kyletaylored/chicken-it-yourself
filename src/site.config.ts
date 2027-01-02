@@ -20,7 +20,11 @@ export const site = {
    * Where the quote form sends requests, such as 'https://quotes.example.workers.dev/'.
    * Quotes stay closed while it is empty. docs/QUOTE-SERVICE.md says what the service must do.
    */
-  quoteEndpoint: '' as string,
+  quoteEndpoint:
+    'https://formzero.kyletaylor.dev/api/forms/chicken-it-yourself/submissions' as string,
+
+  /** Public Cloudflare Turnstile site key for the quote form. */
+  turnstileSiteKey: '0x4AAAAAAHNijlhGewui9nll' as string,
 
   /** Keep search engines away until the pre-launch checks in PRD section 15 are done. */
   indexable: false,

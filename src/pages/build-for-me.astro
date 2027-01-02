@@ -11,6 +11,7 @@ const { place, radiusMiles } = site.serviceArea;
     <QuoteForm
       client:load
       endpoint={site.quoteEndpoint}
+      turnstileSiteKey={site.turnstileSiteKey}
       area={`${radiusMiles} miles of ${place}`}
     />
   </main>

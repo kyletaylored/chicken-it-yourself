@@ -11,8 +11,11 @@ export interface Answers {
   ground: string;
   access: string;
   notes: string;
-  /** A trap for spam: people never see this field, so it should arrive empty. */
+  /** Traps for spam: people never see these fields, so they should arrive empty. */
   website: string;
+  _gotcha: string;
+  /** Single-use verification token added by Cloudflare Turnstile. */
+  'cf-turnstile-response': string;
 }
 
 const LABELS: [keyof Answers, string][] = [
@@ -38,6 +41,8 @@ export function readAnswers(form: FormData): Answers {
     access: read('access'),
     notes: read('notes'),
     website: read('website'),
+    _gotcha: read('_gotcha'),
+    'cf-turnstile-response': read('cf-turnstile-response'),
   };
 }
 
@@ -79,7 +84,7 @@ export type QuoteRequest = ReturnType<typeof quoteRequest>;
 export async function sendRequest(endpoint: string, request: QuoteRequest): Promise<void> {
   const answer = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(request),
     signal: AbortSignal.timeout(15_000),
   });

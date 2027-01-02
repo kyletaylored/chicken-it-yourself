@@ -8,6 +8,7 @@ for (const [key, value] of [
   ['email', 'sam@example.com'],
   ['zip', '00000'],
   ['ground', 'No'],
+  ['cf-turnstile-response', 'token-123'],
 ] as const)
   form.set(key, value);
 const design = MODELS.garden.defaults;
@@ -25,8 +26,11 @@ it('carries the answers, the design and a plain text copy', () => {
     name: 'Sam Example',
     phone: '',
     website: '',
+    _gotcha: '',
+    'cf-turnstile-response': 'token-123',
     coop: { link, shop, materials: 2412, details: { Color: 'Slate blue' } },
   });
+  expect(request.text).not.toContain('token-123');
   for (const line of [
     `Link: ${link}`,
     `Shop packet: ${shop}`,

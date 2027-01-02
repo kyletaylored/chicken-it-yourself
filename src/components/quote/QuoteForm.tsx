@@ -6,14 +6,33 @@ import { usePrices } from '../usePrices';
 import { quoteRequest, readAnswers, sendRequest, type QuoteRequest } from './request';
 import './quote.css';
 
+interface TurnstileApi {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      action?: string;
+      theme?: 'light' | 'dark' | 'auto';
+      'error-callback'?: () => boolean;
+    },
+  ) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId: string) => void;
+}
+
+type TurnstileWindow = Window & { turnstile?: TurnstileApi };
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
 interface Props {
   /** Where requests go. Empty until the owner's form service is ready. */
   endpoint: string;
+  /** Public Cloudflare Turnstile site key. */
+  turnstileSiteKey?: string;
   /** "30 miles of Denton, Texas" */
   area: string;
 }
 
-export default function QuoteForm({ endpoint, area }: Props) {
+export default function QuoteForm({ endpoint, turnstileSiteKey = '', area }: Props) {
   const { design, notice, ready } = useDesign();
   const { options } = usePrices();
   const plan = useMemo(() => takeoff(design, options), [design, options]);
@@ -22,12 +41,56 @@ export default function QuoteForm({ endpoint, area }: Props) {
 
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const form = useRef<HTMLFormElement>(null);
+  const turnstileBox = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | undefined>(undefined);
   /** Stays the same when someone tries again, so the service can spot a repeat. */
   const id = useRef('');
   const sent = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (state === 'sent') sent.current?.focus();
   }, [state]);
+
+  useEffect(() => {
+    const container = turnstileBox.current;
+    if (!endpoint || !turnstileSiteKey || !container || state === 'sent') return;
+    const win = window as TurnstileWindow;
+    let cancelled = false;
+
+    const mount = () => {
+      if (cancelled || !win.turnstile || widgetId.current !== undefined) return;
+      widgetId.current = win.turnstile.render(container, {
+        sitekey: turnstileSiteKey,
+        action: 'quote',
+        theme: 'light',
+        'error-callback': () => true,
+      });
+    };
+
+    let script: HTMLScriptElement | null = null;
+    if (win.turnstile) {
+      mount();
+    } else {
+      script = document.querySelector<HTMLScriptElement>('script[data-turnstile]');
+      if (!script) {
+        script = document.createElement('script');
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        script.defer = true;
+        script.dataset.turnstile = 'true';
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', mount);
+    }
+
+    return () => {
+      cancelled = true;
+      script?.removeEventListener('load', mount);
+      if (widgetId.current !== undefined) {
+        win.turnstile?.remove(widgetId.current);
+        widgetId.current = undefined;
+      }
+    };
+  }, [endpoint, turnstileSiteKey, state === 'sent']);
 
   const request = (): QuoteRequest => {
     id.current ||= crypto.randomUUID();
@@ -46,6 +109,9 @@ export default function QuoteForm({ endpoint, area }: Props) {
       await sendRequest(endpoint, request());
       setState('sent');
     } catch {
+      if (widgetId.current !== undefined) {
+        (window as TurnstileWindow).turnstile?.reset(widgetId.current);
+      }
       setState('failed');
     }
   };
@@ -140,9 +206,17 @@ export default function QuoteForm({ endpoint, area }: Props) {
         <div className="trap" aria-hidden="true">
           <label>
             Leave this empty
+            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" />
+          </label>
+          <label>
+            Leave this empty
             <input type="text" name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
+
+        {Boolean(endpoint && turnstileSiteKey) && (
+          <div ref={turnstileBox} className="cf-turnstile" data-sitekey={turnstileSiteKey} />
+        )}
 
         <div role="alert">
           {state === 'failed' && (

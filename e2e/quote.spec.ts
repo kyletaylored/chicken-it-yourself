@@ -8,6 +8,35 @@ const send = (page: Page) => page.getByRole('button', { name: 'Request a quote' 
 
 /** Opens the form as it will be once the owner sets quoteEndpoint. */
 async function openForm(page: Page) {
+  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js*', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `(() => {
+        let seq = 0;
+        const widgets = new Map();
+        window.turnstile = {
+          render(el) {
+            const id = String(++seq);
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'cf-turnstile-response';
+            input.value = 'turnstile-token-' + seq;
+            el.appendChild(input);
+            widgets.set(id, input);
+            return id;
+          },
+          reset(id) {
+            const input = widgets.get(id);
+            if (input) input.value = 'turnstile-token-' + (++seq);
+          },
+          remove(id) {
+            widgets.get(id)?.remove();
+            widgets.delete(id);
+          },
+        };
+      })();`,
+    }),
+  );
   await page.route('**/build-for-me/**', async (route) => {
     const response = await route.fetch();
     const body = await response.text();
@@ -41,7 +70,14 @@ test('sends the request with a design link that works', async ({ page }) => {
   await fill(page);
   await send(page).click();
   await expect(page.getByRole('heading', { name: 'Request sent' })).toBeFocused();
-  expect(body).toMatchObject({ name: 'Sam Example', zip: '00000', ground: 'No', website: '' });
+  expect(body).toMatchObject({
+    name: 'Sam Example',
+    zip: '00000',
+    ground: 'No',
+    website: '',
+    _gotcha: '',
+    'cf-turnstile-response': 'turnstile-token-1',
+  });
   await page.goto(body!.coop.link);
   await expect(page).toHaveURL(/m=garden.*c=sage/);
   await expect(page.getByRole('radio', { name: /Garden cottage/ })).toBeChecked();
@@ -60,8 +96,11 @@ test('asks for what is missing before sending', async ({ page }) => {
 
 test('keeps the answers when sending fails, and can try again', async ({ page }) => {
   const ids: string[] = [];
+  const tokens: string[] = [];
   await page.route(ENDPOINT, (route) => {
-    ids.push(route.request().postDataJSON().id);
+    const payload = route.request().postDataJSON();
+    ids.push(payload.id);
+    tokens.push(payload['cf-turnstile-response']);
     const status = ids.length === 1 ? 500 : 200;
     return route.fulfill({ status, headers: { 'access-control-allow-origin': '*' } });
   });
@@ -75,6 +114,7 @@ test('keeps the answers when sending fails, and can try again', async ({ page })
   await send(page).click();
   await expect(page.getByRole('heading', { name: 'Request sent' })).toBeVisible();
   expect(ids[0]).toBe(ids[1]);
+  expect(tokens).toEqual(['turnstile-token-1', 'turnstile-token-2']);
 });
 
 test('says so while quotes are closed', async ({ page }) => {

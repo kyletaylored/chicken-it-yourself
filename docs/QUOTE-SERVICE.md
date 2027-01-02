@@ -4,7 +4,7 @@ The site has no server, so quote requests go to a form service that the owner ru
 
 ## Turning it on
 
-1. Set `quoteEndpoint` in `src/site.config.ts` to the service's full `https://` address.
+1. Set `quoteEndpoint` in `src/site.config.ts` to the service's full `https://` address (for example, a FormZero `/api/forms/<id>/submissions` endpoint) and `turnstileSiteKey` to your public Cloudflare Turnstile site key.
 2. Push to `main`.
 
 While it is empty, `/build-for-me/` says quotes open soon and its send button is off, and no other page links there. Once it is set, the button works, the designer and plan link to the form, and the home page stops saying "soon".
@@ -26,6 +26,8 @@ While it is empty, `/build-for-me/` says quotes open soon and its send button is
   "access": "Not sure",
   "notes": "",
   "website": "",
+  "_gotcha": "",
+  "cf-turnstile-response": "<single-use Turnstile token>",
   "coop": {
     "name": "Garden cottage",
     "link": "https://kyletaylored.github.io/chicken-it-yourself/design/?v=1&m=garden...",
@@ -54,13 +56,13 @@ While it is empty, `/build-for-me/` says quotes open soon and its send button is
 
   ```
   Access-Control-Allow-Origin: https://kyletaylored.github.io
-  Access-Control-Allow-Methods: POST
-  Access-Control-Allow-Headers: Content-Type
+  Access-Control-Allow-Methods: POST, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Accept, CF-Turnstile-Response
   ```
 
   The origin has no path and no slash at the end. Change it if the site moves to its own domain.
 
-- **Drop spam.** People never see `website`. If it has anything in it, answer 200 and throw the request away.
+- **Drop spam and verify Turnstile.** People never see `_gotcha` or `website`. If either has anything in it, answer 2xx and throw the request away before storing or emailing. When Turnstile is enabled, validate `cf-turnstile-response` server-side at `https://challenges.cloudflare.com/turnstile/v0/siteverify` and strip the spam-protection fields from the stored submission.
 - **Check everything again.** Anyone can post to the address, not just the site. Limit the size of the body and how often one visitor can send, and check the email address before using it as the reply-to.
 - **Treat every field as plain text.** Escape it before putting it in an HTML email.
 - **Keep the owner's email address and any keys in the service's own settings,** never in this repository.
